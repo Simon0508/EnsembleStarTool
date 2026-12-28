@@ -75,13 +75,15 @@ async function push(env, v, sub, msg) {
 
 const day = s => Date.parse(s + 'T00:00:00Z') / 864e5;
 const clock = ms => { const m = Math.floor(ms / 6e4) + 480; return { d: Math.floor(m / 1440), m: m % 1440 } }; // 台灣時間
+// 卡池直接顯示名稱；活動顯示種類加名稱
+const title = r => !r[6] ? r[2] : r[2].includes('卡池') ? r[6] : `${r[2]}「${r[6]}」`;
 // 只通知推的人：挑出有推的檔期，並寫出是哪位推、幾星
 const pick = (list, s) => {
   if (!s.fav) return list.map(label);
   const fav = JSON.parse(s.fav);
-  return list.flatMap(r => { const h = [3, 4, 5].flatMap(i => 8 - i < s.star ? [] : (r[i] || '').split('、').filter(n => fav.includes(n)).map(n => `★${8 - i} ${n}`)); return h.length ? [r[2] + ' ' + h.join('、')] : [] });
+  return list.flatMap(r => { const h = [3, 4, 5].flatMap(i => 8 - i < s.star ? [] : (r[i] || '').split('、').filter(n => fav.includes(n)).map(n => `★${8 - i} ${n}`)); return h.length ? [title(r) + ' ' + h.join('、')] : [] });
 };
-const label = r => r[2] + (r[3] ? ' ★5 ' + r[3] : r[6] ? ' ' + r[6] : '');
+const label = r => r[3] ? title(r) + ' ★5 ' + r[3] : r[2] + (r[6] ? ' ' + r[6] : '');
 
 async function remind(env, now) {
   const { d, m } = clock(now);

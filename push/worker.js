@@ -23,6 +23,10 @@ async function prepare({ DB }) {
     DB.prepare('CREATE INDEX IF NOT EXISTS subs_due ON subs (mins, last)'),
     DB.prepare('CREATE TABLE IF NOT EXISTS keys (id INTEGER PRIMARY KEY, pub TEXT NOT NULL, jwk TEXT NOT NULL)'),
   ]);
+  // 後來才加的欄位：fav 是推的名單（空白代表全部都通知），star 是最低星級
+  const { results: cols } = await DB.prepare("SELECT name FROM pragma_table_info('subs')").all();
+  for (const [c, def] of [['fav', "TEXT NOT NULL DEFAULT ''"], ['star', 'INTEGER NOT NULL DEFAULT 3']])
+    if (!cols.some(x => x.name === c)) await DB.prepare(`ALTER TABLE subs ADD COLUMN ${c} ${def}`).run().catch(e => { if (!/duplicate column/i.test(e.message)) throw e });
   let k = await DB.prepare('SELECT pub, jwk FROM keys WHERE id = 1').first();
   if (!k) {
     const p = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
@@ -71,22 +75,26 @@ async function push(env, v, sub, msg) {
 
 const day = s => Date.parse(s + 'T00:00:00Z') / 864e5;
 const clock = ms => { const m = Math.floor(ms / 6e4) + 480; return { d: Math.floor(m / 1440), m: m % 1440 } }; // 台灣時間
+// 只通知推的人：挑出有推的檔期，並寫出是哪位推、幾星
+const pick = (list, s) => {
+  if (!s.fav) return list.map(label);
+  const fav = JSON.parse(s.fav);
+  return list.flatMap(r => { const h = [3, 4, 5].flatMap(i => 8 - i < s.star ? [] : (r[i] || '').split('、').filter(n => fav.includes(n)).map(n => `★${8 - i} ${n}`)); return h.length ? [r[2] + ' ' + h.join('、')] : [] });
+};
 const label = r => r[2] + (r[3] ? ' ★5 ' + r[3] : r[6] ? ' ' + r[6] : '');
 
 async function remind(env, now) {
   const { d, m } = clock(now);
-  const st = DATA.filter(r => day(r[0]) === d).map(label), en = DATA.filter(r => day(r[1]) === d + 1).map(label);
+  const st = DATA.filter(r => day(r[0]) === d), en = DATA.filter(r => day(r[1]) === d + 1);
   const v = await init(env);
   const { results } = await env.DB.prepare('SELECT * FROM subs WHERE mins <= ?1 AND mins > ?2 AND last < ?3 AND (daily = 1 OR (st = 1 AND ?4) OR (en = 1 AND ?5)) ORDER BY mins LIMIT ?6')
     .bind(m, m - LATE, d, st.length ? 1 : 0, en.length ? 1 : 0, BATCH).all();
   if (!results.length) return;
   // 先標記再送，避免重複通知
   await env.DB.prepare(`UPDATE subs SET last = ? WHERE endpoint IN (${results.map(() => '?').join()})`).bind(d, ...results.map(r => r.endpoint)).run();
-  const out = await Promise.allSettled(results.map(s => push(env, v, s, {
-    title: '夢幻祭小幫手', tag: 'es2-' + d, hash: s.daily ? '#daily' : '#schedule',
-    body: [...(s.st ? st.map(x => '今天開始：' + x) : []), ...(s.en ? en.map(x => '明天結束：' + x) : []), ...(s.daily ? ['別忘了今天的每日任務'] : [])].join('\n'),
-  })));
-  console.log(`sent ${out.filter(o => o.value === true).length}/${results.length}`);
+  const jobs = results.map(s => [s, [...(s.st ? pick(st, s).map(x => '今天開始：' + x) : []), ...(s.en ? pick(en, s).map(x => '明天結束：' + x) : []), ...(s.daily ? ['別忘了今天的每日任務'] : [])]]).filter(j => j[1].length);
+  const out = await Promise.allSettled(jobs.map(([s, lines]) => push(env, v, s, { title: '夢幻祭小幫手', tag: 'es2-' + d, hash: s.fav ? '#oshi' : s.daily ? '#daily' : '#schedule', body: lines.join('\n') })));
+  console.log(`sent ${out.filter(o => o.value === true).length}/${jobs.length}`);
 }
 
 function endpointOk(s) { try { const u = new URL(s); return s.length < 1000 && u.protocol === 'https:' && !u.port && HOSTS.test(u.hostname) } catch { return false } }
@@ -108,10 +116,12 @@ export default {
       let b; try { b = JSON.parse(t) } catch { return say({ error: 'bad json' }, 400) }
       if (p === '/subscribe') {
         if (!subOk(b?.sub) || !Number.isInteger(b.mins) || b.mins < 0 || b.mins > 1439) return say({ error: 'bad subscription' }, 400);
+        const mine = b.fav !== undefined, star = mine ? b.star : 3;
+        if (mine && !(Array.isArray(b.fav) && b.fav.length <= 80 && b.fav.every(n => typeof n === 'string' && n.length <= 20) && [3, 4, 5].includes(star))) return say({ error: 'bad favourites' }, 400);
         await init(env);
         const { d, m } = clock(Date.now()), last = b.mins <= m ? d : d - 1; // 今天的時間已過，就從明天開始
-        await env.DB.prepare('INSERT INTO subs (endpoint, p256dh, auth, mins, st, en, daily, last) VALUES (?1,?2,?3,?4,?5,?6,?7,?8) ON CONFLICT (endpoint) DO UPDATE SET last = CASE WHEN mins = ?4 THEN last ELSE ?8 END, p256dh = ?2, auth = ?3, mins = ?4, st = ?5, en = ?6, daily = ?7')
-          .bind(b.sub.endpoint, b.sub.keys.p256dh, b.sub.keys.auth, b.mins, b.start ? 1 : 0, b.end ? 1 : 0, b.daily ? 1 : 0, last).run();
+        await env.DB.prepare('INSERT INTO subs (endpoint, p256dh, auth, mins, st, en, daily, last, fav, star) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10) ON CONFLICT (endpoint) DO UPDATE SET last = CASE WHEN mins = ?4 THEN last ELSE ?8 END, p256dh = ?2, auth = ?3, mins = ?4, st = ?5, en = ?6, daily = ?7, fav = ?9, star = ?10')
+          .bind(b.sub.endpoint, b.sub.keys.p256dh, b.sub.keys.auth, b.mins, b.start ? 1 : 0, b.end ? 1 : 0, b.daily ? 1 : 0, last, mine ? JSON.stringify(b.fav) : '', star).run();
         return say({ ok: true });
       }
       if (!endpointOk(b?.endpoint)) return say({ error: 'bad endpoint' }, 400);

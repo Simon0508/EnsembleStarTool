@@ -9,7 +9,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
-.w{max-width:1120px;margin:auto;padding-inline:max(16px,4vw)}
+.w{max-width:1720px;margin:auto;padding-inline:clamp(16px,3vw,56px)}
 h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,5vw,42px);font-weight:900;line-height:1.1}h2{font-size:26px;font-weight:900;line-height:1.2}h3{font-size:18px;font-weight:700}
 small,.s{font-size:14px;color:var(--soft)}a{color:var(--link)}
 button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);padding:6px 12px;width:100%}
@@ -40,6 +40,7 @@ nav button{border:0;border-radius:0;padding:12px 2px;border-bottom:4px solid tra
 .r{display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:4px 16px;padding:14px 0;border-top:1.5px solid var(--line);align-items:start}
 .r.on{background:linear-gradient(var(--sky),var(--sky)) center/calc(100% + 24px) 100% no-repeat;box-shadow:-12px 0 0 var(--sky),12px 0 0 var(--sky)}
 .pic{display:inline-block;padding:8px 0;font-size:15px;font-weight:700}.d{font-weight:700;font-variant-numeric:tabular-nums}.n b{font-weight:900;font-size:18px}.n mark{background:var(--sun);color:#2b1018;border-radius:3px;padding:0 4px}
+@media(min-width:1100px){#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px}#ol:has(.o+.o){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;align-content:start}#v-oshi .two{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}#v-oshi .two:has(#plan[hidden]){grid-template-columns:1fr}}
 @media(max-width:560px){.r{grid-template-columns:minmax(0,1fr) auto}.r .d{grid-column:1/-1}}
 </style>
 <section id="v-schedule"><h2>卡池與活動排程</h2>

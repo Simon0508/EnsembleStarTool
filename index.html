@@ -158,7 +158,7 @@ addEventListener('hashchange',()=>go(location.hash.slice(1)));
 const lights=()=>{const s=$('lights'),w=s.clientWidth,c=['#ffdf3d','#cdebf7','#fff','#ff9db5'];let h='';for(let i=0,x=6;x<w;i++,x+=19){const y=30+(i*37%23),a=(i*53%37)-18;h+=`<g transform="rotate(${a} ${x} 84)"><rect x="${x-3.5}" y="${y}" width="7" height="34" rx="3.5" fill="${c[i*7%4]}"/><rect x="${x-2.5}" y="${y+32}" width="5" height="26" fill="#8f0f32"/></g>`}s.innerHTML=h};
 const lo=new ResizeObserver(lights);lo.observe($('lights'));
 // 通知：PUSH 是推播服務網址，空白時不顯示通知設定
-const PUSH='';
+const PUSH='https://ensemblestartool.ycu1007.workers.dev';
 async function noti(){if(!PUSH)return;$('noti').hidden=false;const say=t=>$('nm').textContent=t,has='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
  if(!has){$('nf').hidden=true;const ios=/iPhone|iPad/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;say(ios?'iPhone 和 iPad 要先用 Safari 把這個網頁「加入主畫面」，再從主畫面打開，才能開啟通知。系統要 iOS 16.4 以上。':'這個瀏覽器不支援通知，請改用 Chrome、Edge、Firefox 或 Safari。');return}
  $('nt').innerHTML=Array.from({length:48},(_,i)=>`<option value="${i*30}">${String(i>>1).padStart(2,'0')}:${i%2?'30':'00'}</option>`).join('');$('nt').value=1200;

@@ -59,8 +59,8 @@ dl{margin:16px 0 0}dl div{display:flex;justify-content:space-between;gap:16px;pa
 <label>現有鑽石<input id="dia" data-k="dia" type="number" min="0"></label><label>現有招募券（張）<input id="tix" data-k="tix" type="number" min="0"></label>
 <label>平均每天存鑽<input id="inc" data-k="inc" type="number" min="0"></label><label>其他預計收入<input id="ext" data-k="ext" type="number" min="0"></label>
 <label>一抽鑽石<input id="cost" data-k="cost" type="number" min="1"></label><label>天井抽數<input id="spark" data-k="spark" type="number" min="1"></label>
-<label class="full">目標卡機率（%）<input id="rate" data-k="rate" type="number" min="0" max="100" step="0.01"></label>
-<p class="s full">一抽 350 鑽、天井 300 抽、機率 1.5% 是台服的數字，不同卡池可能不一樣，請以遊戲內說明為準。如果填的是五星總機率，算出來就是抽到任一張五星的機率。</p></div><div class="out" id="go" aria-live="polite"></div></div></section>
+<label>五星總機率（%）<input id="rate" data-k="rate" type="number" min="0" max="100" step="0.01"></label><label>想要那張的機率（%）<input id="prate" data-k="prate" type="number" min="0" max="100" step="0.01" placeholder="可不填"></label>
+<p class="s full">一抽 350 鑽、天井 300 抽、機率 1.5% 是台服的數字，不同卡池可能不一樣，請以遊戲內說明為準。五星總機率包含當期以外的五星，想知道抽到特定那張的機率，請另外填遊戲內標示的單張機率。</p></div><div class="out" id="go" aria-live="polite"></div></div></section>
 <section id="v-points" hidden><h2>活動 pt 試算</h2><p class="s" style="margin:6px 0 20px">打一首歌，把結算畫面的數字填進來最準。初始數字是範例。</p><div class="two"><div class="f">
 <label>目前 pt<input id="cur" data-k="cur" type="number" min="0"></label><label>目標 pt<input id="goal" data-k="goal" type="number" min="0"></label>
 <div class="p full"><button type="button" data-g="3500000">350 萬　活動五星第 1 張</button><button type="button" data-g="11000000">1100 萬</button><button type="button" data-g="22000000">2200 萬</button></div>
@@ -90,7 +90,7 @@ const tw=(h=0)=>Math.floor((Date.now()+(8-h)*36e5)/DAY),nf=n=>Math.round(n).toLo
 // 排程放在 schedule.json，網頁和推播服務共用：[開始, 結束, 類型, 五星, 四星, 三星]
 let DATA=[];
 const IDOLS='明星 昴流,冰鷹 北斗,遊木 真,衣更 真緒,天祥院 英智,日日樹 涉,姬宮 桃李,伏見 弓弦,天城 一彩,白鳥 藍良,禮瀨 真宵,風早 巽,守澤 千秋,深海 奏汰,南雲 鐵虎,高峯 翠,仙石 忍,亂 凪砂,巴 日和,七種 茨,漣 純,齋宮 宗,影片 美伽,葵 日向,葵 裕太,天城 燐音,HiMERU,櫻河 琥珀,椎名 丹希,朔間 零,羽風 薰,大神 晃牙,乙狩 阿多尼斯,仁兔 成鳴,紫之 創,真白 友也,天滿 光,蓮巳 敬人,鬼龍 紅郎,神崎 颯馬,瀧 維吹,朱櫻 司,月永 雷歐,瀨名 泉,朔間 凜月,鳴上 嵐,逆先 夏目,青葉 紡,春川 宙,三毛縞 斑,Esu,Kanna,Raika,Yume,小鹿 爵斯,圓果 望見,久遠 舞珠,甘樂 千歲'.split(',');
-let S={cfg:{v:2,shift:0,dia:30000,tix:10,inc:600,ext:0,cost:350,spark:300,rate:1.5,tg:'',cur:0,goal:3500000,end:'',min:3,pt:12000,bp:3,pass:30,pc:100,ept:15000,hbp:30,reg:30,bd:20,rh:5,rw:1},
+let S={cfg:{v:2,shift:0,dia:30000,tix:10,inc:600,ext:0,cost:350,spark:300,rate:1.5,prate:'',tg:'',cur:0,goal:3500000,end:'',min:3,pt:12000,bp:3,pass:30,pc:100,ept:15000,hbp:30,reg:30,bd:20,rh:5,rw:1},
 list:{fav:[],custom:[]},todo:{items:[['a','d','登入領獎勵'],['b','d','完成每日任務'],['c','d','事務所工作收取與派遣'],['e','d','活動期間：限時演唱會打完'],['f','w','完成每週任務'],['g','w','兌換所限量商品']].map(([id,p,t])=>({id,p,t})),done:{}}};
 let V='schedule';
 const C=k=>Math.max(0,Number(S.cfg[k])||0);
@@ -111,8 +111,8 @@ function sched(){const t=tw(),all=rows(),fv=S.list.fav;
 const dl=a=>'<dl>'+a.map(([x,y])=>`<div><dt>${x}</dt><dd>${y}</dd></div>`).join('')+'</dl>';
 function gems(){const r=rows().find(x=>x.id===S.cfg.tg);if(!r){$('go').innerHTML='<h3>沒有可選的卡池</h3><p>請先在排程頁新增。</p>';return}
  const t=tw(),d=Math.max(0,r.b-t),cost=Math.max(1,C('cost')),sp=Math.max(1,C('spark')),tot=C('dia')+C('ext')+C('inc')*d,n=Math.floor(tot/cost)+Math.floor(C('tix'));
- const need=Math.max(0,sp-Math.floor(C('tix')))*cost,miss=Math.max(0,need-tot),p=1-Math.pow(1-Math.min(1,C('rate')/100),n);
- $('go').innerHTML=`<h3>到 ${md(r.b)} 結束前可以抽</h3><div class="big">${nf(n)} 抽</div><div class="m"><i style="width:${Math.min(100,n/sp*100)}%"></i></div><p>${n>=sp?'存得到天井，還剩 '+nf(tot-need)+' 鑽。':`離天井 ${nf(sp)} 抽還差 ${nf(sp-n)} 抽。`}</p>`+dl([['距離卡池結束',d+' 天'],['屆時鑽石',nf(tot)],['天井需要鑽石',nf(need)],['還差鑽石',nf(miss)],['要存到天井，每天平均',d?nf(Math.ceil(Math.max(0,need-C('dia')-C('ext'))/d))+' 鑽':'已是最後一天'],['至少抽到 1 張的機率',(Math.min(p,.9999)*100).toFixed(1)+'%']])}
+ const need=Math.max(0,sp-Math.floor(C('tix')))*cost,miss=Math.max(0,need-tot),pr=k=>(Math.min(1-Math.pow(1-Math.min(1,C(k)/100),n),.9999)*100).toFixed(1)+'%';
+ $('go').innerHTML=`<h3>到 ${md(r.b)} 結束前可以抽</h3><div class="big">${nf(n)} 抽</div><div class="m"><i style="width:${Math.min(100,n/sp*100)}%"></i></div><p>${n>=sp?'存得到天井，還剩 '+nf(tot-need)+' 鑽。':`離天井 ${nf(sp)} 抽還差 ${nf(sp-n)} 抽。`}</p>`+dl([['距離卡池結束',d+' 天'],['屆時鑽石',nf(tot)],['天井需要鑽石',nf(need)],['還差鑽石',nf(miss)],['要存到天井，每天平均',d?nf(Math.ceil(Math.max(0,need-C('dia')-C('ext'))/d))+' 鑽':'已是最後一天'],['至少抽到 1 張任一五星',pr('rate')],...(C('prate')?[['至少抽到 1 張想要的那張',pr('prate')]]:[])])}
 function pts(){const need=Math.max(0,C('goal')-C('cur')),pc=Math.max(1,C('pc')),per=C('pt')+C('pass')/pc*C('ept'),ed=S.cfg.end?dn(S.cfg.end):tw(),d=ed-tw()+1;
  if(d<1){$('po').innerHTML='<h3>活動已經結束</h3><p>請更新活動結束日。</p>';return}
  if(!need){$('po').innerHTML='<h3>已經達標</h3><div class="big">0 首</div>';return}

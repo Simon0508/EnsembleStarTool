@@ -30,7 +30,7 @@ async function refresh() {
 }
 
 // ---- 通知：和網站的推播服務同一套規則 ----
-const OFF = { on: false, mins: 1200, start: true, end: true, daily: false, mine: false, auto: false, fav: [], stars: [5, 4, 3], last: 0 };
+const OFF = { on: false, mins: 1200, start: true, end: true, daily: false, mine: false, auto: false, solo: false, slast: 0, fav: [], stars: [5, 4, 3], last: 0 };
 let noti = { ...OFF };
 const clock = () => { const m = Math.floor(Date.now() / 6e4) + 480; return { d: Math.floor(m / 1440), m: m % 1440 } }; // 台灣時間
 const day = s => Date.parse(s + 'T00:00:00Z') / 864e5;
@@ -56,6 +56,11 @@ function notify(body, hash) {
 }
 async function tick() {
   const { d, m } = clock();
+  if (noti.on && noti.solo && noti.slast < d && m < 720) {
+    noti.slast = d; saveJson('noti.json', noti);
+    const ev = (await refresh()).filter(r => day(r[0]) === d && /活動|箱活|通告/.test(r[2]));
+    if (ev.length) notify(`今天中午 12 點有新活動開始：${ev.map(r => r[6] || r[2]).join('、')}。SOLO LIVE 要留到 12 點過後再打。`, 'daily');
+  }
   if (!noti.on || noti.last >= d || m < noti.mins) return;
   noti.last = d; saveJson('noti.json', noti);
   await refresh();
@@ -64,7 +69,7 @@ async function tick() {
 }
 function clean(v) {
   const o = { ...OFF };
-  for (const k of ['on', 'start', 'end', 'daily', 'mine', 'auto']) o[k] = !!v?.[k];
+  for (const k of ['on', 'start', 'end', 'daily', 'mine', 'auto', 'solo']) o[k] = !!v?.[k];
   o.mins = Number.isInteger(v?.mins) && v.mins >= 0 && v.mins < 1440 ? v.mins : 1200;
   o.fav = Array.isArray(v?.fav) ? v.fav.filter(x => typeof x === 'string').slice(0, 80) : [];
   o.stars = Array.isArray(v?.stars) ? v.stars.filter(x => [3, 4, 5].includes(x)) : [5, 4, 3];
@@ -90,6 +95,7 @@ ipcMain.handle('noti:set', (e, v) => {
   if (!mine(e)) return null;
   const o = clean(v), { d, m } = clock();
   o.last = noti.on && o.mins === noti.mins ? noti.last : o.mins <= m ? d : d - 1; // 今天的時間已過，就從明天開始
+  o.slast = noti.on && noti.solo ? noti.slast : d;
   noti = o; saveJson('noti.json', noti); apply();
   return noti;
 });
@@ -128,7 +134,7 @@ else {
     Menu.setApplicationMenu(null);
     data = saved();
     const n = readJson(file('noti.json'), null);
-    if (n) noti = { ...clean(n), last: Number(n.last) || 0 };
+    if (n) noti = { ...clean(n), last: Number(n.last) || 0, slast: Number(n.slast) || 0 };
     session.defaultSession.setPermissionRequestHandler((_, p, cb) => cb(p === 'clipboard-sanitized-write'));
     protocol.handle('app', async req => {
       const u = new URL(req.url), p = path.normalize(path.join(WEB, decodeURIComponent(u.pathname)));

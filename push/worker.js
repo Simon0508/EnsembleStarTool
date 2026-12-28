@@ -25,7 +25,7 @@ async function prepare({ DB }) {
   ]);
   // 後來才加的欄位：fav 是推的名單（空白代表全部都通知），star 是要通知的星級：3 到 5 代表最低星級（舊版），11 到 17 是 10 加上勾選組合（★5=4、★4=2、★3=1）
   const { results: cols } = await DB.prepare("SELECT name FROM pragma_table_info('subs')").all();
-  for (const [c, def] of [['fav', "TEXT NOT NULL DEFAULT ''"], ['star', 'INTEGER NOT NULL DEFAULT 3']])
+  for (const [c, def] of [['fav', "TEXT NOT NULL DEFAULT ''"], ['star', 'INTEGER NOT NULL DEFAULT 3'], ['solo', 'INTEGER NOT NULL DEFAULT 0'], ['slast', 'INTEGER NOT NULL DEFAULT 0']])
     if (!cols.some(x => x.name === c)) await DB.prepare(`ALTER TABLE subs ADD COLUMN ${c} ${def}`).run().catch(e => { if (!/duplicate column/i.test(e.message)) throw e });
   let k = await DB.prepare('SELECT pub, jwk FROM keys WHERE id = 1').first();
   if (!k) {
@@ -85,8 +85,23 @@ const pick = (list, s) => {
 };
 const label = r => r[3] ? title(r) + ' ★5 ' + r[3] : r[2] + (r[6] ? ' ' + r[6] : '');
 
+// 新活動中午 12 點開始：當天凌晨提醒 SOLO LIVE 先留著。有送出就回傳 true
+async function soloFirst(env, d, m) {
+  const ev = m < LATE ? DATA.filter(r => day(r[0]) === d && /活動|箱活|通告/.test(r[2])) : [];
+  if (!ev.length) return false;
+  const v = await init(env);
+  const { results } = await env.DB.prepare('SELECT * FROM subs WHERE solo = 1 AND slast < ? LIMIT ?').bind(d, BATCH).all();
+  if (!results.length) return false;
+  await env.DB.prepare(`UPDATE subs SET slast = ? WHERE endpoint IN (${results.map(() => '?').join()})`).bind(d, ...results.map(r => r.endpoint)).run();
+  const body = `今天中午 12 點有新活動開始：${ev.map(r => r[6] || r[2]).join('、')}。SOLO LIVE 要留到 12 點過後再打。`;
+  const out = await Promise.allSettled(results.map(s => push(env, v, s, { title: '夢幻祭小幫手', tag: 'es2-solo-' + d, hash: '#daily', body })));
+  console.log(`solo sent ${out.filter(o => o.value === true).length}/${results.length}`);
+  return true;
+}
+
 async function remind(env, now) {
   const { d, m } = clock(now);
+  if (await soloFirst(env, d, m)) return; // 一次只送一批，其他的下一分鐘再送
   const st = DATA.filter(r => day(r[0]) === d), en = DATA.filter(r => day(r[1]) === d + 1);
   const v = await init(env);
   const { results } = await env.DB.prepare('SELECT * FROM subs WHERE mins <= ?1 AND mins > ?2 AND last < ?3 AND (daily = 1 OR (st = 1 AND ?4) OR (en = 1 AND ?5)) ORDER BY mins LIMIT ?6')
@@ -122,8 +137,8 @@ export default {
         if (mine && !(Array.isArray(b.fav) && b.fav.length <= 80 && b.fav.every(n => typeof n === 'string' && n.length <= 20) && ([3, 4, 5].includes(star) || star > 10))) return say({ error: 'bad favourites' }, 400);
         await init(env);
         const { d, m } = clock(Date.now()), last = b.mins <= m ? d : d - 1; // 今天的時間已過，就從明天開始
-        await env.DB.prepare('INSERT INTO subs (endpoint, p256dh, auth, mins, st, en, daily, last, fav, star) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10) ON CONFLICT (endpoint) DO UPDATE SET last = CASE WHEN mins = ?4 THEN last ELSE ?8 END, p256dh = ?2, auth = ?3, mins = ?4, st = ?5, en = ?6, daily = ?7, fav = ?9, star = ?10')
-          .bind(b.sub.endpoint, b.sub.keys.p256dh, b.sub.keys.auth, b.mins, b.start ? 1 : 0, b.end ? 1 : 0, b.daily ? 1 : 0, last, mine ? JSON.stringify(b.fav) : '', star).run();
+        await env.DB.prepare('INSERT INTO subs (endpoint, p256dh, auth, mins, st, en, daily, last, fav, star, solo, slast) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12) ON CONFLICT (endpoint) DO UPDATE SET last = CASE WHEN mins = ?4 THEN last ELSE ?8 END, p256dh = ?2, auth = ?3, mins = ?4, st = ?5, en = ?6, daily = ?7, fav = ?9, star = ?10, slast = CASE WHEN solo = 1 THEN slast ELSE ?12 END, solo = ?11')
+          .bind(b.sub.endpoint, b.sub.keys.p256dh, b.sub.keys.auth, b.mins, b.start ? 1 : 0, b.end ? 1 : 0, b.daily ? 1 : 0, last, mine ? JSON.stringify(b.fav) : '', star, b.solo ? 1 : 0, d).run();
         return say({ ok: true });
       }
       if (!endpointOk(b?.endpoint)) return say({ error: 'bad endpoint' }, 400);

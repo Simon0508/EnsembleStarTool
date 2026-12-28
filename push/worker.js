@@ -75,8 +75,8 @@ async function push(env, v, sub, msg) {
 
 const day = s => Date.parse(s + 'T00:00:00Z') / 864e5;
 const clock = ms => { const m = Math.floor(ms / 6e4) + 480; return { d: Math.floor(m / 1440), m: m % 1440 } }; // 台灣時間
-// 卡池直接顯示名稱；活動顯示種類加名稱
-const title = r => !r[6] ? r[2] : r[2].includes('卡池') ? r[6] : `${r[2]}「${r[6]}」`;
+// 卡池和團體活動直接顯示名稱；巡演、特別通告等保留種類
+const title = r => !r[6] ? r[2] : /卡池|箱活/.test(r[2]) ? r[6] : `${r[2]}「${r[6]}」`;
 // 只通知推的人：挑出有推的檔期，並寫出是哪位推、幾星
 const pick = (list, s) => {
   if (!s.fav) return list.map(label);

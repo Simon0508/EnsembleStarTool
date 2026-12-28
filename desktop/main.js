@@ -34,7 +34,7 @@ const OFF = { on: false, mins: 1200, start: true, end: true, daily: false, mine:
 let noti = { ...OFF };
 const clock = () => { const m = Math.floor(Date.now() / 6e4) + 480; return { d: Math.floor(m / 1440), m: m % 1440 } }; // 台灣時間
 const day = s => Date.parse(s + 'T00:00:00Z') / 864e5;
-const title = r => !r[6] ? r[2] : r[2].includes('卡池') ? r[6] : `${r[2]}「${r[6]}」`;
+const title = r => !r[6] ? r[2] : /卡池|箱活/.test(r[2]) ? r[6] : `${r[2]}「${r[6]}」`;
 const label = r => r[3] ? `${title(r)} ★5 ${r[3]}` : r[2] + (r[6] ? ' ' + r[6] : '');
 const pick = list => !noti.mine ? list.map(label) : list.flatMap(r => {
   const h = [3, 4, 5].flatMap(i => noti.stars.includes(8 - i) ? (r[i] || '').split('、').filter(n => noti.fav.includes(n)).map(n => `★${8 - i} ${n}`) : []);

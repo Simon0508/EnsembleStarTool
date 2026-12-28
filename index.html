@@ -75,7 +75,7 @@ dl{margin:16px 0 0}dl div{display:flex;justify-content:space-between;gap:16px;pa
 <label>一抽鑽石<input id="cost" data-k="cost" type="number" min="1"></label><label>天井抽數<input id="spark" data-k="spark" type="number" min="1"></label>
 <label>五星總機率（%）<input id="rate" data-k="rate" type="number" min="0" max="100" step="0.01"></label><label>當期五星機率（%）<input id="prate" data-k="prate" type="number" min="0" max="100" step="0.01" placeholder="可不填"></label>
 <p class="s full">一抽 350 鑽、天井 300 抽、五星總機率 3%、當期五星 1.5%，是台服加成卡池和 Bright me up!! 卡池的數字（2026/12/29 確認）。五星總機率包含當期以外的五星。其他卡池請以遊戲內的「抽取機率」為準。</p></div><div class="out" id="go" aria-live="polite"></div></div></section>
-<section id="v-points" hidden><h2>活動 pt 試算</h2><p class="s" style="margin:6px 0 20px">先各打一首普通歌和活動曲，把結算畫面拿到的 pt 填進來，結果才會準。適用有活動曲的箱活和洗牌活動；巡演、Live Fes 和特別通告的規則不同，不適用。</p><div class="two"><div class="f">
+<section id="v-points" hidden><h2>活動 pt 試算</h2><p class="s" style="margin:6px 0 20px">先各打一首普通歌和活動曲，把結算畫面拿到的 pt 填進來，結果才會準。適用有活動曲的團體活動和洗牌活動；巡演、Live Fes 和特別通告的規則不同，不適用。</p><div class="two"><div class="f">
 <label>目前 pt<input id="cur" data-k="cur" type="number" min="0"></label><label>目標 pt<input id="goal" data-k="goal" type="number" min="0"></label>
 <div class="g full"><button type="button" data-g="1000000"><b>100 萬</b><span>★4 第 1 張</span></button><button type="button" data-g="3500000"><b>350 萬</b><span>★5 第 1 張</span></button><button type="button" data-g="7500000"><b>750 萬</b><span>★5 第 2 張</span></button><button type="button" data-g="11000000"><b>1100 萬</b><span>★5 第 3 張</span></button><button type="button" data-g="15000000"><b>1500 萬</b><span>★5 第 4 張</span></button><button type="button" data-g="22000000"><b>2200 萬</b><span>★5 第 5 張</span></button></div>
 <label>活動結束日<input id="end" data-k="end" type="date"></label><label>每首分鐘數<input id="min" data-k="min" type="number" min="0.5" step="0.5"></label>
@@ -84,7 +84,7 @@ dl{margin:16px 0 0}dl div{display:flex;justify-content:space-between;gap:16px;pa
 <p class="s full" id="pn"></p>
 <label>現有 BP 加道具<input id="hbp" data-k="hbp" type="number" min="0"></label><label>現有通行證<input id="hp" data-k="hp" type="number" min="0"></label>
 <label>回 1 BP 要幾分鐘<input id="reg" data-k="reg" type="number" min="1"></label><label>買 1 BP 要幾鑽<input id="bd" data-k="bd" type="number" min="0" step="0.1"></label>
-<p class="s full">每 1 BP 固定拿 10 張通行證，活動曲每次至少用 100 張，1000 張要到活動後半才能選。獎勵門檻整理自日服和國際服的箱活，台服請以遊戲內獎勵表為準。</p></div><div class="out" id="po" aria-live="polite"></div></div></section>
+<p class="s full">每 1 BP 固定拿 10 張通行證，活動曲每次至少用 100 張，1000 張要到活動後半才能選。獎勵門檻整理自日服和國際服的團體活動，台服請以遊戲內獎勵表為準。</p></div><div class="out" id="po" aria-live="polite"></div></div></section>
 <style>
 .k{display:grid;grid-template-columns:minmax(0,1fr) 44px;border-top:1.5px solid var(--line);align-items:center}.k label{display:flex;gap:12px;align-items:center;font-size:17px;min-height:52px;cursor:pointer}.k input{width:24px;height:24px;min-height:0;accent-color:var(--rose);flex:none}.its small{display:block}.its .wt{background:var(--sun);color:#2b1018;font-weight:700;border-radius:4px;padding:2px 8px;margin:2px 0 8px;text-decoration:none}.its input:checked+span{text-decoration:line-through;color:var(--soft)}.k button{border:0;padding:0;font-weight:400;color:var(--soft)}
 .a{display:flex;gap:8px;margin-top:14px}.a button{flex:none}
@@ -135,8 +135,8 @@ const C=k=>Math.max(0,Number(S.cfg[k])||0);
 const isE=t=>/活動|箱活|通告/.test(t);
 const rows=()=>{const t=tw(),sh=Number(S.cfg.shift)||0;return[...DATA.map(r=>{let a=dn(r[0]),b=dn(r[1]);if(a>t){a+=sh;b+=sh}return{id:r[0]+r[2],a,b,t:r[2],c:r.slice(3,6),name:r[6]||'',w:r[7]||''}}),...S.list.custom.map(x=>({id:x.id,a:dn(x.a),b:dn(x.b),t:x.t,name:x.n,own:1,c:['','','']}))].filter(r=>r.b>=t).sort((x,y)=>x.a-y.a||x.b-y.b)};
 const who=r=>r.c[0]?'★5 '+r.c[0]:r.name||'角色待更新';
-// 卡池直接顯示名稱；活動顯示種類加名稱
-const tt=r=>!r.c[0]||!r.name?r.t:isE(r.t)?r.t+'「'+r.name+'」':r.name;
+// 卡池和團體活動直接顯示名稱；巡演、特別通告等保留種類
+const tt=r=>!r.c[0]||!r.name?r.t:isE(r.t)&&!r.t.includes('箱活')?r.t+'「'+r.name+'」':r.name;
 const left=(r,t)=>r.a>t?`${r.a-t} 天後`:r.b===t?'今天結束':`剩 ${r.b-t} 天`;
 // 這一檔有哪些推，以及是幾星；自己新增的項目只比對名稱
 const hits=r=>S.list.fav.flatMap(n=>{const i=r.c.findIndex(x=>x.split('、').includes(n));return i>=0?(S.list.stars.includes(5-i)?[[n,5-i]]:[]):r.own&&r.name.includes(n)?[[n,0]]:[]}).sort((a,b)=>b[1]-a[1]);

@@ -43,9 +43,9 @@ nav button{border:0;border-radius:0;padding:12px 2px;border-bottom:4px solid tra
 @media(max-width:560px){.r{grid-template-columns:minmax(0,1fr) auto}.r .d{grid-column:1/-1}}
 </style>
 <section id="v-schedule"><h2>卡池與活動排程</h2>
-<p class="s" style="margin-top:6px">依日服進度推估，不是官方公告，日期可能延後。資料整理自<a href="https://forum.gamer.com.tw/C.php?bsn=37584&snA=269">巴哈姆特 吐司去冰不要烤 的未來視</a>（2026/10/4 版本）。</p>
+<p class="s" style="margin-top:6px">依日服進度推估，不是官方公告，日期可能延後。資料整理自<a href="https://forum.gamer.com.tw/C.php?bsn=37584&snA=269">巴哈姆特 吐司去冰不要烤 的未來視</a>和<a href="https://ensemblestars.huijiwiki.com/p/65489">灰機 wiki 繁中服時間表</a>（2026/12/28 整理）。</p>
 <div class="bar"><label>類型<select id="ft"><option value="">全部</option><option value="g">只看卡池</option><option value="e">只看活動</option></select></label><label>顯示<select id="fo"><option value="">全部偶像</option><option value="1">只看我的推</option></select></label><label>加入我的推<select id="fav"></select></label><label>未開始的項目延後（天）<input id="shift" data-k="shift" type="number" min="-60" max="120" inputmode="numeric"></label></div>
-<div class="chips" id="chips"></div><div id="list" style="margin-top:16px"></div>
+<div class="chips" id="chips"></div><div id="list" style="margin-top:16px"></div><button id="more" style="width:100%;margin-top:14px" hidden></button>
 <details style="margin-top:24px"><summary style="cursor:pointer;font-weight:700;padding:10px 0">自己新增卡池或活動</summary><form id="add" class="f"><label class="full">名稱或偶像<input id="an" required maxlength="40"></label><label>開始<input id="as" type="date" required></label><label>結束<input id="ae" type="date" required></label><label>類型<select id="at"><option>卡池</option><option>活動</option></select></label><label>&nbsp;<button class="main">新增</button></label><p id="am" class="s full" role="status"></p></form></details>
 </section>
 <style>
@@ -87,15 +87,15 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const dn=s=>{const[a,b,c]=String(s).split('-').map(Number);return Date.UTC(a,b-1,c)/DAY};
 const iso=n=>new Date(n*DAY).toISOString().slice(0,10),md=n=>{const d=new Date(n*DAY);return d.getUTCMonth()+1+'/'+d.getUTCDate()};
 const tw=(h=0)=>Math.floor((Date.now()+(8-h)*36e5)/DAY),nf=n=>Math.round(n).toLocaleString('zh-TW');
-// 排程放在 schedule.json，網頁和推播服務共用：[開始, 結束, 類型, 五星, 四星, 三星]
+// 排程放在 schedule.json，網頁和推播服務共用：[開始, 結束, 類型, 五星, 四星, 三星, 名稱（沒有卡片的活動才填）]
 let DATA=[];
 const IDOLS='明星 昴流,冰鷹 北斗,遊木 真,衣更 真緒,天祥院 英智,日日樹 涉,姬宮 桃李,伏見 弓弦,天城 一彩,白鳥 藍良,禮瀨 真宵,風早 巽,守澤 千秋,深海 奏汰,南雲 鐵虎,高峯 翠,仙石 忍,亂 凪砂,巴 日和,七種 茨,漣 純,齋宮 宗,影片 美伽,葵 日向,葵 裕太,天城 燐音,HiMERU,櫻河 琥珀,椎名 丹希,朔間 零,羽風 薰,大神 晃牙,乙狩 阿多尼斯,仁兔 成鳴,紫之 創,真白 友也,天滿 光,蓮巳 敬人,鬼龍 紅郎,神崎 颯馬,瀧 維吹,朱櫻 司,月永 雷歐,瀨名 泉,朔間 凜月,鳴上 嵐,逆先 夏目,青葉 紡,春川 宙,三毛縞 斑,Esu,Kanna,Raika,Yume,小鹿 爵斯,圓果 望見,久遠 舞珠,甘樂 千歲'.split(',');
 let S={cfg:{v:2,shift:0,dia:30000,tix:10,inc:600,ext:0,cost:350,spark:300,rate:1.5,prate:'',tg:'',cur:0,goal:3500000,end:'',min:3,pt:12000,bp:3,pass:30,pc:100,ept:15000,hbp:30,reg:30,bd:20,rh:5,rw:1},
 list:{fav:[],custom:[]},todo:{items:[['a','d','登入領獎勵'],['b','d','完成每日任務'],['c','d','事務所工作收取與派遣'],['e','d','活動期間：限時演唱會打完'],['f','w','完成每週任務'],['g','w','兌換所限量商品']].map(([id,p,t])=>({id,p,t})),done:{}}};
-let V='schedule';
+let V='schedule',all_=false;
 const C=k=>Math.max(0,Number(S.cfg[k])||0);
 const isE=t=>/活動|箱活/.test(t);
-const rows=()=>{const t=tw(),sh=Number(S.cfg.shift)||0;return[...DATA.map((r,i)=>{let a=dn(r[0]),b=dn(r[1]);if(a>t){a+=sh;b+=sh}return{id:'d'+i,a,b,t:r[2],c:r.slice(3)}}),...S.list.custom.map(x=>({id:x.id,a:dn(x.a),b:dn(x.b),t:x.t,name:x.n,own:1,c:['','','']}))].filter(r=>r.b>=t).sort((x,y)=>x.a-y.a||x.b-y.b)};
+const rows=()=>{const t=tw(),sh=Number(S.cfg.shift)||0;return[...DATA.map(r=>{let a=dn(r[0]),b=dn(r[1]);if(a>t){a+=sh;b+=sh}return{id:r[0]+r[2],a,b,t:r[2],c:r.slice(3,6),name:r[6]||''}}),...S.list.custom.map(x=>({id:x.id,a:dn(x.a),b:dn(x.b),t:x.t,name:x.n,own:1,c:['','','']}))].filter(r=>r.b>=t).sort((x,y)=>x.a-y.a||x.b-y.b)};
 const who=r=>r.name||(r.c[0]?'★5 '+r.c[0]:'角色待更新');
 const left=(r,t)=>r.a>t?`${r.a-t} 天後`:r.b===t?'今天結束':`剩 ${r.b-t} 天`;
 const hl=n=>S.list.fav.includes(n)?`<mark>${esc(n)}</mark>`:esc(n);
@@ -104,7 +104,8 @@ function sched(){const t=tw(),all=rows(),fv=S.list.fav;
  $('chips').innerHTML=fv.map(n=>`<button data-x="${esc(n)}" aria-label="移除 ${esc(n)}">${esc(n)}　移除</button>`).join('');
  const mine=r=>fv.some(n=>r.c.join('、').split('、').includes(n)||(r.name||'').includes(n));
  const l=all.filter(r=>(!$('ft').value||($('ft').value==='e')===isE(r.t))&&(!$('fo').value||mine(r)));
- $('list').innerHTML=l.map(r=>`<div class="r${r.a<=t?' on':''}"><div class="d">${md(r.a)} 至 ${md(r.b)}</div><div class="n"><span class="s">${esc(r.t)}</span><br><b>${r.name?esc(r.name):r.c[0]?'★5 '+hl(r.c[0]):'角色待更新'}</b>${r.c[1]?`<br><span class="s">★4 ${hl(r.c[1])}　★3 ${r.c[2].split('、').map(hl).join('、')}</span>`:''}</div><div style="text-align:right"><b>${left(r,t)}</b>${isE(r.t)?'':`<br><button data-t="${r.id}">試算</button>`}${r.own?` <button data-del="${r.id}">刪除</button>`:''}</div></div>`).join('')||'<p style="padding:24px 0">沒有符合的項目。先加入喜歡的偶像，或把篩選改成全部。</p>';
+ const lim=all_||l.length<=14?l.length:12;$('more').hidden=lim===l.length;$('more').textContent=`顯示後面 ${l.length-lim} 檔`;
+ $('list').innerHTML=l.slice(0,lim).map(r=>`<div class="r${r.a<=t?' on':''}"><div class="d">${md(r.a)} 至 ${md(r.b)}</div><div class="n"><span class="s">${esc(r.t)}</span><br><b>${r.name?esc(r.name):r.c[0]?'★5 '+hl(r.c[0]):'角色待更新'}</b>${r.c[1]?`<br><span class="s">★4 ${hl(r.c[1])}　★3 ${r.c[2].split('、').map(hl).join('、')}</span>`:''}</div><div style="text-align:right"><b>${left(r,t)}</b>${isE(r.t)?'':`<br><button data-t="${r.id}">試算</button>`}${r.own?` <button data-del="${r.id}">刪除</button>`:''}</div></div>`).join('')||'<p style="padding:24px 0">沒有符合的項目。先加入喜歡的偶像，或把篩選改成全部。</p>';
  $('fav').innerHTML='<option value="">選擇偶像</option>'+IDOLS.filter(n=>!fv.includes(n)).map(n=>`<option>${esc(n)}</option>`).join('');
  const g=all.filter(r=>!isE(r.t));if(DATA.length&&!g.some(r=>r.id===S.cfg.tg))S.cfg.tg=(g.find(r=>r.a>t)||g[0]||{}).id||'';
  $('tg').innerHTML=g.map(r=>`<option value="${r.id}">${md(r.a)} 至 ${md(r.b)}　${esc(who(r))}</option>`).join('');$('tg').value=S.cfg.tg}
@@ -143,7 +144,7 @@ async function sync(){localOnly();let db=null,id=null;try{const c=window.claude;
  const c=db.collection('data/users/'+id),seen=new Set();
  for(const k of Object.keys(S))c.doc(k).onSnapshot(s=>{if(s.exists)take(k,s.data());if(!s.metadata?.fromCache)seen.add(k);if(!ready&&seen.size===3){ready=true;col=c;say('紀錄會同步到你的其他裝置。');for(const d of [...dirty])save(d)}},()=>{ready=true;col=null;localOnly()})}
 document.addEventListener('input',e=>{const k=e.target.dataset?.k;if(!k)return;S.cfg[k]=e.target.value;save('cfg');draw()});
-$('ft').onchange=$('fo').onchange=sched;
+$('ft').onchange=$('fo').onchange=sched;$('more').onclick=()=>{all_=true;sched()};
 $('fav').onchange=e=>{if(e.target.value){S.list.fav=[...S.list.fav,e.target.value];save('list');sched()}};
 $('tg').onchange=e=>{S.cfg.tg=e.target.value;save('cfg');gems()};
 document.addEventListener('change',e=>{const c=e.target.dataset?.c;if(c){if(e.target.checked)S.todo.done[c]=per(S.todo.items.find(x=>x.id===c).p);else delete S.todo.done[c];save('todo');todo()}});
@@ -177,7 +178,7 @@ async function noti(){if(!PUSH)return;$('noti').hidden=false;const say=t=>$('nm'
  $('noff').onclick=()=>run(async()=>{await call('/unsubscribe',{endpoint:sub.endpoint});await sub.unsubscribe();sub=null;put(null);ui()},'關閉失敗，請檢查網路後再試一次。');
  for(const i of['nt','n1','n2','n3'])$(i).onchange=()=>{if(sub)run(async()=>{await send();put(read());ui()},'設定沒有儲存成功，請再改一次。')};
  if(sub)send().catch(()=>{})}
-const load=async()=>{try{const r=await fetch('schedule.json',{cache:'no-cache'});if(!r.ok)throw 0;DATA=await r.json();fill();draw()}catch{$('list').innerHTML='<p style="padding:24px 0">排程讀取失敗，請檢查網路後重新整理。</p>'}};
+const load=async()=>{try{const r=await fetch('schedule.json',{cache:'no-cache'});if(!r.ok)throw 0;DATA=await r.json();const m=/^d(\d+)$/.exec(S.cfg.tg);if(m){const o=['2026-12-21','2026-12-25','','2027-01-04','2027-01-08','','2027-01-18','2027-01-22','','2027-02-01','2027-02-05','','2027-02-15','2027-02-19'][m[1]],x=o&&DATA.find(r=>r[0]===o&&!isE(r[2]));S.cfg.tg=x?x[0]+x[2]:''}fill();draw()}catch{$('list').innerHTML='<p style="padding:24px 0">排程讀取失敗，請檢查網路後重新整理。</p>'}};
 const start=d=>{if(d?.S){for(const k in S)S[k]={...S[k],...d.S[k]};(d.dirty||[]).forEach(k=>dirty.add(k))}else restore();fill();draw();go(location.hash.slice(1));sync();load();noti().catch(()=>{})};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,dirty:[...dirty]}));hot?.ready?hot.ready(start):start(hot?.data);
 setInterval(()=>{todo()},6e4);

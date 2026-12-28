@@ -71,7 +71,7 @@ async function push(env, v, sub, msg) {
 
 const day = s => Date.parse(s + 'T00:00:00Z') / 864e5;
 const clock = ms => { const m = Math.floor(ms / 6e4) + 480; return { d: Math.floor(m / 1440), m: m % 1440 } }; // 台灣時間
-const label = r => r[2] + (r[3] ? ' ★5 ' + r[3] : '');
+const label = r => r[2] + (r[3] ? ' ★5 ' + r[3] : r[6] ? ' ' + r[6] : '');
 
 async function remind(env, now) {
   const { d, m } = clock(now);

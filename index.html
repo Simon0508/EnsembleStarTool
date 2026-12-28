@@ -13,7 +13,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC
 h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,5vw,42px);font-weight:900;line-height:1.1}h2{font-size:26px;font-weight:900;line-height:1.2}h3{font-size:18px;font-weight:700}
 small,.s{font-size:14px;color:var(--soft)}a{color:var(--link)}
 button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);padding:6px 12px;width:100%}
-button{width:auto;cursor:pointer;font-weight:700}:focus-visible{outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+button{width:auto;cursor:pointer;font-weight:700}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
 label{display:grid;gap:4px;font-size:14px;font-weight:500;align-content:end}
 .main{background:var(--rose);border-color:var(--rose);color:#fff}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px 40px;align-items:start}
@@ -61,7 +61,8 @@ dl{margin:16px 0 0}dl div{display:flex;justify-content:space-between;gap:16px;pa
 .nx{background:var(--rose);color:#fff;border-radius:12px;padding:20px 22px;margin:18px 0}
 </style>
 <section id="v-oshi" hidden><h2>我的推</h2>
-<div class="bar"><label>加入偶像<select id="fav"></select></label><label>要看幾星的卡<select id="star"><option value="5">只看 ★5</option><option value="4">★4 以上</option><option value="3">★3 以上</option></select></label></div>
+<form class="bar" id="af"><label>團體<select id="unit"></select></label><label>偶像<select id="fav"></select></label><button class="main" id="ab" style="align-self:end">加入</button></form>
+<div class="bar"><label>要看幾星的卡<select id="star"><option value="5">只看 ★5</option><option value="4">★4 以上</option><option value="3">★3 以上</option></select></label></div>
 <div id="nx" class="nx" hidden></div><div class="two"><div id="ol"></div>
 <div class="out" id="plan"><h3>推的存鑽計畫</h3><p style="font-size:14px;margin:4px 0 12px">勾選想抽的卡池並填抽數，會依結束日期先後扣掉鑽石。現有鑽石、招募券和每天存鑽，沿用「存鑽」頁的數字。</p><div id="pi"></div><div id="po2" aria-live="polite"></div></div></div></section>
 <section id="v-gems" hidden><h2>存鑽試算</h2><p class="s" style="margin:6px 0 20px">初始數字是範例，請改成你自己的。</p><div class="two"><div class="f">
@@ -99,7 +100,22 @@ const iso=n=>new Date(n*DAY).toISOString().slice(0,10),md=n=>{const d=new Date(n
 const tw=(h=0)=>Math.floor((Date.now()+(8-h)*36e5)/DAY),nf=n=>Math.round(n).toLocaleString('zh-TW');
 // 排程放在 schedule.json，網頁和推播服務共用：[開始, 結束, 類型, 五星, 四星, 三星, 名稱（可留空）, 灰機 wiki 頁面標題（看卡圖用）]
 let DATA=[];
-const IDOLS='明星 昴流,冰鷹 北斗,遊木 真,衣更 真緒,天祥院 英智,日日樹 涉,姬宮 桃李,伏見 弓弦,天城 一彩,白鳥 藍良,禮瀨 真宵,風早 巽,守澤 千秋,深海 奏汰,南雲 鐵虎,高峯 翠,仙石 忍,亂 凪砂,巴 日和,七種 茨,漣 純,齋宮 宗,影片 美伽,葵 日向,葵 裕太,天城 燐音,HiMERU,櫻河 琥珀,椎名 丹希,朔間 零,羽風 薰,大神 晃牙,乙狩 阿多尼斯,仁兔 成鳴,紫之 創,真白 友也,天滿 光,蓮巳 敬人,鬼龍 紅郎,神崎 颯馬,瀧 維吹,朱櫻 司,月永 雷歐,瀨名 泉,朔間 凜月,鳴上 嵐,逆先 夏目,青葉 紡,春川 宙,三毛縞 斑,Esu,Kanna,Raika,Yume,小鹿 爵斯,圓果 望見,久遠 舞珠,甘樂 千歲'.split(',');
+const UNITS=[['Trickstar','明星 昴流,冰鷹 北斗,遊木 真,衣更 真緒'],
+['fine','天祥院 英智,日日樹 涉,姬宮 桃李,伏見 弓弦'],
+['ALKALOID','天城 一彩,白鳥 藍良,禮瀨 真宵,風早 巽'],
+['流星隊','守澤 千秋,深海 奏汰,南雲 鐵虎,高峯 翠,仙石 忍'],
+['Eden','亂 凪砂,巴 日和,七種 茨,漣 純'],
+['Valkyrie','齋宮 宗,影片 美伽'],
+['2wink','葵 日向,葵 裕太'],
+['Crazy:B','天城 燐音,HiMERU,櫻河 琥珀,椎名 丹希'],
+['UNDEAD','朔間 零,羽風 薰,大神 晃牙,乙狩 阿多尼斯'],
+['Ra*bits','仁兔 成鳴,紫之 創,真白 友也,天滿 光'],
+['紅月','蓮巳 敬人,鬼龍 紅郎,神崎 颯馬,瀧 維吹'],
+['Knights','朱櫻 司,月永 雷歐,瀨名 泉,朔間 凜月,鳴上 嵐'],
+['Switch','逆先 夏目,青葉 紡,春川 宙'],
+['MaM','三毛縞 斑'],
+['Special for Princess!','Esu,Kanna,Raika,Yume'],
+['MELLOW DEAR US','小鹿 爵斯,圓果 望見,久遠 舞珠,甘樂 千歲']].map(([u,m])=>[u,m.split(',')]),IDOLS=UNITS.flatMap(x=>x[1]);
 let S={cfg:{v:3,shift:0,dia:30000,tix:10,inc:600,ext:0,cost:350,spark:300,rate:3,prate:1.5,tg:'',cur:0,goal:3500000,end:'',min:3,pt:12000,bp:3,pass:30,pc:100,ept:15000,hbp:30,reg:30,bd:20,rh:5,rw:1},
 list:{fav:[],custom:[],star:3,plan:{}},todo:{items:[['a','d','登入領獎勵'],['b','d','完成每日任務'],['c','d','事務所工作收取與派遣'],['e','d','活動期間：限時演唱會打完'],['f','w','完成每週任務'],['g','w','兌換所限量商品']].map(([id,p,t])=>({id,p,t})),done:{}}};
 let V='schedule',all_=false;
@@ -113,13 +129,18 @@ const left=(r,t)=>r.a>t?`${r.a-t} 天後`:r.b===t?'今天結束':`剩 ${r.b-t} �
 // 這一檔有哪些推，以及是幾星；自己新增的項目只比對名稱
 const hits=r=>S.list.fav.flatMap(n=>{const i=r.c.findIndex(x=>x.split('、').includes(n));return i>=0?(5-i>=S.list.star?[[n,5-i]]:[]):r.own&&r.name.includes(n)?[[n,0]]:[]}).sort((a,b)=>b[1]-a[1]);
 const hl=n=>S.list.fav.includes(n)?`<mark>${esc(n)}</mark>`:esc(n);
+// 團體和偶像選單：偶像只列出該團還沒加入的成員
+function picks(){const u=$('unit'),f=$('fav'),was=f.value;if(!u.options.length)u.innerHTML='<option value="">全部團體</option>'+UNITS.map(x=>`<option>${esc(x[0])}</option>`).join('');
+ const g=UNITS.find(x=>x[0]===u.value),l=(g?g[1]:IDOLS).filter(n=>!S.list.fav.includes(n));
+ f.innerHTML=l.length?'<option value="">選擇偶像</option>'+(g&&l.length>1?`<option value="*">整團加入（${l.length} 位）</option>`:'')+l.map(n=>`<option>${esc(n)}</option>`).join(''):'<option value="">這團都加入了</option>';
+ if([...f.options].some(o=>o.value===was))f.value=was;if(l.length===1&&g)f.value=l[0];$('ab').disabled=!f.value}
 function sched(){const t=tw(),all=rows(),fv=S.list.fav;
  $('now').innerHTML=all.filter(r=>r.a<=t).slice(0,4).map(r=>`<div class="t"><em>${left(r,t)}</em><span>${esc(tt(r))}</span><b>${esc(who(r))}</b><span>${md(r.a)} 至 ${md(r.b)}</span></div>`).join('')||'<div class="t"><b>目前沒有排程資料</b><span>可以在下方自己新增</span></div>';
  const mine=r=>hits(r).length>0;
  const l=all.filter(r=>(!$('ft').value||($('ft').value==='e')===isE(r.t))&&(!$('fo').value||mine(r)));
  const lim=all_||l.length<=14?l.length:12;$('more').hidden=lim===l.length;$('more').textContent=`顯示後面 ${l.length-lim} 檔`;
  $('list').innerHTML=l.slice(0,lim).map(r=>`<div class="r${r.a<=t?' on':''}"><div class="d">${md(r.a)} 至 ${md(r.b)}</div><div class="n"><span class="s">${esc(tt(r))}</span><br><b>${r.c[0]?'★5 '+hl(r.c[0]):esc(r.name||'角色待更新')}</b>${r.c[1]?`<br><span class="s">★4 ${hl(r.c[1])}　★3 ${r.c[2].split('、').map(hl).join('、')}</span>`:''}${r.w?'<br>'+pic(r):''}</div><div style="text-align:right"><b>${left(r,t)}</b>${isE(r.t)?'':`<br><button data-t="${r.id}">試算</button>`}${r.own?` <button data-del="${r.id}">刪除</button>`:''}</div></div>`).join('')||'<p style="padding:24px 0">沒有符合的項目。可以到「我的推」加入偶像，或把篩選改成全部。</p>';
- $('fav').innerHTML='<option value="">選擇偶像</option>'+IDOLS.filter(n=>!fv.includes(n)).map(n=>`<option>${esc(n)}</option>`).join('');
+ picks();
  const g=all.filter(r=>!isE(r.t));if(DATA.length&&!g.some(r=>r.id===S.cfg.tg))S.cfg.tg=(g.find(r=>r.a>t)||g[0]||{}).id||'';
  $('tg').innerHTML=g.map(r=>`<option value="${r.id}">${md(r.a)} 至 ${md(r.b)}　${esc(who(r))}　${esc(tt(r))}</option>`).join('');$('tg').value=S.cfg.tg}
 const dl=a=>'<dl>'+a.map(([x,y])=>`<div><dt>${x}</dt><dd>${y}</dd></div>`).join('')+'</dl>';
@@ -128,7 +149,7 @@ const sv=n=>n?'★'+n:'自訂';
 function oshi(){const t=tw(),fv=S.list.fav,all=rows(),my=all.map(r=>({r,h:hits(r)})).filter(x=>x.h.length),end=all.length?md(Math.max(...all.map(r=>r.b))):'';
  $('star').value=S.list.star;const n=my.find(x=>x.r.a>=t)||my[0];$('nx').hidden=!n;$('plan').hidden=!fv.length;
  if(n)$('nx').innerHTML=`<div>${n.r.a>t?'下一次出場':'正在進行'}</div><div class="big">${n.r.a>t?n.r.a-t+' 天後':left(n.r,t)}</div><p><b>${n.h.map(h=>sv(h[1])+' '+esc(h[0])).join('、')}</b><br>${esc(tt(n.r))}，${md(n.r.a)} 至 ${md(n.r.b)}</p>`;
- $('ol').innerHTML=fv.map(f=>{const l=my.filter(x=>x.h.some(h=>h[0]===f)),g=l.filter(x=>!isE(x.r.t)).length;return`<div class="o"><h3><span>${esc(f)}</span><button data-x="${esc(f)}" aria-label="移除 ${esc(f)}">移除</button></h3><p class="s">${l.length?`到 ${end} 前有 ${g} 個卡池、${l.length-g} 個活動`:`到 ${end} 前沒有符合星級的卡`}</p>${l.map(({r,h})=>{const k=h.find(y=>y[0]===f)[1];return`<div class="q"><i class="s${k}">${sv(k)}</i><span><b>${md(r.a)} 至 ${md(r.b)}</b><br><span class="s">${esc(tt(r))}</span></span><span style="text-align:right">${left(r,t)}<br>${pic(r)}</span></div>`}).join('')}</div>`}).join('')||'<p style="padding:20px 0">還沒有推。從上面選一位偶像加入，就會列出接下來每一次出場。可以加很多位。</p>';
+ $('ol').innerHTML=fv.map(f=>{const l=my.filter(x=>x.h.some(h=>h[0]===f)),g=l.filter(x=>!isE(x.r.t)).length;return`<div class="o"><h3><span>${esc(f)}</span><button data-x="${esc(f)}" aria-label="移除 ${esc(f)}">移除</button></h3><p class="s">${l.length?`到 ${end} 前有 ${g} 個卡池、${l.length-g} 個活動`:`到 ${end} 前沒有符合星級的卡`}</p>${l.map(({r,h})=>{const k=h.find(y=>y[0]===f)[1];return`<div class="q"><i class="s${k}">${sv(k)}</i><span><b>${md(r.a)} 至 ${md(r.b)}</b><br><span class="s">${esc(tt(r))}</span></span><span style="text-align:right">${left(r,t)}<br>${pic(r)}</span></div>`}).join('')}</div>`}).join('')||'<p style="padding:20px 0">還沒有推。從上面選團體和偶像，再按「加入」，就會列出接下來每一次出場。可以加很多位。</p>';
  const gs=my.filter(x=>!isE(x.r.t)).sort((a,b)=>a.r.b-b.r.b);
  // 只在卡池清單變動時重畫，避免打字時失去焦點
  const key=JSON.stringify(gs.map(x=>[x.r.id,x.r.a,x.r.b,x.h]));if($('pi').dataset.k!==key){$('pi').dataset.k=key;$('pi').innerHTML=gs.map(({r,h},i)=>`<div class="pl"><label class="c"><input type="checkbox" id="pc-${i}" data-pc="${esc(r.id)}"><span><b>${h.map(y=>sv(y[1])+' '+esc(y[0])).join('、')}</b><br><span style="font-size:14px">${esc(tt(r))}，到 ${md(r.b)}</span></span></label><label>抽數<input id="pn-${i}" data-pn="${esc(r.id)}" type="number" min="1" inputmode="numeric"></label><p data-pr="${esc(r.id)}"></p></div>`).join('')||'<p>目前沒有符合星級的推卡池。</p>'}
@@ -174,7 +195,8 @@ async function sync(){localOnly();let db=null,id=null;try{const c=window.claude;
  for(const k of Object.keys(S))c.doc(k).onSnapshot(s=>{if(s.exists)take(k,s.data());if(!s.metadata?.fromCache)seen.add(k);if(!ready&&seen.size===3){ready=true;col=c;say('紀錄會同步到你的其他裝置。');for(const d of [...dirty])save(d)}},()=>{ready=true;col=null;localOnly()})}
 document.addEventListener('input',e=>{const k=e.target.dataset?.k;if(!k)return;S.cfg[k]=e.target.value;save('cfg');draw()});
 $('ft').onchange=$('fo').onchange=sched;$('more').onclick=()=>{all_=true;sched()};
-$('fav').onchange=e=>{if(e.target.value){S.list.fav=[...S.list.fav,e.target.value];save('list');draw();notiSync()}};
+$('unit').onchange=()=>{$('fav').value='';picks()};$('fav').onchange=()=>$('ab').disabled=!$('fav').value;
+$('af').onsubmit=e=>{e.preventDefault();const v=$('fav').value,g=UNITS.find(x=>x[0]===$('unit').value);if(!v)return;S.list.fav=[...new Set([...S.list.fav,...(v==='*'?g[1]:[v])])];save('list');draw();notiSync()};
 $('star').onchange=e=>{S.list.star=+e.target.value;save('list');draw();notiSync()};
 document.addEventListener('input',e=>{const d=e.target.dataset,id=d?.pc||d?.pn;if(!id)return;const p={n:C('spark'),...(S.list.plan||{})[id]};if(d.pc)p.on=e.target.checked;else{p.n=Math.max(0,Math.floor(Number(e.target.value)||0));p.on=p.n>0}S.list.plan={...S.list.plan,[id]:p};save('list');oshi()});
 $('tg').onchange=e=>{S.cfg.tg=e.target.value;save('cfg');gems()};

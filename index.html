@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>夢幻祭小幫手</title>
+<meta name="claude:search" content="偶像夢幻祭2 台服玩家的非官方工具頁。可以看卡池與活動排程、標記喜歡的偶像、試算存鑽能抽幾次、試算活動 pt 要打幾首歌，並勾選每日與每週任務。玫紅色票券風格，類似遊戲攻略工具、gacha planner、event calculator。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1f0c13);--ink:light-dark(#2b1018,#ffeef2);--soft:light-dark(#6d4a55,#d3aab6);--rose:light-dark(#d81e4f,#b3173f);--sky:light-dark(#cdebf7,#173844);--sun:#ffdf3d;--line:light-dark(#ecd3da,#4d2531);--link:light-dark(#b8123f,#ff9db5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.w{max-width:1120px;margin:auto;padding-inline:max(16px,4vw)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,5vw,42px);font-weight:900;line-height:1.1}h2{font-size:26px;font-weight:900;line-height:1.2}h3{font-size:18px;font-weight:700}
+small,.s{font-size:14px;color:var(--soft)}a{color:var(--link)}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);padding:6px 12px;width:100%}
+button{width:auto;cursor:pointer;font-weight:700}:focus-visible{outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+label{display:grid;gap:4px;font-size:14px;font-weight:500;align-content:end}
+.main{background:var(--rose);border-color:var(--rose);color:#fff}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px 40px;align-items:start}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.full{grid-column:1/-1}
+section{padding-block:32px 48px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--rose);color:#fff;position:relative;overflow:hidden;padding-block:24px 84px}
+header small{color:#fff}#lights{position:absolute;inset:auto 0 0;width:100%;height:84px;display:block}
+.tk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:20px;position:relative;z-index:1}
+.t{background:#fff;color:#2b1018;border-radius:10px;padding:14px 18px 14px 26px;position:relative;box-shadow:0 5px 0 #8f0f32}
+.t::before{content:"";position:absolute;left:10px;top:8px;bottom:8px;border-left:4px dotted #d81e4f}
+.t b{font-size:21px;font-weight:900;display:block;line-height:1.25}.t span{font-size:14px;color:#6d4a55}.t em{font-style:normal;font-weight:900;background:var(--sun);padding:1px 8px;border-radius:4px;float:right;font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}nav .w{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+nav button{border:0;border-radius:0;padding:12px 2px;border-bottom:4px solid transparent}nav button[aria-selected=true]{border-color:var(--rose);color:var(--link)}
+</style>
+<header><div class="w"><h1>夢幻祭小幫手</h1><p style="margin-top:6px">偶像夢幻祭2 台服，現在進行中</p><div class="tk" id="now"></div></div><svg id="lights" aria-hidden="true"></svg></header>
+<nav><div class="w" role="tablist"><button role="tab" data-v="schedule">排程</button><button role="tab" data-v="gems">存鑽</button><button role="tab" data-v="points">活動 pt</button><button role="tab" data-v="daily">每日</button></div></nav>
+<main class="w">
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.bar>*{flex:1 1 150px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{background:var(--sky);border:0;font-size:14px}
+.r{display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:4px 16px;padding:14px 0;border-top:1.5px solid var(--line);align-items:start}
+.r.on{background:linear-gradient(var(--sky),var(--sky)) center/calc(100% + 24px) 100% no-repeat;box-shadow:-12px 0 0 var(--sky),12px 0 0 var(--sky)}
+.d{font-weight:700;font-variant-numeric:tabular-nums}.n b{font-weight:900;font-size:18px}.n mark{background:var(--sun);color:#2b1018;border-radius:3px;padding:0 4px}
+@media(max-width:560px){.r{grid-template-columns:minmax(0,1fr) auto}.r .d{grid-column:1/-1}}
+</style>
+<section id="v-schedule"><h2>卡池與活動排程</h2>
+<p class="s" style="margin-top:6px">依日服進度推估，不是官方公告，日期可能延後。資料整理自<a href="https://forum.gamer.com.tw/C.php?bsn=37584&snA=269">巴哈姆特 吐司去冰不要烤 的未來視</a>（2026/10/4 版本）。</p>
+<div class="bar"><label>類型<select id="ft"><option value="">全部</option><option value="g">只看卡池</option><option value="e">只看活動</option></select></label><label>顯示<select id="fo"><option value="">全部偶像</option><option value="1">只看我的推</option></select></label><label>加入我的推<select id="fav"></select></label><label>未開始的項目延後（天）<input id="shift" data-k="shift" type="number" min="-60" max="120" inputmode="numeric"></label></div>
+<div class="chips" id="chips"></div><div id="list" style="margin-top:16px"></div>
+<details style="margin-top:24px"><summary style="cursor:pointer;font-weight:700;padding:10px 0">自己新增卡池或活動</summary><form id="add" class="f"><label class="full">名稱或偶像<input id="an" required maxlength="40"></label><label>開始<input id="as" type="date" required></label><label>結束<input id="ae" type="date" required></label><label>類型<select id="at"><option>卡池</option><option>活動</option></select></label><label>&nbsp;<button class="main">新增</button></label><p id="am" class="s full" role="status"></p></form></details>
+</section>
+<style>
+.out{background:var(--sky);border-radius:12px;padding:22px}.big{font-size:clamp(38px,8vw,60px);font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+.m{height:22px;border-radius:11px;background:var(--bg);overflow:hidden;margin:14px 0 6px}.m i{display:block;height:100%;background:var(--rose)}
+dl{margin:16px 0 0}dl div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-top:1.5px solid light-dark(#a5d3e5,#2d5666)}dt{font-size:15px}dd{margin:0;font-weight:700;text-align:right}
+.p{display:flex;flex-wrap:wrap;gap:8px}.p button{font-size:14px;flex:1 1 90px}
+</style>
+<section id="v-gems" hidden><h2>存鑽試算</h2><p class="s" style="margin:6px 0 20px">初始數字是範例，請改成你自己的。</p><div class="two"><div class="f">
+<label class="full">想抽的卡池<select id="tg"></select></label>
+<label>現有鑽石<input id="dia" data-k="dia" type="number" min="0"></label><label>現有招募券（張）<input id="tix" data-k="tix" type="number" min="0"></label>
+<label>平均每天存鑽<input id="inc" data-k="inc" type="number" min="0"></label><label>其他預計收入<input id="ext" data-k="ext" type="number" min="0"></label>
+<label>一抽鑽石<input id="cost" data-k="cost" type="number" min="1"></label><label>天井抽數<input id="spark" data-k="spark" type="number" min="1"></label>
+<label class="full">目標卡機率（%）<input id="rate" data-k="rate" type="number" min="0" max="100" step="0.01"></label>
+<p class="s full">一抽 35 鑽、天井 300 抽取自國際服攻略；機率 0.5% 只是範例。請對照遊戲內卡池的說明再修改。</p></div><div class="out" id="go" aria-live="polite"></div></div></section>
+<section id="v-points" hidden><h2>活動 pt 試算</h2><p class="s" style="margin:6px 0 20px">打一首歌，把結算畫面的數字填進來最準。初始數字是範例。</p><div class="two"><div class="f">
+<label>目前 pt<input id="cur" data-k="cur" type="number" min="0"></label><label>目標 pt<input id="goal" data-k="goal" type="number" min="0"></label>
+<div class="p full"><button type="button" data-g="3500000">350 萬　活動五星第 1 張</button><button type="button" data-g="11000000">1100 萬</button><button type="button" data-g="22000000">2200 萬</button></div>
+<label>活動結束日<input id="end" data-k="end" type="date"></label><label>每首分鐘數<input id="min" data-k="min" type="number" min="0.5" step="0.5"></label>
+<label>普通歌每首 pt<input id="pt" data-k="pt" type="number" min="0"></label><label>普通歌每首用 BP<input id="bp" data-k="bp" type="number" min="0"></label>
+<label>普通歌每首通行證<input id="pass" data-k="pass" type="number" min="0"></label><label>活動曲每次通行證<input id="pc" data-k="pc" type="number" min="1"></label>
+<label>活動曲每次 pt<input id="ept" data-k="ept" type="number" min="0"></label><label>現有 BP 加道具<input id="hbp" data-k="hbp" type="number" min="0"></label>
+<label>回 1 BP 要幾分鐘<input id="reg" data-k="reg" type="number" min="1"></label><label>買 1 BP 要幾鑽<input id="bd" data-k="bd" type="number" min="0" step="0.1"></label>
+<p class="s full">350 萬等門檻取自國際服攻略，不同活動類型會不同，請以遊戲內獎勵表為準。</p></div><div class="out" id="po" aria-live="polite"></div></div></section>
+<style>
+.k{display:grid;grid-template-columns:minmax(0,1fr) 44px;border-top:1.5px solid var(--line);align-items:center}.k label{display:flex;gap:12px;align-items:center;font-size:17px;min-height:52px;cursor:pointer}.k input{width:24px;height:24px;min-height:0;accent-color:var(--rose);flex:none}.k input:checked+span{text-decoration:line-through;color:var(--soft)}.k button{border:0;padding:0;font-weight:400;color:var(--soft)}
+.a{display:flex;gap:8px;margin-top:14px}.a button{flex:none}
+footer{border-top:2px solid var(--line);padding-block:20px 40px;margin-top:8px}
+</style>
+<section id="v-daily" hidden><h2>每日與每週清單</h2><div class="bar" style="max-width:420px"><label>每天幾點重置<input id="rh" data-k="rh" type="number" min="0" max="23"></label><label>每週星期幾重置<select id="rw" data-k="rw"><option value="1">星期一</option><option value="2">星期二</option><option value="3">星期三</option><option value="4">星期四</option><option value="5">星期五</option><option value="6">星期六</option><option value="0">星期日</option></select></label></div>
+<div class="two" id="todo"><div data-p="d"><h3></h3><div class="its"></div><form class="a"><input id="nd" aria-label="新增每日項目" placeholder="新增每日項目" maxlength="40"><button class="main">新增</button></form></div><div data-p="w"><h3></h3><div class="its"></div><form class="a"><input id="nw" aria-label="新增每週項目" placeholder="新增每週項目" maxlength="40"><button class="main">新增</button></form></div></div></section>
+<footer class="s"><p id="sv" role="status">載入紀錄中</p><p>玩家自製的非官方工具，與 Happy Elements 及台服營運商無關。</p></footer>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),Q=(s,e=document)=>[...e.querySelectorAll(s)],DAY=864e5;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const dn=s=>{const[a,b,c]=String(s).split('-').map(Number);return Date.UTC(a,b-1,c)/DAY};
+const iso=n=>new Date(n*DAY).toISOString().slice(0,10),md=n=>{const d=new Date(n*DAY);return d.getUTCMonth()+1+'/'+d.getUTCDate()};
+const tw=(h=0)=>Math.floor((Date.now()+(8-h)*36e5)/DAY),nf=n=>Math.round(n).toLocaleString('zh-TW');
+// [開始, 結束, 類型, 五星, 四星, 三星]
+const DATA=[
+['2026-12-21','2027-01-04','Bright me up!! 卡池','青葉 紡','七種 茨','Yume'],
+['2026-12-25','2027-01-08','特攻卡池','逆先 夏目','鬼龍 紅郎','久遠 舞珠、瀨名 泉'],
+['2026-12-26','2027-01-03','Eden 箱活','漣 純','巴 日和','亂 凪砂、七種 茨'],
+['2027-01-04','2027-01-18','Bright me up!! 卡池','齋宮 宗','禮瀨 真宵','大神 晃牙'],
+['2027-01-08','2027-01-22','特攻卡池','Yume','仁兔 成鳴','天滿 光、Raika'],
+['2027-01-09','2027-01-17','巡演活動','紫之 創','Kanna','真白 友也、Esu'],
+['2027-01-18','2027-02-01','Bright me up!! 卡池','白鳥 藍良','Yume','深海 奏汰'],
+['2027-01-22','2027-02-05','特攻卡池','漣 純','真白 友也','椎名 丹希、青葉 紡'],
+['2027-01-23','2027-01-31','2wink 箱活','葵 日向','葵 裕太','大神 晃牙、鬼龍 紅郎'],
+['2027-02-01','2027-02-15','Bright me up!! 卡池','蓮巳 敬人','三毛縞 斑','天城 一彩'],
+['2027-02-05','2027-02-19','特攻卡池','久遠 舞珠','齋宮 宗','甘樂 千歲'],
+['2027-02-06','2027-02-14','巡演活動','影片 美伽','小鹿 爵斯','圓果 望見'],
+['2027-02-15','2027-03-01','Bright me up!! 卡池','朔間 凜月','伏見 弓弦','Esu'],
+['2027-02-19','2027-03-05','代言卡池','','',''],
+['2027-02-20','2027-02-28','流星隊箱活','','','']];
+const IDOLS='明星 昴流,冰鷹 北斗,遊木 真,衣更 真緒,天祥院 英智,日日樹 涉,姬宮 桃李,伏見 弓弦,天城 一彩,白鳥 藍良,禮瀨 真宵,風早 巽,守澤 千秋,深海 奏汰,南雲 鐵虎,高峯 翠,仙石 忍,亂 凪砂,巴 日和,七種 茨,漣 純,齋宮 宗,影片 美伽,葵 日向,葵 裕太,天城 燐音,HiMERU,櫻河 琥珀,椎名 丹希,朔間 零,羽風 薰,大神 晃牙,乙狩 阿多尼斯,仁兔 成鳴,紫之 創,真白 友也,天滿 光,蓮巳 敬人,鬼龍 紅郎,神崎 颯馬,瀧 維吹,朱櫻 司,月永 雷歐,瀨名 泉,朔間 凜月,鳴上 嵐,逆先 夏目,青葉 紡,春川 宙,三毛縞 斑,Esu,Kanna,Raika,Yume,小鹿 爵斯,圓果 望見,久遠 舞珠,甘樂 千歲'.split(',');
+let S={cfg:{shift:0,dia:3000,tix:10,inc:60,ext:0,cost:35,spark:300,rate:.5,tg:'',cur:0,goal:3500000,end:'',min:3,pt:12000,bp:3,pass:30,pc:100,ept:15000,hbp:30,reg:30,bd:2,rh:5,rw:1},
+list:{fav:[],custom:[]},todo:{items:[['a','d','登入領獎勵'],['b','d','完成每日任務'],['c','d','事務所工作收取與派遣'],['e','d','活動期間：限時演唱會打完'],['f','w','完成每週任務'],['g','w','兌換所限量商品']].map(([id,p,t])=>({id,p,t})),done:{}}};
+let V='schedule';
+const C=k=>Math.max(0,Number(S.cfg[k])||0);
+const isE=t=>/活動|箱活/.test(t);
+const rows=()=>{const t=tw(),sh=Number(S.cfg.shift)||0;return[...DATA.map((r,i)=>{let a=dn(r[0]),b=dn(r[1]);if(a>t){a+=sh;b+=sh}return{id:'d'+i,a,b,t:r[2],c:r.slice(3)}}),...S.list.custom.map(x=>({id:x.id,a:dn(x.a),b:dn(x.b),t:x.t,name:x.n,own:1,c:['','','']}))].filter(r=>r.b>=t).sort((x,y)=>x.a-y.a||x.b-y.b)};
+const who=r=>r.name||(r.c[0]?'★5 '+r.c[0]:'角色待更新');
+const left=(r,t)=>r.a>t?`${r.a-t} 天後`:r.b===t?'今天結束':`剩 ${r.b-t} 天`;
+const hl=n=>S.list.fav.includes(n)?`<mark>${esc(n)}</mark>`:esc(n);
+function sched(){const t=tw(),all=rows(),fv=S.list.fav;
+ $('now').innerHTML=all.filter(r=>r.a<=t).slice(0,4).map(r=>`<div class="t"><em>${left(r,t)}</em><span>${esc(r.t)}</span><b>${esc(who(r))}</b><span>${md(r.a)} 至 ${md(r.b)}</span></div>`).join('')||'<div class="t"><b>目前沒有排程資料</b><span>可以在下方自己新增</span></div>';
+ $('chips').innerHTML=fv.map(n=>`<button data-x="${esc(n)}" aria-label="移除 ${esc(n)}">${esc(n)}　移除</button>`).join('');
+ const mine=r=>fv.some(n=>r.c.join('、').split('、').includes(n)||(r.name||'').includes(n));
+ const l=all.filter(r=>(!$('ft').value||($('ft').value==='e')===isE(r.t))&&(!$('fo').value||mine(r)));
+ $('list').innerHTML=l.map(r=>`<div class="r${r.a<=t?' on':''}"><div class="d">${md(r.a)} 至 ${md(r.b)}</div><div class="n"><span class="s">${esc(r.t)}</span><br><b>${r.name?esc(r.name):r.c[0]?'★5 '+hl(r.c[0]):'角色待更新'}</b>${r.c[1]?`<br><span class="s">★4 ${hl(r.c[1])}　★3 ${r.c[2].split('、').map(hl).join('、')}</span>`:''}</div><div style="text-align:right"><b>${left(r,t)}</b>${isE(r.t)?'':`<br><button data-t="${r.id}">試算</button>`}${r.own?` <button data-del="${r.id}">刪除</button>`:''}</div></div>`).join('')||'<p style="padding:24px 0">沒有符合的項目。先加入喜歡的偶像，或把篩選改成全部。</p>';
+ $('fav').innerHTML='<option value="">選擇偶像</option>'+IDOLS.filter(n=>!fv.includes(n)).map(n=>`<option>${esc(n)}</option>`).join('');
+ const g=all.filter(r=>!isE(r.t));if(!g.some(r=>r.id===S.cfg.tg))S.cfg.tg=(g.find(r=>r.a>t)||g[0]||{}).id||'';
+ $('tg').innerHTML=g.map(r=>`<option value="${r.id}">${md(r.a)} 至 ${md(r.b)}　${esc(who(r))}</option>`).join('');$('tg').value=S.cfg.tg}
+const dl=a=>'<dl>'+a.map(([x,y])=>`<div><dt>${x}</dt><dd>${y}</dd></div>`).join('')+'</dl>';
+function gems(){const r=rows().find(x=>x.id===S.cfg.tg);if(!r){$('go').innerHTML='<h3>沒有可選的卡池</h3><p>請先在排程頁新增。</p>';return}
+ const t=tw(),d=Math.max(0,r.b-t),cost=Math.max(1,C('cost')),sp=Math.max(1,C('spark')),tot=C('dia')+C('ext')+C('inc')*d,n=Math.floor(tot/cost)+Math.floor(C('tix'));
+ const need=Math.max(0,sp-Math.floor(C('tix')))*cost,miss=Math.max(0,need-tot),p=1-Math.pow(1-Math.min(1,C('rate')/100),n);
+ $('go').innerHTML=`<h3>到 ${md(r.b)} 結束前可以抽</h3><div class="big">${nf(n)} 抽</div><div class="m"><i style="width:${Math.min(100,n/sp*100)}%"></i></div><p>${n>=sp?'存得到天井，還剩 '+nf(tot-need)+' 鑽。':`離天井 ${nf(sp)} 抽還差 ${nf(sp-n)} 抽。`}</p>`+dl([['距離卡池結束',d+' 天'],['屆時鑽石',nf(tot)],['天井需要鑽石',nf(need)],['還差鑽石',nf(miss)],['要存到天井，每天平均',d?nf(Math.ceil(Math.max(0,need-C('dia')-C('ext'))/d))+' 鑽':'已是最後一天'],['至少抽到 1 張的機率',(Math.min(p,.9999)*100).toFixed(1)+'%']])}
+function pts(){const need=Math.max(0,C('goal')-C('cur')),pc=Math.max(1,C('pc')),per=C('pt')+C('pass')/pc*C('ept'),ed=S.cfg.end?dn(S.cfg.end):tw(),d=ed-tw()+1;
+ if(d<1){$('po').innerHTML='<h3>活動已經結束</h3><p>請更新活動結束日。</p>';return}
+ if(!need){$('po').innerHTML='<h3>已經達標</h3><div class="big">0 首</div>';return}
+ if(!per){$('po').innerHTML='<h3>請填每首 pt</h3>';return}
+ const n=Math.ceil(need/per),ev=Math.floor(n*C('pass')/pc),bp=n*C('bp'),free=C('hbp')+Math.floor((d-1)*1440/Math.max(1,C('reg'))),buy=Math.max(0,bp-free),h=(n+ev)*C('min')/60;
+ $('po').innerHTML=`<h3>平均每天要打</h3><div class="big">${nf(Math.ceil((n+ev)/d))} 首</div><div class="m"><i style="width:${Math.min(100,C('cur')/C('goal')*100)}%"></i></div><p>還差 ${nf(need)} pt，剩 ${d} 天（含今天）。</p>`+dl([['普通歌',nf(n)+' 首'],['活動曲',nf(ev)+' 首'],['總時間','約 '+h.toFixed(1)+' 小時'],['總共需要 BP',nf(bp)],['手上加自然回復','約 '+nf(free)+' BP'],['還要補',nf(buy)+' BP'],['約需鑽石',nf(Math.ceil(buy*C('bd')))]])}
+const per=p=>{const d=tw(C('rh'));if(p==='d')return d;const w=((d+4)%7-C('rw')+7)%7;return d-w};
+function todo(){for(const e of Q('#todo>div')){const p=e.dataset.p,k=per(p),it=S.todo.items.filter(x=>x.p===p),n=it.filter(x=>S.todo.done[x.id]===k).length;
+ e.querySelector('h3').textContent=(p==='d'?'今天':'本週')+`完成 ${n} / ${it.length}`;
+ const key=JSON.stringify(it.map(x=>[x.id,x.t,S.todo.done[x.id]===k]));if(e.dataset.k===key)continue;e.dataset.k=key;const f=document.activeElement?.id;
+ e.querySelector('.its').innerHTML=it.map(x=>`<div class="k"><label><input type="checkbox" id="c-${esc(x.id)}" data-c="${esc(x.id)}" ${S.todo.done[x.id]===k?'checked':''}><span>${esc(x.t)}</span></label><button data-r="${esc(x.id)}" aria-label="刪除 ${esc(x.t)}">刪</button></div>`).join('')||'<p class="s" style="padding:14px 0">還沒有項目</p>';if(f&&f.startsWith('c-'))$(f)?.focus()}}
+function fill(){if(!S.cfg.end||dn(S.cfg.end)<tw()){const e=rows().find(r=>isE(r.t));if(e)S.cfg.end=iso(e.b)}Q('[data-k]').forEach(e=>{if(e.tagName!=='DIV'&&e!==document.activeElement)e.value=S.cfg[e.dataset.k]})}
+function draw(){sched();gems();pts();todo()}
+function go(v){V=['schedule','gems','points','daily'].includes(v)?v:'schedule';Q('main>section').forEach(e=>e.hidden=e.id!=='v-'+V);Q('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===V))}
+// 儲存：一律先存在這個瀏覽器；有雲端權限的人再同步到雲端。dirty 是還沒進雲端的部分
+let col=null,ready=false;const dirty=new Set(),busy={},tm={};
+const LS='es2-helper',say=s=>$('sv').textContent=s,LOCAL='紀錄存在這個瀏覽器，只有你看得到，不會同步到其他裝置。';
+const loc=()=>{try{localStorage.setItem(LS,JSON.stringify({S,dirty:[...dirty]}));return true}catch{return false}};
+const localOnly=()=>say(loc()?LOCAL:'這裡無法儲存紀錄，關閉後會消失。');
+function save(k){dirty.add(k);if(!ready){loc();return}if(!col){localOnly();return}loc();clearTimeout(tm[k]);tm[k]=setTimeout(()=>push(k),600)}
+async function push(k){if(!col)return;if(busy[k]){tm[k]=setTimeout(()=>push(k),400);return}busy[k]=true;dirty.delete(k);say('儲存中');try{await col.doc(k).set(JSON.parse(JSON.stringify(S[k])));loc();say('已儲存，會同步到你的其他裝置。')}catch{dirty.add(k);col=null;localOnly()}busy[k]=false}
+function take(k,v){if(!v||dirty.has(k)||busy[k])return;S[k]={...S[k],...JSON.parse(JSON.stringify(v))};fill();draw();loc()}
+function restore(){try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(!o)return;const v=o.S||o;for(const k in S)if(v[k]&&!dirty.has(k))S[k]={...S[k],...v[k]};(o.dirty||[]).forEach(k=>k in S&&dirty.add(k))}catch{}}
+async function sync(){localOnly();let db=null,id=null;try{const c=window.claude;if(c?.use){db=await c.use('db');const u=db&&await c.use('user');id=u&&await u.id()}}catch{}
+ if(!db||!id){ready=true;return}
+ const c=db.collection('data/users/'+id),seen=new Set();
+ for(const k of Object.keys(S))c.doc(k).onSnapshot(s=>{if(s.exists)take(k,s.data());if(!s.metadata?.fromCache)seen.add(k);if(!ready&&seen.size===3){ready=true;col=c;say('紀錄會同步到你的其他裝置。');for(const d of [...dirty])save(d)}},()=>{ready=true;col=null;localOnly()})}
+document.addEventListener('input',e=>{const k=e.target.dataset?.k;if(!k)return;S.cfg[k]=e.target.value;save('cfg');draw()});
+$('ft').onchange=$('fo').onchange=sched;
+$('fav').onchange=e=>{if(e.target.value){S.list.fav=[...S.list.fav,e.target.value];save('list');sched()}};
+$('tg').onchange=e=>{S.cfg.tg=e.target.value;save('cfg');gems()};
+document.addEventListener('change',e=>{const c=e.target.dataset?.c;if(c){if(e.target.checked)S.todo.done[c]=per(S.todo.items.find(x=>x.id===c).p);else delete S.todo.done[c];save('todo');todo()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.v){history.replaceState(null,'','#'+d.v);go(d.v)}
+ if(d.x){S.list.fav=S.list.fav.filter(n=>n!==d.x);save('list');sched()}
+ if(d.del){S.list.custom=S.list.custom.filter(x=>x.id!==d.del);save('list');draw()}
+ if(d.t){S.cfg.tg=d.t;save('cfg');sched();gems();location.hash='gems';go('gems');scrollTo(0,Q('nav')[0].offsetTop)}
+ if(d.g){S.cfg.goal=+d.g;$('goal').value=d.g;save('cfg');pts()}
+ if(d.r){S.todo.items=S.todo.items.filter(x=>x.id!==d.r);delete S.todo.done[d.r];save('todo');todo()}});
+$('add').onsubmit=e=>{e.preventDefault();const a=$('as').value,b=$('ae').value;if(b<a){$('am').textContent='結束日要在開始日之後。';return}S.list.custom.push({id:'u'+Date.now(),n:$('an').value.trim(),a,b,t:$('at').value==='活動'?'自訂活動':'自訂卡池'});e.target.reset();$('am').textContent='已新增。';save('list');draw()};
+Q('#todo form').forEach(f=>f.onsubmit=e=>{e.preventDefault();const i=f.querySelector('input'),t=i.value.trim();if(!t)return;S.todo.items.push({id:'n'+Date.now(),p:f.parentNode.dataset.p,t});i.value='';save('todo');todo()});
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+const lights=()=>{const s=$('lights'),w=s.clientWidth,c=['#ffdf3d','#cdebf7','#fff','#ff9db5'];let h='';for(let i=0,x=6;x<w;i++,x+=19){const y=30+(i*37%23),a=(i*53%37)-18;h+=`<g transform="rotate(${a} ${x} 84)"><rect x="${x-3.5}" y="${y}" width="7" height="34" rx="3.5" fill="${c[i*7%4]}"/><rect x="${x-2.5}" y="${y+32}" width="5" height="26" fill="#8f0f32"/></g>`}s.innerHTML=h};
+const lo=new ResizeObserver(lights);lo.observe($('lights'));
+const start=d=>{if(d?.S){for(const k in S)S[k]={...S[k],...d.S[k]};(d.dirty||[]).forEach(k=>dirty.add(k))}else restore();fill();draw();go(location.hash.slice(1));sync()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,dirty:[...dirty]}));hot?.ready?hot.ready(start):start(hot?.data);
+setInterval(()=>{todo()},6e4);
+}
+</script></body></html>

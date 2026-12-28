@@ -165,7 +165,7 @@ async function noti(){if(!PUSH)return;$('noti').hidden=false;const say=t=>$('nm'
  const NK='es2-noti',get=()=>{try{return JSON.parse(localStorage.getItem(NK))}catch{return null}},put=v=>{try{v?localStorage.setItem(NK,JSON.stringify(v)):localStorage.removeItem(NK)}catch{}};
  const read=()=>({mins:+$('nt').value,start:$('n1').checked,end:$('n2').checked,daily:$('n3').checked});
  const call=async(p,b)=>{const r=await fetch(PUSH+p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});if(!r.ok)throw Error(r.status);return r.json()};
- const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+ say('準備中');$('non').disabled=true;const reg=await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(r,10000))]);if(!reg){$('nf').hidden=true;say('這個瀏覽器無法開啟通知。如果你是從 LINE、FB 等 App 裡點開的，請改用 Chrome 或 Safari 開啟這個網頁。');return}$('non').disabled=false;let sub=await reg.pushManager.getSubscription();
  const ui=()=>{$('non').hidden=!!sub;$('ntest').hidden=$('noff').hidden=!sub;say(Notification.permission==='denied'?'通知被封鎖了。請到手機或瀏覽器設定，允許這個網頁傳送通知。':sub?'通知已開啟，修改設定會自動儲存。':'還沒開啟通知。')};
  const send=()=>call('/subscribe',{sub:sub.toJSON(),...read()});
  const old=get();if(old){$('nt').value=old.mins;$('n1').checked=old.start;$('n2').checked=old.end;$('n3').checked=old.daily}ui();

@@ -69,8 +69,8 @@ dl{margin:16px 0 0}dl div{display:flex;justify-content:space-between;gap:16px;pa
 <label>現有鑽石<input id="dia" data-k="dia" type="number" min="0"></label><label>現有招募券（張）<input id="tix" data-k="tix" type="number" min="0"></label>
 <label>平均每天存鑽<input id="inc" data-k="inc" type="number" min="0"></label><label>其他預計收入<input id="ext" data-k="ext" type="number" min="0"></label>
 <label>一抽鑽石<input id="cost" data-k="cost" type="number" min="1"></label><label>天井抽數<input id="spark" data-k="spark" type="number" min="1"></label>
-<label>五星總機率（%）<input id="rate" data-k="rate" type="number" min="0" max="100" step="0.01"></label><label>想要那張的機率（%）<input id="prate" data-k="prate" type="number" min="0" max="100" step="0.01" placeholder="可不填"></label>
-<p class="s full">一抽 350 鑽、天井 300 抽、機率 1.5% 是台服的數字，不同卡池可能不一樣，請以遊戲內說明為準。五星總機率包含當期以外的五星，想知道抽到特定那張的機率，請另外填遊戲內標示的單張機率。</p></div><div class="out" id="go" aria-live="polite"></div></div></section>
+<label>五星總機率（%）<input id="rate" data-k="rate" type="number" min="0" max="100" step="0.01"></label><label>當期五星機率（%）<input id="prate" data-k="prate" type="number" min="0" max="100" step="0.01" placeholder="可不填"></label>
+<p class="s full">一抽 350 鑽、天井 300 抽、五星總機率 3%、當期五星 1.5%，是台服「招募！夏至夜風」的數字。五星總機率包含當期以外的五星。不同卡池可能不一樣，請以遊戲內的「抽取機率」為準。</p></div><div class="out" id="go" aria-live="polite"></div></div></section>
 <section id="v-points" hidden><h2>活動 pt 試算</h2><p class="s" style="margin:6px 0 20px">打一首歌，把結算畫面的數字填進來最準。初始數字是範例。</p><div class="two"><div class="f">
 <label>目前 pt<input id="cur" data-k="cur" type="number" min="0"></label><label>目標 pt<input id="goal" data-k="goal" type="number" min="0"></label>
 <div class="p full"><button type="button" data-g="3500000">350 萬　活動五星第 1 張</button><button type="button" data-g="11000000">1100 萬</button><button type="button" data-g="22000000">2200 萬</button></div>
@@ -97,16 +97,16 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const dn=s=>{const[a,b,c]=String(s).split('-').map(Number);return Date.UTC(a,b-1,c)/DAY};
 const iso=n=>new Date(n*DAY).toISOString().slice(0,10),md=n=>{const d=new Date(n*DAY);return d.getUTCMonth()+1+'/'+d.getUTCDate()};
 const tw=(h=0)=>Math.floor((Date.now()+(8-h)*36e5)/DAY),nf=n=>Math.round(n).toLocaleString('zh-TW');
-// 排程放在 schedule.json，網頁和推播服務共用：[開始, 結束, 類型, 五星, 四星, 三星, 名稱（沒有卡片的活動才填）, 灰機 wiki 頁面標題（看卡圖用）]
+// 排程放在 schedule.json，網頁和推播服務共用：[開始, 結束, 類型, 五星, 四星, 三星, 名稱（可留空）, 灰機 wiki 頁面標題（看卡圖用）]
 let DATA=[];
 const IDOLS='明星 昴流,冰鷹 北斗,遊木 真,衣更 真緒,天祥院 英智,日日樹 涉,姬宮 桃李,伏見 弓弦,天城 一彩,白鳥 藍良,禮瀨 真宵,風早 巽,守澤 千秋,深海 奏汰,南雲 鐵虎,高峯 翠,仙石 忍,亂 凪砂,巴 日和,七種 茨,漣 純,齋宮 宗,影片 美伽,葵 日向,葵 裕太,天城 燐音,HiMERU,櫻河 琥珀,椎名 丹希,朔間 零,羽風 薰,大神 晃牙,乙狩 阿多尼斯,仁兔 成鳴,紫之 創,真白 友也,天滿 光,蓮巳 敬人,鬼龍 紅郎,神崎 颯馬,瀧 維吹,朱櫻 司,月永 雷歐,瀨名 泉,朔間 凜月,鳴上 嵐,逆先 夏目,青葉 紡,春川 宙,三毛縞 斑,Esu,Kanna,Raika,Yume,小鹿 爵斯,圓果 望見,久遠 舞珠,甘樂 千歲'.split(',');
-let S={cfg:{v:2,shift:0,dia:30000,tix:10,inc:600,ext:0,cost:350,spark:300,rate:1.5,prate:'',tg:'',cur:0,goal:3500000,end:'',min:3,pt:12000,bp:3,pass:30,pc:100,ept:15000,hbp:30,reg:30,bd:20,rh:5,rw:1},
+let S={cfg:{v:3,shift:0,dia:30000,tix:10,inc:600,ext:0,cost:350,spark:300,rate:3,prate:1.5,tg:'',cur:0,goal:3500000,end:'',min:3,pt:12000,bp:3,pass:30,pc:100,ept:15000,hbp:30,reg:30,bd:20,rh:5,rw:1},
 list:{fav:[],custom:[],star:3,plan:{}},todo:{items:[['a','d','登入領獎勵'],['b','d','完成每日任務'],['c','d','事務所工作收取與派遣'],['e','d','活動期間：限時演唱會打完'],['f','w','完成每週任務'],['g','w','兌換所限量商品']].map(([id,p,t])=>({id,p,t})),done:{}}};
 let V='schedule',all_=false;
 const C=k=>Math.max(0,Number(S.cfg[k])||0);
-const isE=t=>/活動|箱活/.test(t);
+const isE=t=>/活動|箱活|通告/.test(t);
 const rows=()=>{const t=tw(),sh=Number(S.cfg.shift)||0;return[...DATA.map(r=>{let a=dn(r[0]),b=dn(r[1]);if(a>t){a+=sh;b+=sh}return{id:r[0]+r[2],a,b,t:r[2],c:r.slice(3,6),name:r[6]||'',w:r[7]||''}}),...S.list.custom.map(x=>({id:x.id,a:dn(x.a),b:dn(x.b),t:x.t,name:x.n,own:1,c:['','','']}))].filter(r=>r.b>=t).sort((x,y)=>x.a-y.a||x.b-y.b)};
-const who=r=>r.name||(r.c[0]?'★5 '+r.c[0]:'角色待更新');
+const who=r=>r.c[0]?'★5 '+r.c[0]:r.name||'角色待更新';
 const left=(r,t)=>r.a>t?`${r.a-t} 天後`:r.b===t?'今天結束':`剩 ${r.b-t} 天`;
 // 這一檔有哪些推，以及是幾星；自己新增的項目只比對名稱
 const hits=r=>S.list.fav.flatMap(n=>{const i=r.c.findIndex(x=>x.split('、').includes(n));return i>=0?(5-i>=S.list.star?[[n,5-i]]:[]):r.own&&r.name.includes(n)?[[n,0]]:[]}).sort((a,b)=>b[1]-a[1]);
@@ -116,7 +116,7 @@ function sched(){const t=tw(),all=rows(),fv=S.list.fav;
  const mine=r=>hits(r).length>0;
  const l=all.filter(r=>(!$('ft').value||($('ft').value==='e')===isE(r.t))&&(!$('fo').value||mine(r)));
  const lim=all_||l.length<=14?l.length:12;$('more').hidden=lim===l.length;$('more').textContent=`顯示後面 ${l.length-lim} 檔`;
- $('list').innerHTML=l.slice(0,lim).map(r=>`<div class="r${r.a<=t?' on':''}"><div class="d">${md(r.a)} 至 ${md(r.b)}</div><div class="n"><span class="s">${esc(r.t)}</span><br><b>${r.name?esc(r.name):r.c[0]?'★5 '+hl(r.c[0]):'角色待更新'}</b>${r.c[1]?`<br><span class="s">★4 ${hl(r.c[1])}　★3 ${r.c[2].split('、').map(hl).join('、')}</span>`:''}${r.w?'<br>'+pic(r):''}</div><div style="text-align:right"><b>${left(r,t)}</b>${isE(r.t)?'':`<br><button data-t="${r.id}">試算</button>`}${r.own?` <button data-del="${r.id}">刪除</button>`:''}</div></div>`).join('')||'<p style="padding:24px 0">沒有符合的項目。可以到「我的推」加入偶像，或把篩選改成全部。</p>';
+ $('list').innerHTML=l.slice(0,lim).map(r=>`<div class="r${r.a<=t?' on':''}"><div class="d">${md(r.a)} 至 ${md(r.b)}</div><div class="n"><span class="s">${esc(r.t)}</span><br><b>${r.c[0]?'★5 '+hl(r.c[0]):esc(r.name||'角色待更新')}</b>${r.c[0]&&r.name?`<br><span class="s">${esc(r.name)}</span>`:''}${r.c[1]?`<br><span class="s">★4 ${hl(r.c[1])}　★3 ${r.c[2].split('、').map(hl).join('、')}</span>`:''}${r.w?'<br>'+pic(r):''}</div><div style="text-align:right"><b>${left(r,t)}</b>${isE(r.t)?'':`<br><button data-t="${r.id}">試算</button>`}${r.own?` <button data-del="${r.id}">刪除</button>`:''}</div></div>`).join('')||'<p style="padding:24px 0">沒有符合的項目。可以到「我的推」加入偶像，或把篩選改成全部。</p>';
  $('fav').innerHTML='<option value="">選擇偶像</option>'+IDOLS.filter(n=>!fv.includes(n)).map(n=>`<option>${esc(n)}</option>`).join('');
  const g=all.filter(r=>!isE(r.t));if(DATA.length&&!g.some(r=>r.id===S.cfg.tg))S.cfg.tg=(g.find(r=>r.a>t)||g[0]||{}).id||'';
  $('tg').innerHTML=g.map(r=>`<option value="${r.id}">${md(r.a)} 至 ${md(r.b)}　${esc(who(r))}</option>`).join('');$('tg').value=S.cfg.tg}
@@ -138,7 +138,7 @@ let notiSync=()=>{};
 function gems(){const r=rows().find(x=>x.id===S.cfg.tg);if(!r){$('go').innerHTML='<h3>沒有可選的卡池</h3><p>請先在排程頁新增。</p>';return}
  const t=tw(),d=Math.max(0,r.b-t),cost=Math.max(1,C('cost')),sp=Math.max(1,C('spark')),tot=C('dia')+C('ext')+C('inc')*d,n=Math.floor(tot/cost)+Math.floor(C('tix'));
  const need=Math.max(0,sp-Math.floor(C('tix')))*cost,miss=Math.max(0,need-tot),pr=k=>(Math.min(1-Math.pow(1-Math.min(1,C(k)/100),n),.9999)*100).toFixed(1)+'%';
- $('go').innerHTML=`<h3>到 ${md(r.b)} 結束前可以抽</h3><div class="big">${nf(n)} 抽</div><div class="m"><i style="width:${Math.min(100,n/sp*100)}%"></i></div><p>${n>=sp?'存得到天井，還剩 '+nf(tot-need)+' 鑽。':`離天井 ${nf(sp)} 抽還差 ${nf(sp-n)} 抽。`}</p>`+dl([['距離卡池結束',d+' 天'],['屆時鑽石',nf(tot)],['天井需要鑽石',nf(need)],['還差鑽石',nf(miss)],['要存到天井，每天平均',d?nf(Math.ceil(Math.max(0,need-C('dia')-C('ext'))/d))+' 鑽':'已是最後一天'],['至少抽到 1 張任一五星',pr('rate')],...(C('prate')?[['至少抽到 1 張想要的那張',pr('prate')]]:[])])}
+ $('go').innerHTML=`<h3>到 ${md(r.b)} 結束前可以抽</h3><div class="big">${nf(n)} 抽</div><div class="m"><i style="width:${Math.min(100,n/sp*100)}%"></i></div><p>${n>=sp?'存得到天井，還剩 '+nf(tot-need)+' 鑽。':`離天井 ${nf(sp)} 抽還差 ${nf(sp-n)} 抽。`}</p>`+dl([['距離卡池結束',d+' 天'],['屆時鑽石',nf(tot)],['天井需要鑽石',nf(need)],['還差鑽石',nf(miss)],['要存到天井，每天平均',d?nf(Math.ceil(Math.max(0,need-C('dia')-C('ext'))/d))+' 鑽':'已是最後一天'],['至少抽到 1 張任一五星',pr('rate')],...(C('prate')?[['至少抽到 1 張當期五星',pr('prate')]]:[])])}
 function pts(){const need=Math.max(0,C('goal')-C('cur')),pc=Math.max(1,C('pc')),per=C('pt')+C('pass')/pc*C('ept'),ed=S.cfg.end?dn(S.cfg.end):tw(),d=ed-tw()+1;
  if(d<1){$('po').innerHTML='<h3>活動已經結束</h3><p>請更新活動結束日。</p>';return}
  if(!need){$('po').innerHTML='<h3>已經達標</h3><div class="big">0 首</div>';return}
@@ -161,7 +161,9 @@ const localOnly=()=>say(loc()?LOCAL:'這裡無法儲存紀錄，關閉後會消�
 function save(k){dirty.add(k);if(!ready){loc();return}if(!col){localOnly();return}loc();clearTimeout(tm[k]);tm[k]=setTimeout(()=>push(k),600)}
 async function push(k){if(!col)return;if(busy[k]){tm[k]=setTimeout(()=>push(k),400);return}busy[k]=true;dirty.delete(k);say('儲存中');try{await col.doc(k).set(JSON.parse(JSON.stringify(S[k])));loc();say('已儲存，會同步到你的其他裝置。')}catch{dirty.add(k);col=null;localOnly()}busy[k]=false}
 // v2 改用台服數字：只換掉還是舊預設值的欄位
-const up=c=>{if(!c||c.v>=2)return c;c={...c,v:2};for(const[k,a,b]of[['cost',35,350],['rate',.5,1.5],['bd',2,20],['dia',3000,30000],['inc',60,600]])if(Number(c[k])===a)c[k]=b;return c};
+const up=c=>{if(!c||c.v>=3)return c;c={...c};if(!(c.v>=2))for(const[k,a,b]of[['cost',35,350],['rate',.5,1.5],['bd',2,20],['dia',3000,30000],['inc',60,600]])if(Number(c[k])===a)c[k]=b;
+ // v3：五星總機率 3%，當期五星 1.5%
+ if(c.rate==null||Number(c.rate)===1.5){c.rate=3;if(!Number(c.prate))c.prate=1.5}c.v=3;return c};
 function take(k,v){if(!v||dirty.has(k)||busy[k])return;if(k==='cfg')v=up(v);S[k]={...S[k],...JSON.parse(JSON.stringify(v))};fill();draw();loc()}
 function restore(){try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(!o)return;const v=o.S||o;v.cfg=up(v.cfg);for(const k in S)if(v[k]&&!dirty.has(k))S[k]={...S[k],...v[k]};(o.dirty||[]).forEach(k=>k in S&&dirty.add(k))}catch{}}
 async function sync(){localOnly();let db=null,id=null;try{const c=window.claude;if(c?.use){db=await c.use('db');const u=db&&await c.use('user');id=u&&await u.id()}}catch{}

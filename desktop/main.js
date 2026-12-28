@@ -1,0 +1,143 @@
+// 夢幻祭小幫手桌面版：網頁內容都包在程式裡，只有排程會上網更新
+const { app, BrowserWindow, Menu, Notification, Tray, ipcMain, nativeImage, net, protocol, session, shell } = require('electron');
+const fs = require('fs');
+const path = require('path');
+
+const ID = 'com.simon0508.es2helper', NAME = '夢幻祭小幫手';
+const LATEST = 'https://simon0508.github.io/EnsembleStarTool/schedule.json';
+const WEB = path.join(__dirname, 'web');
+const TYPES = { '.html': 'text/html; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const EXE = process.env.PORTABLE_EXECUTABLE_FILE || process.execPath;
+
+let win = null, tray = null, quitting = false, told = false;
+const file = n => path.join(app.getPath('userData'), n);
+const readJson = (p, d) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')) } catch { return d } };
+const saveJson = (n, v) => { try { fs.writeFileSync(file(n), JSON.stringify(v)) } catch (e) { console.error(e) } };
+
+// ---- 排程：先問網站，沒網路就用上次的，再不行用內附的 ----
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const okRows = d => Array.isArray(d) && d.length > 0 && d.length < 2000 && d.every(r => Array.isArray(r) && r.length <= 8 && DATE.test(r[0]) && DATE.test(r[1]) && r.every(x => typeof x === 'string'));
+const bundled = () => readJson(path.join(WEB, 'schedule.json'), []);
+const saved = () => { const s = readJson(file('schedule.json'), null); return okRows(s) ? s : bundled() };
+let data = [];
+async function refresh() {
+  try {
+    const r = await net.fetch(LATEST, { cache: 'no-cache', signal: AbortSignal.timeout(6000) });
+    const d = r.ok ? await r.json() : null;
+    if (okRows(d)) { data = d; saveJson('schedule.json', d) }
+  } catch { /* 沒有網路 */ }
+  return data;
+}
+
+// ---- 通知：和網站的推播服務同一套規則 ----
+const OFF = { on: false, mins: 1200, start: true, end: true, daily: false, mine: false, auto: false, fav: [], stars: [5, 4, 3], last: 0 };
+let noti = { ...OFF };
+const clock = () => { const m = Math.floor(Date.now() / 6e4) + 480; return { d: Math.floor(m / 1440), m: m % 1440 } }; // 台灣時間
+const day = s => Date.parse(s + 'T00:00:00Z') / 864e5;
+const title = r => !r[6] ? r[2] : r[2].includes('卡池') ? r[6] : `${r[2]}「${r[6]}」`;
+const label = r => r[3] ? `${title(r)} ★5 ${r[3]}` : r[2] + (r[6] ? ' ' + r[6] : '');
+const pick = list => !noti.mine ? list.map(label) : list.flatMap(r => {
+  const h = [3, 4, 5].flatMap(i => noti.stars.includes(8 - i) ? (r[i] || '').split('、').filter(n => noti.fav.includes(n)).map(n => `★${8 - i} ${n}`) : []);
+  return h.length ? [`${title(r)} ${h.join('、')}`] : [];
+});
+function lines(d) {
+  return [
+    ...(noti.start ? pick(data.filter(r => day(r[0]) === d)).map(x => '今天開始：' + x) : []),
+    ...(noti.end ? pick(data.filter(r => day(r[1]) === d + 1)).map(x => '明天結束：' + x) : []),
+    ...(noti.daily ? ['別忘了今天的每日任務' + (data.some(r => r[2] === '特別通告' && day(r[0]) <= d && day(r[1]) >= d) ? '，還有特別通告簽到' : '')] : []),
+  ];
+}
+function notify(body, hash) {
+  if (!Notification.isSupported()) { tray?.displayBalloon?.({ title: NAME, content: body }); return }
+  const n = new Notification({ title: NAME, body, icon: path.join(WEB, 'icons', '192.png') });
+  n.on('click', () => open(hash));
+  n.on('failed', () => tray?.displayBalloon?.({ title: NAME, content: body }));
+  n.show();
+}
+async function tick() {
+  const { d, m } = clock();
+  if (!noti.on || noti.last >= d || m < noti.mins) return;
+  noti.last = d; saveJson('noti.json', noti);
+  await refresh();
+  const l = lines(d);
+  if (l.length) notify(l.join('\n'), noti.daily ? 'daily' : 'schedule');
+}
+function clean(v) {
+  const o = { ...OFF };
+  for (const k of ['on', 'start', 'end', 'daily', 'mine', 'auto']) o[k] = !!v?.[k];
+  o.mins = Number.isInteger(v?.mins) && v.mins >= 0 && v.mins < 1440 ? v.mins : 1200;
+  o.fav = Array.isArray(v?.fav) ? v.fav.filter(x => typeof x === 'string').slice(0, 80) : [];
+  o.stars = Array.isArray(v?.stars) ? v.stars.filter(x => [3, 4, 5].includes(x)) : [5, 4, 3];
+  return o;
+}
+function apply() {
+  if (process.platform === 'win32') {
+    app.setLoginItemSettings({ openAtLogin: noti.on && noti.auto, path: EXE, args: ['--hidden'] });
+    // Windows 要在開始功能表有捷徑，才會顯示程式的通知
+    const link = path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', NAME + '.lnk');
+    if (noti.on) { try { shell.writeShortcutLink(link, fs.existsSync(link) ? 'replace' : 'create', { target: EXE, appUserModelId: ID, description: NAME }) } catch (e) { console.error(e) } }
+  }
+  if (noti.on && !tray) {
+    tray = new Tray(nativeImage.createFromPath(path.join(WEB, 'icons', '192.png')).resize({ width: 16, height: 16 }));
+    tray.setToolTip(NAME);
+    tray.setContextMenu(Menu.buildFromTemplate([{ label: '開啟', click: () => open() }, { label: '結束程式', click: () => { quitting = true; app.quit() } }]));
+    tray.on('click', () => open());
+  } else if (!noti.on && tray) { tray.destroy(); tray = null }
+}
+const mine = e => e.senderFrame?.url.startsWith('app://es2/');
+ipcMain.handle('noti:get', e => mine(e) ? noti : null);
+ipcMain.handle('noti:set', (e, v) => {
+  if (!mine(e)) return null;
+  const o = clean(v), { d, m } = clock();
+  o.last = noti.on && o.mins === noti.mins ? noti.last : o.mins <= m ? d : d - 1; // 今天的時間已過，就從明天開始
+  noti = o; saveJson('noti.json', noti); apply();
+  return noti;
+});
+ipcMain.handle('noti:test', e => { if (mine(e)) notify('通知設定成功！之後會在你選的時間提醒你。', 'daily') });
+
+// ---- 視窗 ----
+function open(hash) {
+  if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); if (hash) win.webContents.executeJavaScript(`location.hash=${JSON.stringify(hash)}`).catch(() => {}); return }
+  const b = readJson(file('window.json'), {});
+  win = new BrowserWindow({
+    width: b.width || 1360, height: b.height || 900, minWidth: 380, minHeight: 560, title: NAME, backgroundColor: '#d81e4f', autoHideMenuBar: true,
+    icon: path.join(WEB, 'icons', '512.png'),
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false },
+  });
+  if (b.max) win.maximize();
+  win.loadURL('app://es2/index.html' + (hash ? '#' + hash : ''));
+  win.on('close', e => {
+    saveJson('window.json', { ...win.getNormalBounds(), max: win.isMaximized() });
+    if (noti.on && !quitting) { e.preventDefault(); win.hide(); if (!told) { told = true; tray?.displayBalloon?.({ title: NAME, content: '程式還在右下角執行，才能準時通知你。要完全關閉，請在圖示上按右鍵選「結束程式」。' }) } }
+  });
+  win.on('closed', () => { win = null });
+}
+app.on('web-contents-created', (_, c) => {
+  c.setWindowOpenHandler(({ url }) => { if (url.startsWith('https://')) shell.openExternal(url); return { action: 'deny' } });
+  c.on('will-navigate', (e, url) => { if (!url.startsWith('app://es2/')) { e.preventDefault(); if (url.startsWith('https://')) shell.openExternal(url) } });
+});
+
+protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
+app.setAppUserModelId(ID);
+if (!app.requestSingleInstanceLock()) app.quit();
+else {
+  app.on('second-instance', () => open());
+  app.on('before-quit', () => { quitting = true });
+  app.on('window-all-closed', () => { if (!noti.on || quitting) app.quit() });
+  app.whenReady().then(async () => {
+    Menu.setApplicationMenu(null);
+    data = saved();
+    const n = readJson(file('noti.json'), null);
+    if (n) noti = { ...clean(n), last: Number(n.last) || 0 };
+    session.defaultSession.setPermissionRequestHandler((_, p, cb) => cb(p === 'clipboard-sanitized-write'));
+    protocol.handle('app', async req => {
+      const u = new URL(req.url), p = path.normalize(path.join(WEB, decodeURIComponent(u.pathname)));
+      if (u.host !== 'es2' || !p.startsWith(WEB + path.sep)) return new Response('', { status: 404 });
+      if (u.pathname === '/schedule.json') return Response.json(await refresh());
+      try { return new Response(await fs.promises.readFile(p), { headers: { 'content-type': TYPES[path.extname(p)] || 'application/octet-stream' } }) } catch { return new Response('', { status: 404 }) }
+    });
+    apply();
+    if (!(process.argv.includes('--hidden') && noti.on)) open();
+    setInterval(() => tick().catch(console.error), 30000); tick().catch(console.error);
+  });
+}

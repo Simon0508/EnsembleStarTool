@@ -94,7 +94,7 @@ async function remind(env, now) {
   if (!results.length) return;
   // 先標記再送，避免重複通知
   await env.DB.prepare(`UPDATE subs SET last = ? WHERE endpoint IN (${results.map(() => '?').join()})`).bind(d, ...results.map(r => r.endpoint)).run();
-  const jobs = results.map(s => [s, [...(s.st ? pick(st, s).map(x => '今天開始：' + x) : []), ...(s.en ? pick(en, s).map(x => '明天結束：' + x) : []), ...(s.daily ? ['別忘了今天的每日任務'] : [])]]).filter(j => j[1].length);
+  const jobs = results.map(s => [s, [...(s.st ? pick(st, s).map(x => '今天開始：' + x) : []), ...(s.en ? pick(en, s).map(x => '明天結束：' + x) : []), ...(s.daily ? ['別忘了今天的每日任務' + (DATA.some(r => r[2] === '特別通告' && day(r[0]) <= d && day(r[1]) >= d) ? '，還有特別通告簽到' : '')] : [])]]).filter(j => j[1].length);
   const out = await Promise.allSettled(jobs.map(([s, lines]) => push(env, v, s, { title: '夢幻祭小幫手', tag: 'es2-' + d, hash: s.fav ? '#oshi' : s.daily ? '#daily' : '#schedule', body: lines.join('\n') })));
   console.log(`sent ${out.filter(o => o.value === true).length}/${jobs.length}`);
 }

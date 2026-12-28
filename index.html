@@ -86,14 +86,14 @@ dl{margin:16px 0 0}dl div{display:flex;justify-content:space-between;gap:16px;pa
 <label>回 1 BP 要幾分鐘<input id="reg" data-k="reg" type="number" min="1"></label><label>買 1 BP 要幾鑽<input id="bd" data-k="bd" type="number" min="0" step="0.1"></label>
 <p class="s full">每 1 BP 固定拿 10 張通行證，活動曲每次至少用 100 張，1000 張要到活動後半才能選。獎勵門檻整理自日服和國際服的箱活，台服請以遊戲內獎勵表為準。</p></div><div class="out" id="po" aria-live="polite"></div></div></section>
 <style>
-.k{display:grid;grid-template-columns:minmax(0,1fr) 44px;border-top:1.5px solid var(--line);align-items:center}.k label{display:flex;gap:12px;align-items:center;font-size:17px;min-height:52px;cursor:pointer}.k input{width:24px;height:24px;min-height:0;accent-color:var(--rose);flex:none}.its input:checked+span{text-decoration:line-through;color:var(--soft)}.k button{border:0;padding:0;font-weight:400;color:var(--soft)}
+.k{display:grid;grid-template-columns:minmax(0,1fr) 44px;border-top:1.5px solid var(--line);align-items:center}.k label{display:flex;gap:12px;align-items:center;font-size:17px;min-height:52px;cursor:pointer}.k input{width:24px;height:24px;min-height:0;accent-color:var(--rose);flex:none}.its small{display:block}.its input:checked+span{text-decoration:line-through;color:var(--soft)}.k button{border:0;padding:0;font-weight:400;color:var(--soft)}
 .a{display:flex;gap:8px;margin-top:14px}.a button{flex:none}
 footer{border-top:2px solid var(--line);padding-block:20px 40px;margin-top:8px}
 </style>
-<section id="v-daily" hidden><h2>每日與每週清單</h2><div class="bar" style="max-width:420px"><label>每天幾點重置（0 是半夜 12 點）<input id="rh" data-k="rh" type="number" min="0" max="23"></label><label>每週星期幾重置<select id="rw" data-k="rw"><option value="1">星期一</option><option value="2">星期二</option><option value="3">星期三</option><option value="4">星期四</option><option value="5">星期五</option><option value="6">星期六</option><option value="0">星期日</option></select></label></div>
-<div id="noti" class="out" hidden style="margin:0 0 28px"><h3>手機通知</h3><p id="nm" class="s" role="status" style="color:inherit;margin:4px 0 12px"></p><div id="nf" class="f"><label class="full">每天幾點通知（台灣時間）<select id="nt"></select></label><div class="k full" style="grid-template-columns:1fr;border:0"><label><input type="checkbox" id="n1" checked><span>卡池或活動開始當天</span></label><label><input type="checkbox" id="n2" checked><span>卡池或活動結束前一天</span></label><label><input type="checkbox" id="n3"><span>每日任務提醒</span></label><label><input type="checkbox" id="n4"><span>卡池和活動只通知我的推</span></label></div><div class="p full"><button type="button" id="non" class="main">開啟通知</button><button type="button" id="ntest" hidden>傳一則測試</button><button type="button" id="noff" hidden>關閉通知</button></div></div><p class="s" style="color:inherit;margin-top:12px">同一天的提醒會合併成一則，日期以「排程」頁的公開資料為準，不含你自己調整或新增的項目。開啟後，推播服務只會保存這台裝置的通知識別碼和上面的設定；如果選了只通知我的推，也會保存推的名單和星級。關閉就會刪除。</p></div>
-<div class="two" id="todo"><div data-p="d"><h3></h3><div class="its"></div><form class="a"><input id="nd" aria-label="新增每日項目" placeholder="新增每日項目" maxlength="40"><button class="main">新增</button></form></div><div data-p="w"><h3></h3><div class="its"></div><form class="a"><input id="nw" aria-label="新增每週項目" placeholder="新增每週項目" maxlength="40"><button class="main">新增</button></form></div></div></section>
-<footer class="s"><div id="inst" hidden style="margin-bottom:16px"><h3 style="color:var(--ink)">裝到手機主畫面</h3><p id="ih">安卓請用 Chrome 開啟選單，選「加到主畫面」或「安裝應用程式」。</p><button id="ib" class="main" hidden style="margin-top:8px">安裝</button></div><p id="sv" role="status">載入紀錄中</p><p>玩家自製的非官方工具，與 Happy Elements 及台服營運商無關。</p></footer>
+<section id="v-daily" hidden><h2>每日、每週與每月清單</h2><div class="bar" style="max-width:420px"><label>每天幾點重置（0 是半夜 12 點）<input id="rh" data-k="rh" type="number" min="0" max="23"></label><label>每週星期幾重置<select id="rw" data-k="rw"><option value="1">星期一</option><option value="2">星期二</option><option value="3">星期三</option><option value="4">星期四</option><option value="5">星期五</option><option value="6">星期六</option><option value="0">星期日</option></select></label></div>
+<div id="noti" class="out" hidden style="margin:0 0 28px"><h3 id="nh">手機通知</h3><p id="nm" class="s" role="status" style="color:inherit;margin:4px 0 12px"></p><div id="nf" class="f"><label class="full">每天幾點通知（台灣時間）<select id="nt"></select></label><div class="k full" style="grid-template-columns:1fr;border:0"><label><input type="checkbox" id="n1" checked><span>卡池或活動開始當天</span></label><label><input type="checkbox" id="n2" checked><span>卡池或活動結束前一天</span></label><label><input type="checkbox" id="n3"><span>每日任務提醒</span></label><label><input type="checkbox" id="n4"><span>卡池和活動只通知我的推</span></label><label id="n5l" hidden><input type="checkbox" id="n5"><span>電腦開機時自動在背景執行</span></label></div><div class="p full"><button type="button" id="non" class="main">開啟通知</button><button type="button" id="ntest" hidden>傳一則測試</button><button type="button" id="noff" hidden>關閉通知</button></div></div><p class="s" id="nw2" style="color:inherit;margin-top:12px">同一天的提醒會合併成一則，日期以「排程」頁的公開資料為準，不含你自己調整或新增的項目。開啟後，推播服務只會保存這台裝置的通知識別碼和上面的設定；如果選了只通知我的推，也會保存推的名單和星級。關閉就會刪除。</p></div>
+<div class="two" id="todo"><div data-p="d"><h3></h3><div class="its"></div><form class="a"><input id="nd" aria-label="新增每日項目" placeholder="新增每日項目" maxlength="40"><button class="main">新增</button></form></div><div data-p="w"><h3></h3><div class="its"></div><form class="a"><input id="nw" aria-label="新增每週項目" placeholder="新增每週項目" maxlength="40"><button class="main">新增</button></form></div><div data-p="m"><h3></h3><div class="its"></div><form class="a"><input id="nmo" aria-label="新增每月項目" placeholder="新增每月項目" maxlength="40"><button class="main">新增</button></form></div></div></section>
+<footer class="s"><div id="inst" hidden style="margin-bottom:16px"><h3 style="color:var(--ink)">裝到手機主畫面</h3><p id="ih">安卓請用 Chrome 開啟選單，選「加到主畫面」或「安裝應用程式」。</p><button id="ib" class="main" hidden style="margin-top:8px">安裝</button></div><details id="mv" style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:700;padding:10px 0;color:var(--ink)">搬移紀錄到其他裝置</summary><p>在舊裝置按「複製紀錄」，到新裝置貼上後按「匯入」。匯入會蓋掉新裝置原本的紀錄。通知設定不會一起搬，要重新開啟。</p><button type="button" id="mc" class="main" style="margin:10px 0">複製紀錄</button><label>貼上紀錄<textarea id="mt" rows="3" style="width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:8px 12px"></textarea></label><button type="button" id="mi" style="margin-top:8px;color:var(--ink)">匯入</button><p id="mm" role="status" style="margin-top:8px"></p></details><p id="sv" role="status">載入紀錄中</p><p>玩家自製的非官方工具，與 Happy Elements 及台服營運商無關。</p></footer>
 </main>
 <script>
 {
@@ -120,8 +120,13 @@ const UNITS=[['Trickstar','明星 昴流,冰鷹 北斗,遊木 真,衣更 真緒'
 ['MaM','三毛縞 斑'],
 ['Special for Princess!','Esu,Kanna,Raika,Yume'],
 ['MELLOW DEAR US','小鹿 爵斯,圓果 望見,久遠 舞珠,甘樂 千歲']].map(([u,m])=>[u,m.split(',')]),IDOLS=UNITS.flatMap(x=>x[1]);
+// 內建任務。h 是重置的小時、wd 是星期幾，沒寫就用上面的共用設定；on 是只在這種活動期間出現
+const TASKS=[{id:'d1',p:'d',t:'LIVE 演唱會'},{id:'d2',p:'d',t:'工作日誌'},{id:'d3',p:'d',t:'星光演唱會',h:12},{id:'d4',p:'d',t:'好友送禮',h:5,note:'約凌晨 3 點到 7 點間重置'},{id:'d5',p:'d',t:'寫真投票'},{id:'d6',p:'d',t:'特別通告簽到',on:'特別通告'},
+{id:'w1',p:'w',t:'協會獎勵'},{id:'w2',p:'w',t:'寫真拍照',h:0,wd:6},{id:'m1',p:'m',t:'協力演唱會'}];
+// 換掉第一版的範例任務，自己新增的保留
+const upt=v=>{if(!v||v.v>=2)return v;const old={a:'登入領獎勵',b:'完成每日任務',c:'事務所工作收取與派遣',e:'活動期間：限時演唱會打完',f:'完成每週任務',g:'兌換所限量商品'},it=(v.items||[]).filter(x=>old[x.id]!==x.t),done={};for(const x of it)if(v.done?.[x.id]!=null)done[x.id]=v.done[x.id];return{...v,v:2,items:[...TASKS.map(x=>({...x})),...it],done}};
 let S={cfg:{v:5,shift:0,dia:30000,tix:10,inc:600,ext:0,cost:350,spark:300,rate:3,prate:1.5,tg:'',cur:0,goal:3500000,end:'',min:3,pt:6000,bp:3,pc:100,ept:10000,hp:0,hbp:30,reg:30,bd:20,rh:0,rw:1},
-list:{fav:[],custom:[],stars:[5,4,3],plan:{}},todo:{items:[['a','d','登入領獎勵'],['b','d','完成每日任務'],['c','d','事務所工作收取與派遣'],['e','d','活動期間：限時演唱會打完'],['f','w','完成每週任務'],['g','w','兌換所限量商品']].map(([id,p,t])=>({id,p,t})),done:{}}};
+list:{fav:[],custom:[],stars:[5,4,3],plan:{}},todo:{v:2,items:TASKS.map(x=>({...x})),done:{}}};
 let V='schedule',all_=false;
 const C=k=>Math.max(0,Number(S.cfg[k])||0);
 const isE=t=>/活動|箱活|通告/.test(t);
@@ -143,10 +148,10 @@ function sched(){const t=tw(),all=rows(),fv=S.list.fav;
  const mine=r=>hits(r).length>0;
  const l=all.filter(r=>(!$('ft').value||($('ft').value==='e')===isE(r.t))&&(!$('fo').value||mine(r)));
  const lim=all_||l.length<=14?l.length:12;$('more').hidden=lim===l.length;$('more').textContent=`顯示後面 ${l.length-lim} 檔`;
- $('list').innerHTML=l.slice(0,lim).map(r=>`<div class="r${r.a<=t?' on':''}"><div class="d">${md(r.a)} 至 ${md(r.b)}</div><div class="n"><span class="s">${esc(tt(r))}</span><br><b>${r.c[0]?'★5 '+hl(r.c[0]):esc(r.name||'角色待更新')}</b>${r.c[1]?`<br><span class="s">★4 ${hl(r.c[1])}　★3 ${r.c[2].split('、').map(hl).join('、')}</span>`:''}${r.w?'<br>'+pic(r):''}</div><div style="text-align:right"><b>${left(r,t)}</b>${isE(r.t)?'':`<br><button data-t="${r.id}">試算</button>`}${r.own?` <button data-del="${r.id}">刪除</button>`:''}</div></div>`).join('')||'<p style="padding:24px 0">沒有符合的項目。可以到「我的推」加入偶像，或把篩選改成全部。</p>';
+ $('list').innerHTML=l.slice(0,lim).map(r=>`<div class="r${r.a<=t?' on':''}"><div class="d">${md(r.a)} 至 ${md(r.b)}</div><div class="n"><span class="s">${esc(tt(r))}</span><br><b>${r.c[0]?'★5 '+hl(r.c[0]):esc(r.name||'角色待更新')}</b>${r.c[1]?`<br><span class="s">★4 ${hl(r.c[1])}　★3 ${r.c[2].split('、').map(hl).join('、')}</span>`:''}${r.w?'<br>'+pic(r):''}</div><div style="text-align:right"><b>${left(r,t)}</b>${isE(r.t)?'':`<br><button data-t="${esc(r.id)}">試算</button>`}${r.own?` <button data-del="${esc(r.id)}">刪除</button>`:''}</div></div>`).join('')||'<p style="padding:24px 0">沒有符合的項目。可以到「我的推」加入偶像，或把篩選改成全部。</p>';
  picks();
  const g=all.filter(r=>!isE(r.t));if(DATA.length&&!g.some(r=>r.id===S.cfg.tg))S.cfg.tg=(g.find(r=>r.a>t)||g[0]||{}).id||'';
- $('tg').innerHTML=g.map(r=>`<option value="${r.id}">${md(r.a)} 至 ${md(r.b)}　${esc(who(r))}　${esc(tt(r))}</option>`).join('');$('tg').value=S.cfg.tg}
+ $('tg').innerHTML=g.map(r=>`<option value="${esc(r.id)}">${md(r.a)} 至 ${md(r.b)}　${esc(who(r))}　${esc(tt(r))}</option>`).join('');$('tg').value=S.cfg.tg}
 const dl=a=>'<dl>'+a.map(([x,y])=>`<div><dt>${x}</dt><dd>${y}</dd></div>`).join('')+'</dl>';
 const pic=r=>r.w?`<a class="pic" href="https://ensemblestars.huijiwiki.com/wiki/${encodeURIComponent(r.w.replace(/ /g,'_'))}" target="_blank" rel="noopener noreferrer" aria-label="在灰機 wiki 看${esc(who(r))}的卡圖">看卡圖</a>`:'';
 const sv=n=>n?'★'+n:'自訂';
@@ -176,17 +181,20 @@ function pts(){Q('[data-g]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset
  let lo=0,hi=Math.ceil(need/p0);while(lo<hi){const m=lo+hi>>1;got(m)>=need?hi=m:lo=m+1}
  const n=lo,v=Math.min(ev(n),e0?Math.ceil(Math.max(0,need-n*p0)/e0):0),bp=n*bp1,free=C('hbp')+Math.floor((d-1)*1440/Math.max(1,C('reg'))),buy=Math.max(0,bp-free),h=(n+v)*C('min')/60;
  $('po').innerHTML=`<h3>平均每天要打</h3><div class="big">${nf(Math.ceil((n+v)/d))} 首</div><div class="m"><i style="width:${Math.min(100,C('cur')/C('goal')*100)}%"></i></div><p>還差 ${nf(need)} pt，剩 ${d} 天（含今天）。</p>`+dl([['普通歌',nf(n)+' 首'],['活動曲',nf(v)+' 次'],['總時間','約 '+h.toFixed(1)+' 小時'],['總共需要 BP',nf(bp)],['手上加自然回復','最多約 '+nf(free)+' BP'],['還要補',nf(buy)+' BP'],['約需鑽石',nf(Math.ceil(buy*C('bd')))]])+'<p style="font-size:14px;margin-top:12px">自然回復到 10 BP 就會停，沒有常上線用掉的話，實際會比較少。</p>'}
-const per=p=>{const d=tw(C('rh'));if(p==='d')return d;const w=((d+4)%7-C('rw')+7)%7;return d-w};
-function todo(){for(const e of Q('#todo>div')){const p=e.dataset.p,k=per(p),it=S.todo.items.filter(x=>x.p===p),n=it.filter(x=>S.todo.done[x.id]===k).length;
- e.querySelector('h3').textContent=(p==='d'?'今天':'本週')+`完成 ${n} / ${it.length}`;
- const key=JSON.stringify(it.map(x=>[x.id,x.t,S.todo.done[x.id]===k]));if(e.dataset.k===key)continue;e.dataset.k=key;const f=document.activeElement?.id;
- e.querySelector('.its').innerHTML=it.map(x=>`<div class="k"><label><input type="checkbox" id="c-${esc(x.id)}" data-c="${esc(x.id)}" ${S.todo.done[x.id]===k?'checked':''}><span>${esc(x.t)}</span></label><button data-r="${esc(x.id)}" aria-label="刪除 ${esc(x.t)}">刪</button></div>`).join('')||'<p class="s" style="padding:14px 0">還沒有項目</p>';if(f&&f.startsWith('c-'))$(f)?.focus()}}
+const WD='日一二三四五六';
+// 這個項目目前屬於哪一天、哪一週或哪個月；換了就等於重置
+const per=x=>{const d=tw(x.h??C('rh'));if(x.p==='d')return d;if(x.p==='m'){const t=new Date(d*DAY);return t.getUTCFullYear()*12+t.getUTCMonth()}return d-((d+4)%7-(x.wd??C('rw'))+7)%7};
+const when=x=>x.note||(x.h==null&&x.wd==null?'':(x.p==='w'?'星期'+WD[x.wd??C('rw')]+' ':'每天 ')+(x.h??C('rh'))+' 點重置');
+function todo(){const t=tw(),live=rows().filter(r=>r.a<=t).map(r=>r.t);for(const e of Q('#todo>div')){const p=e.dataset.p,it=S.todo.items.filter(x=>x.p===p&&(!x.on||live.includes(x.on))),ok=x=>S.todo.done[x.id]===per(x),n=it.filter(ok).length;
+ e.querySelector('h3').textContent={d:'今天',w:'本週',m:'本月'}[p]+`完成 ${n} / ${it.length}`;
+ const key=JSON.stringify(it.map(x=>[x.id,x.t,ok(x),when(x)]));if(e.dataset.k===key)continue;e.dataset.k=key;const f=document.activeElement?.id;
+ e.querySelector('.its').innerHTML=it.map(x=>`<div class="k"><label><input type="checkbox" id="c-${esc(x.id)}" data-c="${esc(x.id)}" ${ok(x)?'checked':''}><span>${esc(x.t)}${when(x)?`<small>${esc(when(x))}</small>`:''}</span></label><button data-r="${esc(x.id)}" aria-label="刪除 ${esc(x.t)}">刪</button></div>`).join('')||'<p class="s" style="padding:14px 0">還沒有項目</p>';if(f&&f.startsWith('c-'))$(f)?.focus()}}
 function fill(){if(DATA.length&&(!S.cfg.end||dn(S.cfg.end)<tw())){const l=rows(),e=l.find(r=>/箱活|洗牌/.test(r.t))||l.find(r=>isE(r.t));if(e)S.cfg.end=iso(e.b)}Q('[data-k]').forEach(e=>{if(e.tagName!=='DIV'&&e!==document.activeElement)e.value=S.cfg[e.dataset.k]})}
 function draw(){sched();oshi();gems();pts();todo()}
 function go(v){V=['schedule','oshi','gems','points','daily'].includes(v)?v:'schedule';Q('main>section').forEach(e=>e.hidden=e.id!=='v-'+V);Q('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===V))}
 // 儲存：一律先存在這個瀏覽器；有雲端權限的人再同步到雲端。dirty 是還沒進雲端的部分
 let col=null,ready=false;const dirty=new Set(),busy={},tm={};
-const LS='es2-helper',say=s=>$('sv').textContent=s,LOCAL='紀錄存在這個瀏覽器，只有你看得到，不會同步到其他裝置。';
+const LS='es2-helper',say=s=>$('sv').textContent=s,LOCAL=window.desktop?'紀錄存在這台電腦，只有你看得到，不會同步到其他裝置。':'紀錄存在這個瀏覽器，只有你看得到，不會同步到其他裝置。';
 const loc=()=>{try{localStorage.setItem(LS,JSON.stringify({S,dirty:[...dirty]}));return true}catch{return false}};
 const localOnly=()=>say(loc()?LOCAL:'這裡無法儲存紀錄，關閉後會消失。');
 function save(k){dirty.add(k);if(!ready){loc();return}if(!col){localOnly();return}loc();clearTimeout(tm[k]);tm[k]=setTimeout(()=>push(k),600)}
@@ -202,8 +210,8 @@ const up=c=>{if(!c||c.v>=4)return c;c={...c};
 const up5=c=>{c=up(c);if(c&&!(c.v>=5)){c={...c,v:5};if(+c.rh===5)c.rh=0}return c};
 // 舊版存的是最低星級，換成勾選的清單
 const upl=v=>v&&!v.stars&&v.star?{...v,stars:[5,4,3].filter(n=>n>=v.star)}:v;
-function take(k,v){if(!v||dirty.has(k)||busy[k])return;if(k==='cfg')v=up5(v);if(k==='list')v=upl(v);S[k]={...S[k],...JSON.parse(JSON.stringify(v))};fill();draw();loc()}
-function restore(){try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(!o)return;const v=o.S||o;v.cfg=up5(v.cfg);v.list=upl(v.list);for(const k in S)if(v[k]&&!dirty.has(k))S[k]={...S[k],...v[k]};(o.dirty||[]).forEach(k=>k in S&&dirty.add(k))}catch{}}
+function take(k,v){if(!v||dirty.has(k)||busy[k])return;if(k==='cfg')v=up5(v);if(k==='list')v=upl(v);if(k==='todo')v=upt(v);S[k]={...S[k],...JSON.parse(JSON.stringify(v))};fill();draw();loc()}
+function restore(){try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(!o)return;const v=o.S||o;v.cfg=up5(v.cfg);v.list=upl(v.list);v.todo=upt(v.todo);for(const k in S)if(v[k]&&!dirty.has(k))S[k]={...S[k],...v[k]};(o.dirty||[]).forEach(k=>k in S&&dirty.add(k))}catch{}}
 async function sync(){localOnly();let db=null,id=null;try{const c=window.claude;if(c?.use){db=await c.use('db');const u=db&&await c.use('user');id=u&&await u.id()}}catch{}
  if(!db||!id){ready=true;return}
  const c=db.collection('data/users/'+id),seen=new Set();
@@ -215,7 +223,9 @@ $('af').onsubmit=e=>{e.preventDefault();const v=$('fav').value,g=UNITS.find(x=>x
 $('st').onchange=e=>{const v=Q('#st input:checked').map(x=>+x.value);if(!v.length){e.target.checked=true;return}S.list.stars=v;save('list');draw();notiSync()};
 document.addEventListener('input',e=>{const d=e.target.dataset,id=d?.pc||d?.pn;if(!id)return;const p={n:C('spark'),...(S.list.plan||{})[id]};if(d.pc)p.on=e.target.checked;else{p.n=Math.max(0,Math.floor(Number(e.target.value)||0));p.on=p.n>0}S.list.plan={...S.list.plan,[id]:p};save('list');oshi()});
 $('tg').onchange=e=>{S.cfg.tg=e.target.value;save('cfg');gems()};
-document.addEventListener('change',e=>{const c=e.target.dataset?.c;if(c){if(e.target.checked)S.todo.done[c]=per(S.todo.items.find(x=>x.id===c).p);else delete S.todo.done[c];save('todo');todo()}});
+document.addEventListener('change',e=>{const c=e.target.dataset?.c;if(c){if(e.target.checked)S.todo.done[c]=per(S.todo.items.find(x=>x.id===c));else delete S.todo.done[c];save('todo');todo()}});
+$('mc').onclick=async()=>{const t='ES2:'+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(S))));try{await navigator.clipboard.writeText(t);$('mm').textContent='已複製，到新裝置貼上就可以。'}catch{$('mt').value=t;$('mt').select();$('mm').textContent='請手動複製上面這段文字。'}};
+$('mi').onclick=()=>{try{const t=$('mt').value.trim();if(!t.startsWith('ES2:'))throw 0;const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(4)),c=>c.charCodeAt(0)))),A=Array.isArray;o.cfg=up5(o.cfg);o.list=upl(o.list);o.todo=upt(o.todo);if(!o.cfg||!A(o.list?.fav)||!A(o.list.custom)||!A(o.list.stars)||!A(o.todo?.items))throw 0;for(const k in S){S[k]={...S[k],...o[k]};save(k)}Q('#todo>div').forEach(e=>e.dataset.k='');fill();draw();notiSync();$('mt').value='';$('mm').textContent='匯入完成。'}catch{$('mm').textContent='這段文字無法匯入，請重新複製一次完整的紀錄。'}};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.v){history.replaceState(null,'','#'+d.v);go(d.v)}
  if(d.x){S.list.fav=S.list.fav.filter(n=>n!==d.x);save('list');draw();notiSync()}
@@ -230,9 +240,19 @@ const lights=()=>{const s=$('lights'),w=s.clientWidth,c=['#ffdf3d','#cdebf7','#f
 const lo=new ResizeObserver(lights);lo.observe($('lights'));
 // 通知：PUSH 是推播服務網址，空白時不顯示通知設定
 const PUSH='https://ensemblestartool.ycu1007.workers.dev';
-async function noti(){if(!PUSH)return;$('noti').hidden=false;const say=t=>$('nm').textContent=t,has='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
+const times=()=>{$('nt').innerHTML=Array.from({length:48},(_,i)=>`<option value="${i*30}">${String(i>>1).padStart(2,'0')}:${i%2?'30':'00'}</option>`).join('');$('nt').value=1200};
+// 桌面版用電腦自己的通知，不經過推播服務
+async function deskNoti(){const D=window.desktop,say=t=>$('nm').textContent=t;$('noti').hidden=false;$('n5l').hidden=false;$('nh').textContent='電腦通知';times();
+ $('nw2').textContent='同一天的提醒會合併成一則，日期以「排程」頁的公開資料為準，不含你自己調整或新增的項目。開啟通知後，關閉視窗時程式會留在右下角繼續執行，才能準時提醒。設定的時間電腦沒開的話，當天打開程式時會補通知。';
+ let v=await D.get();const F={n1:'start',n2:'end',n3:'daily',n4:'mine',n5:'auto'};
+ const ui=()=>{$('nt').value=v.mins;for(const k in F)$(k).checked=v[F[k]];$('non').hidden=v.on;$('ntest').hidden=$('noff').hidden=!v.on;say(v.on?(v.mine&&!S.list.fav.length?'通知已開啟，但還沒有加入推，所以不會收到卡池和活動通知。':'通知已開啟，修改設定會自動儲存。'):'還沒開啟通知。')};
+ const put=async on=>{const o={on,mins:+$('nt').value,fav:S.list.fav,stars:S.list.stars};for(const k in F)o[F[k]]=$(k).checked;v=await D.set(o);ui()};
+ $('non').onclick=()=>put(true);$('noff').onclick=()=>put(false);$('ntest').onclick=async()=>{await D.test();say('已送出測試，通知會出現在螢幕右下角。')};
+ for(const i of['nt',...Object.keys(F)])$(i).onchange=()=>{if(v.on)put(true)};
+ notiSync=()=>{if(v.on)put(true)};ui();if(v.on)await put(true)}
+async function noti(){if(window.desktop)return deskNoti();if(!PUSH)return;$('noti').hidden=false;const say=t=>$('nm').textContent=t,has='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
  if(!has){$('nf').hidden=true;const ios=/iPhone|iPad/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;say(ios?'iPhone 和 iPad 要先用 Safari 把這個網頁「加入主畫面」，再從主畫面打開，才能開啟通知。系統要 iOS 16.4 以上。':'這個瀏覽器不支援通知，請改用 Chrome、Edge、Firefox 或 Safari。');return}
- $('nt').innerHTML=Array.from({length:48},(_,i)=>`<option value="${i*30}">${String(i>>1).padStart(2,'0')}:${i%2?'30':'00'}</option>`).join('');$('nt').value=1200;
+ times();
  const NK='es2-noti',get=()=>{try{return JSON.parse(localStorage.getItem(NK))}catch{return null}},put=v=>{try{v?localStorage.setItem(NK,JSON.stringify(v)):localStorage.removeItem(NK)}catch{}};
  const read=()=>({mins:+$('nt').value,start:$('n1').checked,end:$('n2').checked,daily:$('n3').checked,mine:$('n4').checked});
  const call=async(p,b)=>{const r=await fetch(PUSH+p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});if(!r.ok)throw Error(r.status);return r.json()};
@@ -254,7 +274,7 @@ const start=d=>{if(d?.S){for(const k in S)S[k]={...S[k],...d.S[k]};(d.dirty||[])
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,dirty:[...dirty]}));hot?.ready?hot.ready(start):start(hot?.data);
 setInterval(()=>{todo()},6e4);
 // 安裝與離線
-if(!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone){$('inst').hidden=false;if(/iPhone|iPad/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)$('ih').textContent='iPhone 和 iPad 請用 Safari 開啟，按分享按鈕，再選「加入主畫面」。'}
+if(!window.desktop&&!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone){$('inst').hidden=false;if(/iPhone|iPad/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)$('ih').textContent='iPhone 和 iPad 請用 Safari 開啟，按分享按鈕，再選「加入主畫面」。'}
 let ask;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('ib').hidden=false});$('ib').onclick=()=>{ask?.prompt();$('ib').hidden=true};addEventListener('appinstalled',()=>$('inst').hidden=true);
 if('serviceWorker'in navigator&&/^http/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

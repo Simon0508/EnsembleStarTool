@@ -1,2 +1,5 @@
 node_modules/
 .wrangler/
+desktop/web/
+desktop/dist/
+desktop/package-lock.json

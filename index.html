@@ -76,7 +76,7 @@ dl{margin:16px 0 0}dl div{display:flex;justify-content:space-between;gap:16px;pa
 <label>一抽鑽石<input id="cost" data-k="cost" type="number" min="1"></label><label>天井抽數<input id="spark" data-k="spark" type="number" min="1"></label>
 <label>五星總機率（%）<input id="rate" data-k="rate" type="number" min="0" max="100" step="0.01"></label><label>當期五星機率（%）<input id="prate" data-k="prate" type="number" min="0" max="100" step="0.01" placeholder="可不填"></label>
 <p class="s full">一抽 350 鑽、天井 300 抽、五星總機率 3%、當期五星 1.5%，是台服加成卡池和 Bright me up!! 卡池的數字（2026/12/29 確認）。五星總機率包含當期以外的五星。其他卡池請以遊戲內的「抽取機率」為準。</p></div><div class="out" id="go" aria-live="polite"></div></div></section>
-<section id="v-points" hidden><h2>活動 pt 試算</h2><p class="s" style="margin:6px 0 20px">先各打一首普通歌和活動曲，把結算畫面拿到的 pt 填進來，結果才會準。適用有活動曲的團體活動和洗牌活動；巡演、Live Fes 和特別通告的規則不同，不適用。製作人能力和 SOLO LIVE 是每天固定的 pt，不受卡片加成影響，沒有就填 0。</p><div class="two"><div class="f">
+<section id="v-points" hidden><h2>活動 pt 試算</h2><p class="s" style="margin:6px 0 20px">先各打一首普通歌和活動曲，把結算畫面拿到的 pt 填進來，結果才會準。適用有活動曲的團體活動和洗牌活動；巡演、Live Fes 和特別通告的規則不同，不適用。製作人能力、SOLO LIVE 和星光演唱會是每天固定的 pt，不受卡片加成影響，沒有就填 0。</p><div class="two"><div class="f">
 <label>目前 pt<input id="cur" data-k="cur" type="number" min="0"></label><label>目標 pt<input id="goal" data-k="goal" type="number" min="0"></label>
 <div class="g full"><button type="button" data-g="1000000"><b>100 萬</b><span>★4 第 1 張</span></button><button type="button" data-g="3500000"><b>350 萬</b><span>★5 第 1 張</span></button><button type="button" data-g="7500000"><b>750 萬</b><span>★5 第 2 張</span></button><button type="button" data-g="11000000"><b>1100 萬</b><span>★5 第 3 張</span></button><button type="button" data-g="15000000"><b>1500 萬</b><span>★5 第 4 張</span></button><button type="button" data-g="22000000"><b>2200 萬</b><span>★5 第 5 張</span></button></div>
 <label>活動結束日<input id="end" data-k="end" type="date"></label><label>每首分鐘數<input id="min" data-k="min" type="number" min="0.5" step="0.5"></label>
@@ -85,6 +85,7 @@ dl{margin:16px 0 0}dl div{display:flex;justify-content:space-between;gap:16px;pa
 <p class="s full" id="pn"></p>
 <label>製作人能力每天 pt<input id="pab" data-k="pab" type="number" min="0"></label><label>SOLO LIVE 每天 pt<input id="psl" data-k="psl" type="number" min="0"></label>
 <label class="ck"><input type="checkbox" id="pabd">今天的製作人能力已拿到</label><label class="ck"><input type="checkbox" id="psld">今天的 SOLO LIVE 已打完</label>
+<label>星光演唱會每場 pt（每天 3 場）<input id="pst" data-k="pst" type="number" min="0"></label><label>星光這一輪已打幾場<select id="stn"><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
 <label>現有 BP 加道具<input id="hbp" data-k="hbp" type="number" min="0"></label><label>現有通行證<input id="hp" data-k="hp" type="number" min="0"></label>
 <label>回 1 BP 要幾分鐘<input id="reg" data-k="reg" type="number" min="1"></label><label>買 1 BP 要幾鑽<input id="bd" data-k="bd" type="number" min="0" step="0.1"></label>
 <p class="s full">每 1 BP 固定拿 10 張通行證，活動曲每次至少用 100 張，1000 張要到活動後半才能選。獎勵門檻整理自日服和國際服的團體活動，台服請以遊戲內獎勵表為準。</p></div><div class="out" id="po" aria-live="polite"></div></div></section>
@@ -131,7 +132,7 @@ const upt=v=>{if(!v||v.v>=4)return v;
  // 內建任務改過名稱或重置時間時，已存的清單跟著換（勾選和順序不變）
  if(v.v>=2)return{...v,v:4,items:(v.items||[]).map(x=>({...(TASKS.find(t=>t.id===x.id)||x)}))};
  const old={a:'登入領獎勵',b:'完成每日任務',c:'事務所工作收取與派遣',e:'活動期間：限時演唱會打完',f:'完成每週任務',g:'兌換所限量商品'},it=(v.items||[]).filter(x=>old[x.id]!==x.t),done={};for(const x of it)if(v.done?.[x.id]!=null)done[x.id]=v.done[x.id];return{...v,v:4,items:[...TASKS.map(x=>({...x})),...it],done}};
-let S={cfg:{v:5,shift:0,dia:30000,tix:10,inc:600,ext:0,cost:350,spark:300,rate:3,prate:1.5,tg:'',cur:0,goal:3500000,end:'',min:3,pt:6000,bp:3,pc:100,ept:10000,hp:0,pab:6000,psl:6000,pabd:0,hbp:30,reg:30,bd:20,rh:0,rw:1},
+let S={cfg:{v:5,shift:0,dia:30000,tix:10,inc:600,ext:0,cost:350,spark:300,rate:3,prate:1.5,tg:'',cur:0,goal:3500000,end:'',min:3,pt:6000,bp:3,pc:100,ept:10000,hp:0,pab:6000,psl:6000,pabd:0,pst:5000,stn:0,std:0,hbp:30,reg:30,bd:20,rh:0,rw:1},
 list:{fav:[],custom:[],stars:[5,4,3],plan:{}},todo:{v:4,items:TASKS.map(x=>({...x})),done:{}}};
 let V='schedule',all_=false;
 const C=k=>Math.max(0,Number(S.cfg[k])||0);
@@ -179,17 +180,19 @@ function gems(){const r=rows().find(x=>x.id===S.cfg.tg);if(!r){$('go').innerHTML
  $('go').innerHTML=`<h3>到 ${md(r.b)} 結束前可以抽</h3><div class="big">${nf(n)} 抽</div><div class="m"><i style="width:${Math.min(100,n/sp*100)}%"></i></div><p>${n>=sp?'存得到天井，還剩 '+nf(tot-need)+' 鑽。':`離天井 ${nf(sp)} 抽還差 ${nf(sp-n)} 抽。`}</p>`+dl([['距離卡池結束',d+' 天'],['屆時鑽石',nf(tot)],['天井需要鑽石',nf(need)],['還差鑽石',nf(miss)],['要存到天井，每天平均',d?nf(Math.ceil(Math.max(0,need-C('dia')-C('ext'))/d))+' 鑽':'已是最後一天'],['至少抽到 1 張任一五星',pr('rate')],...(C('prate')?[['至少抽到 1 張當期五星',pr('prate')]]:[])])}
 // SOLO LIVE 有沒有打完，直接用「每日」清單的勾選
 const solo=()=>S.todo.items.find(x=>x.id==='d1');
-function pts(){const sl=solo(),sd=!!sl&&S.todo.done.d1===per(sl),ad=+S.cfg.pabd===tw();$('pabd').checked=ad;$('psld').checked=sd;$('psld').parentNode.hidden=!sl;Q('[data-g]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.g===C('goal')));const pc=Math.max(100,C('pc')),bp1=Math.max(1,C('bp')),pass=bp1*10,ed=S.cfg.end?dn(S.cfg.end):tw(),d=ed-tw()+1,all=Math.max(0,C('goal')-C('cur')),fix=Math.max(0,d-(ad?1:0))*C('pab')+Math.max(0,d-(sd?1:0))*C('psl'),need=Math.max(0,all-fix);
+// 星光演唱會中午 12 點換一輪；「每日」清單勾了就是 3 場都打完
+const star=()=>S.todo.items.find(x=>x.id==='d3'),stars=()=>{const x=star();return x&&S.todo.done.d3===per(x)?3:+S.cfg.std===tw(12)?Math.min(3,C('stn')):0};
+function pts(){const sn=stars();$('stn').value=sn;const sl=solo(),sd=!!sl&&S.todo.done.d1===per(sl),ad=+S.cfg.pabd===tw();$('pabd').checked=ad;$('psld').checked=sd;$('psld').parentNode.hidden=!sl;Q('[data-g]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.g===C('goal')));const pc=Math.max(100,C('pc')),bp1=Math.max(1,C('bp')),pass=bp1*10,ed=S.cfg.end?dn(S.cfg.end):tw(),d=ed-tw()+1,all=Math.max(0,C('goal')-C('cur')),fix=Math.max(0,d-(ad?1:0))*C('pab')+Math.max(0,d-(sd?1:0))*C('psl')+Math.max(0,(ed-tw(12)+1)*3-sn)*C('pst'),need=Math.max(0,all-fix);
  const b1=2000*bp1,b2=100*pc;$('pn').textContent=`沒有任何加成時，普通歌 ${bp1} BP 是 ${nf(b1)} pt，活動曲 ${nf(pc)} 張是 ${nf(b2)} pt。實際會再加上得分和活動卡加成。`+(C('pt')&&C('pt')<b1?'你填的普通歌 pt 比基本值低，請確認 BP 是不是同一首的。':'')+(C('ept')&&C('ept')<b2?'你填的活動曲 pt 比基本值低，請確認通行證張數是不是同一首的。':'');
  if(d<1){$('po').innerHTML='<h3>活動已經結束</h3><p>請更新活動結束日。</p>';return}
  if(!all){$('po').innerHTML='<h3>已經達標</h3><div class="big">0 首</div>';return}
- if(!need){$('po').innerHTML=`<h3>不用再打普通歌</h3><div class="big">0 首</div><p>還差 ${nf(all)} pt，靠每天的製作人能力和 SOLO LIVE 就能補上 ${nf(fix)} pt。</p>`;return}
+ if(!need){$('po').innerHTML=`<h3>不用再打普通歌</h3><div class="big">0 首</div><p>還差 ${nf(all)} pt，靠每天的製作人能力、SOLO LIVE 和星光演唱會就能補上 ${nf(fix)} pt。</p>`;return}
  const e0=C('ept'),p0=C('pt'),ev=n=>Math.floor((C('hp')+n*pass)/pc),got=n=>n*p0+ev(n)*e0;
  if(!p0){$('po').innerHTML='<h3>請填普通歌每首拿到的 pt</h3>';return}
  // 找出最少要打幾首普通歌，換來的通行證都拿去打活動曲
  let lo=0,hi=Math.ceil(need/p0);while(lo<hi){const m=lo+hi>>1;got(m)>=need?hi=m:lo=m+1}
  const n=lo,v=Math.min(ev(n),e0?Math.ceil(Math.max(0,need-n*p0)/e0):0),bp=n*bp1,free=C('hbp')+Math.floor((d-1)*1440/Math.max(1,C('reg'))),buy=Math.max(0,bp-free),h=(n+v)*C('min')/60;
- $('po').innerHTML=`<h3>平均每天要打</h3><div class="big">${nf(Math.ceil((n+v)/d))} 首</div><div class="m"><i style="width:${Math.min(100,C('cur')/C('goal')*100)}%"></i></div><p>還差 ${nf(all)} pt，剩 ${d} 天（含今天）。</p>`+dl([...(fix?[['製作人能力和 SOLO LIVE','+'+nf(fix)+' pt'],['要靠打歌補的',nf(need)+' pt']]:[]),['普通歌',nf(n)+' 首'],['活動曲',nf(v)+' 次'],['總時間','約 '+h.toFixed(1)+' 小時'],['總共需要 BP',nf(bp)],['手上加自然回復','最多約 '+nf(free)+' BP'],['還要補',nf(buy)+' BP'],['約需鑽石',nf(Math.ceil(buy*C('bd')))]])+'<p style="font-size:14px;margin-top:12px">自然回復到 10 BP 就會停，沒有常上線用掉的話，實際會比較少。</p>'}
+ $('po').innerHTML=`<h3>平均每天要打</h3><div class="big">${nf(Math.ceil((n+v)/d))} 首</div><div class="m"><i style="width:${Math.min(100,C('cur')/C('goal')*100)}%"></i></div><p>還差 ${nf(all)} pt，剩 ${d} 天（含今天）。</p>`+dl([...(fix?[['每天固定的 pt（能力、SOLO、星光）','+'+nf(fix)+' pt'],['要靠打歌補的',nf(need)+' pt']]:[]),['普通歌',nf(n)+' 首'],['活動曲',nf(v)+' 次'],['總時間','約 '+h.toFixed(1)+' 小時'],['總共需要 BP',nf(bp)],['手上加自然回復','最多約 '+nf(free)+' BP'],['還要補',nf(buy)+' BP'],['約需鑽石',nf(Math.ceil(buy*C('bd')))]])+'<p style="font-size:14px;margin-top:12px">自然回復到 10 BP 就會停，沒有常上線用掉的話，實際會比較少。</p>'}
 const WD='日一二三四五六';
 // 這個項目目前屬於哪一天、哪一週或哪個月；換了就等於重置
 const per=x=>{const d=tw(x.h??C('rh'));if(x.p==='d')return d;if(x.p==='m'){const t=new Date(d*DAY);return t.getUTCFullYear()*12+t.getUTCMonth()}return d-((d+4)%7-(x.wd??C('rw'))+7)%7};
@@ -229,6 +232,7 @@ async function sync(){localOnly();let db=null,id=null;try{const c=window.claude;
  for(const k of Object.keys(S))c.doc(k).onSnapshot(s=>{if(s.exists)take(k,s.data());if(!s.metadata?.fromCache)seen.add(k);if(!ready&&seen.size===3){ready=true;col=c;say('紀錄會同步到你的其他裝置。');for(const d of [...dirty])save(d)}},()=>{ready=true;col=null;localOnly()})}
 document.addEventListener('input',e=>{const k=e.target.dataset?.k;if(!k)return;const o=C(k),to={bp:'pt',pc:'ept'}[k];S.cfg[k]=e.target.value;if(to&&o&&C(k)){S.cfg[to]=Math.round(C(to)/o*C(k));$(to).value=S.cfg[to]}save('cfg');draw()});
 $('pabd').onchange=e=>{S.cfg.pabd=e.target.checked?tw():0;save('cfg');pts()};
+$('stn').onchange=e=>{const n=+e.target.value,x=star();S.cfg.stn=n;S.cfg.std=tw(12);if(x){if(n===3)S.todo.done.d3=per(x);else delete S.todo.done.d3;save('todo');todo()}save('cfg');pts()};
 $('psld').onchange=e=>{const x=solo();if(!x)return;if(e.target.checked)S.todo.done.d1=per(x);else delete S.todo.done.d1;save('todo');todo();pts()};
 $('ft').onchange=$('fo').onchange=sched;$('more').onclick=()=>{all_=true;sched()};
 $('unit').onchange=()=>{$('fav').value='';picks()};$('fav').onchange=()=>$('ab').disabled=!$('fav').value;
@@ -236,7 +240,7 @@ $('af').onsubmit=e=>{e.preventDefault();const v=$('fav').value,g=UNITS.find(x=>x
 $('st').onchange=e=>{const v=Q('#st input:checked').map(x=>+x.value);if(!v.length){e.target.checked=true;return}S.list.stars=v;save('list');draw();notiSync()};
 document.addEventListener('input',e=>{const d=e.target.dataset,id=d?.pc||d?.pn;if(!id)return;const p={n:C('spark'),...(S.list.plan||{})[id]};if(d.pc)p.on=e.target.checked;else{p.n=Math.max(0,Math.floor(Number(e.target.value)||0));p.on=p.n>0}S.list.plan={...S.list.plan,[id]:p};save('list');oshi()});
 $('tg').onchange=e=>{S.cfg.tg=e.target.value;save('cfg');gems()};
-document.addEventListener('change',e=>{const c=e.target.dataset?.c;if(c){if(e.target.checked)S.todo.done[c]=per(S.todo.items.find(x=>x.id===c));else delete S.todo.done[c];save('todo');todo();pts()}});
+document.addEventListener('change',e=>{const c=e.target.dataset?.c;if(c){if(e.target.checked)S.todo.done[c]=per(S.todo.items.find(x=>x.id===c));else{delete S.todo.done[c];if(c==='d3'&&C('stn')===3){S.cfg.stn=0;save('cfg')}}save('todo');todo();pts()}});
 $('mc').onclick=async()=>{const t='ES2:'+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(S))));try{await navigator.clipboard.writeText(t);$('mm').textContent='已複製，到新裝置貼上就可以。'}catch{$('mt').value=t;$('mt').select();$('mm').textContent='請手動複製上面這段文字。'}};
 $('mi').onclick=()=>{try{const t=$('mt').value.trim();if(!t.startsWith('ES2:'))throw 0;const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(4)),c=>c.charCodeAt(0)))),A=Array.isArray;o.cfg=up5(o.cfg);o.list=upl(o.list);o.todo=upt(o.todo);if(!o.cfg||!A(o.list?.fav)||!A(o.list.custom)||!A(o.list.stars)||!A(o.todo?.items))throw 0;for(const k in S){S[k]={...S[k],...o[k]};save(k)}Q('#todo>div').forEach(e=>e.dataset.k='');fill();draw();notiSync();$('mt').value='';$('mm').textContent='匯入完成。'}catch{$('mm').textContent='這段文字無法匯入，請重新複製一次完整的紀錄。'}};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;

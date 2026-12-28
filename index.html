@@ -55,15 +55,15 @@ dl{margin:16px 0 0}dl div{display:flex;justify-content:space-between;gap:16px;pa
 .p{display:flex;flex-wrap:wrap;gap:8px}.p button{font-size:14px;flex:1 1 90px}
 </style>
 <style>
-.st{border:0;padding:0;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:0 28px}.st legend{font-size:14px;font-weight:500;padding:0}.st label{display:flex;gap:10px;align-items:center;font-size:17px;font-weight:700;min-height:44px;cursor:pointer}.st input{width:24px;height:24px;min-height:0;accent-color:var(--rose)}
+#af{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px 20px;margin:16px 0;align-items:end}#ab{grid-column:1/-1}@media(max-width:620px){#af{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#af .st{grid-column:1/-1}}
+.st{border:0;padding:0;margin:0;display:flex;gap:0 24px}.st legend{font-size:14px;font-weight:500;padding:0;margin-bottom:4px}.st label{display:flex;gap:10px;align-items:center;font-size:17px;font-weight:700;min-height:44px;cursor:pointer}.st input{width:24px;height:24px;min-height:0;accent-color:var(--rose)}
 .o{border-top:1.5px solid var(--line);padding:18px 0}.o h3{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:20px;font-weight:900}.o h3 button{font-size:14px}
 .q{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:2px 12px;padding:8px 0;align-items:baseline}.q i{font-style:normal;font-weight:900;text-align:center;border-radius:4px;background:var(--sky)}.q i.s5{background:var(--sun);color:#2b1018}
 .pl{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:4px 14px;align-items:center;border-top:1.5px solid light-dark(#a5d3e5,#2d5666);padding:12px 0}.pl label.c{display:flex;gap:12px;align-items:center;font-size:16px;cursor:pointer;min-height:44px}.pl input[type=checkbox]{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--rose)}.pl p{grid-column:1/-1;padding-left:36px;font-weight:700}
 .nx{background:var(--rose);color:#fff;border-radius:12px;padding:20px 22px;margin:18px 0}
 </style>
 <section id="v-oshi" hidden><h2>我的推</h2>
-<form class="bar" id="af"><label>團體<select id="unit"></select></label><label>偶像<select id="fav"></select></label><button class="main" id="ab" style="align-self:end">加入</button></form>
-<fieldset class="st" id="st"><legend>要看幾星的卡</legend><label><input type="checkbox" id="s5" value="5">★5</label><label><input type="checkbox" id="s4" value="4">★4</label><label><input type="checkbox" id="s3" value="3">★3</label></fieldset>
+<form id="af"><label>團體<select id="unit"></select></label><label>偶像<select id="fav"></select></label><fieldset class="st" id="st"><legend>星卡</legend><label><input type="checkbox" id="s5" value="5">★5</label><label><input type="checkbox" id="s4" value="4">★4</label><label><input type="checkbox" id="s3" value="3">★3</label></fieldset><button class="main" id="ab">加入</button></form>
 <div id="nx" class="nx" hidden></div><div class="two"><div id="ol"></div>
 <div class="out" id="plan"><h3>推的存鑽計畫</h3><p style="font-size:14px;margin:4px 0 12px">勾選想抽的卡池並填抽數，會依結束日期先後扣掉鑽石。現有鑽石、招募券和每天存鑽，沿用「存鑽」頁的數字。</p><div id="pi"></div><div id="po2" aria-live="polite"></div></div></div></section>
 <section id="v-gems" hidden><h2>存鑽試算</h2><p class="s" style="margin:6px 0 20px">初始數字是範例，請改成你自己的。</p><div class="two"><div class="f">

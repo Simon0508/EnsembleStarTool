@@ -121,12 +121,15 @@ const UNITS=[['Trickstar','明星 昴流,冰鷹 北斗,遊木 真,衣更 真緒'
 ['Special for Princess!','Esu,Kanna,Raika,Yume'],
 ['MELLOW DEAR US','小鹿 爵斯,圓果 望見,久遠 舞珠,甘樂 千歲']].map(([u,m])=>[u,m.split(',')]),IDOLS=UNITS.flatMap(x=>x[1]);
 // 內建任務。h 是重置的小時、wd 是星期幾，沒寫就用上面的共用設定；on 是只在這種活動期間出現
-const TASKS=[{id:'d1',p:'d',t:'LIVE 演唱會'},{id:'d2',p:'d',t:'工作日誌'},{id:'d3',p:'d',t:'星光演唱會',h:12},{id:'d4',p:'d',t:'好友送禮',h:5,note:'約凌晨 3 點到 7 點間重置'},{id:'d5',p:'d',t:'寫真投票'},{id:'d6',p:'d',t:'特別通告簽到',on:'特別通告'},
+const TASKS=[{id:'d1',p:'d',t:'LIVE 演唱會'},{id:'d2',p:'d',t:'工作日誌'},{id:'d3',p:'d',t:'星光演唱會',h:12},{id:'d4',p:'d',t:'好友送禮',h:4},{id:'d5',p:'d',t:'寫真投票'},{id:'d6',p:'d',t:'特別通告簽到',on:'特別通告'},
 {id:'w1',p:'w',t:'協會獎勵'},{id:'w2',p:'w',t:'寫真拍照',h:0,wd:6},{id:'m1',p:'m',t:'協力演唱會'}];
 // 換掉第一版的範例任務，自己新增的保留
-const upt=v=>{if(!v||v.v>=2)return v;const old={a:'登入領獎勵',b:'完成每日任務',c:'事務所工作收取與派遣',e:'活動期間：限時演唱會打完',f:'完成每週任務',g:'兌換所限量商品'},it=(v.items||[]).filter(x=>old[x.id]!==x.t),done={};for(const x of it)if(v.done?.[x.id]!=null)done[x.id]=v.done[x.id];return{...v,v:2,items:[...TASKS.map(x=>({...x})),...it],done}};
+const upt=v=>{if(!v||v.v>=3)return v;
+ // v3：好友送禮確認是凌晨 4 點重置
+ if(v.v===2)return{...v,v:3,items:(v.items||[]).map(x=>x.id==='d4'?{...TASKS[3]}:x)};
+ const old={a:'登入領獎勵',b:'完成每日任務',c:'事務所工作收取與派遣',e:'活動期間：限時演唱會打完',f:'完成每週任務',g:'兌換所限量商品'},it=(v.items||[]).filter(x=>old[x.id]!==x.t),done={};for(const x of it)if(v.done?.[x.id]!=null)done[x.id]=v.done[x.id];return{...v,v:3,items:[...TASKS.map(x=>({...x})),...it],done}};
 let S={cfg:{v:5,shift:0,dia:30000,tix:10,inc:600,ext:0,cost:350,spark:300,rate:3,prate:1.5,tg:'',cur:0,goal:3500000,end:'',min:3,pt:6000,bp:3,pc:100,ept:10000,hp:0,hbp:30,reg:30,bd:20,rh:0,rw:1},
-list:{fav:[],custom:[],stars:[5,4,3],plan:{}},todo:{v:2,items:TASKS.map(x=>({...x})),done:{}}};
+list:{fav:[],custom:[],stars:[5,4,3],plan:{}},todo:{v:3,items:TASKS.map(x=>({...x})),done:{}}};
 let V='schedule',all_=false;
 const C=k=>Math.max(0,Number(S.cfg[k])||0);
 const isE=t=>/活動|箱活|通告/.test(t);

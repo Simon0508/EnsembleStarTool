@@ -1,0 +1,128 @@
+// 推播服務：保存裝置的通知識別碼與設定，每分鐘檢查誰該收到今天的提醒
+import DATA from '../schedule.json';
+
+const SITE = 'https://simon0508.github.io';
+const PAGE = SITE + '/EnsembleStarTool/';
+const BATCH = 15;      // 免費方案每次執行的 CPU 時間和對外連線有限，分批送
+const LATE = 180;      // 超過設定時間 180 分鐘就不補送
+const HOSTS = /^(fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com|([\w-]+\.)*push\.apple\.com|([\w-]+\.)+notify\.windows\.com)$/;
+
+const te = new TextEncoder();
+const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const raw = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length } return o };
+
+const setup = new WeakMap();
+const init = env => {
+  if (!setup.has(env.DB)) setup.set(env.DB, prepare(env).catch(e => { setup.delete(env.DB); throw e }));
+  return setup.get(env.DB);
+};
+async function prepare({ DB }) {
+  await DB.batch([
+    DB.prepare('CREATE TABLE IF NOT EXISTS subs (endpoint TEXT PRIMARY KEY, p256dh TEXT NOT NULL, auth TEXT NOT NULL, mins INTEGER NOT NULL, st INTEGER NOT NULL, en INTEGER NOT NULL, daily INTEGER NOT NULL, last INTEGER NOT NULL, tested INTEGER NOT NULL DEFAULT 0)'),
+    DB.prepare('CREATE INDEX IF NOT EXISTS subs_due ON subs (mins, last)'),
+    DB.prepare('CREATE TABLE IF NOT EXISTS keys (id INTEGER PRIMARY KEY, pub TEXT NOT NULL, jwk TEXT NOT NULL)'),
+  ]);
+  let k = await DB.prepare('SELECT pub, jwk FROM keys WHERE id = 1').first();
+  if (!k) {
+    const p = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    await DB.prepare('INSERT OR IGNORE INTO keys VALUES (1, ?, ?)').bind(b64(await crypto.subtle.exportKey('raw', p.publicKey)), JSON.stringify(await crypto.subtle.exportKey('jwk', p.privateKey))).run();
+    k = await DB.prepare('SELECT pub, jwk FROM keys WHERE id = 1').first();
+  }
+  return { pub: k.pub, key: await crypto.subtle.importKey('jwk', JSON.parse(k.jwk), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']), jwt: {} };
+}
+
+async function auth(v, origin) {
+  const now = Math.floor(Date.now() / 1000), c = v.jwt[origin];
+  if (c && c.exp > now + 3600) return c.h;
+  const exp = now + 12 * 3600;
+  const t = b64(te.encode('{"typ":"JWT","alg":"ES256"}')) + '.' + b64(te.encode(JSON.stringify({ aud: origin, exp, sub: PAGE })));
+  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, v.key, te.encode(t));
+  const h = `vapid t=${t}.${b64(sig)}, k=${v.pub}`;
+  v.jwt[origin] = { exp, h };
+  return h;
+}
+
+// RFC 8291 / RFC 8188 (aes128gcm)
+async function encrypt(sub, text) {
+  const ua = raw(sub.p256dh), secret = raw(sub.auth), salt = crypto.getRandomValues(new Uint8Array(16));
+  const curve = { name: 'ECDH', namedCurve: 'P-256' };
+  const me = await crypto.subtle.generateKey(curve, true, ['deriveBits']);
+  const mine = new Uint8Array(await crypto.subtle.exportKey('raw', me.publicKey));
+  const shared = await crypto.subtle.deriveBits({ name: 'ECDH', public: await crypto.subtle.importKey('raw', ua, curve, false, []) }, me.privateKey, 256);
+  const hkdf = async (ikm, s, info, n) => new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: s, info }, await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']), n * 8));
+  const ikm = await hkdf(shared, secret, cat(te.encode('WebPush: info\0'), ua, mine), 32);
+  const cek = await hkdf(ikm, salt, te.encode('Content-Encoding: aes128gcm\0'), 16);
+  const nonce = await hkdf(ikm, salt, te.encode('Content-Encoding: nonce\0'), 12);
+  const body = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce }, await crypto.subtle.importKey('raw', cek, 'AES-GCM', false, ['encrypt']), cat(te.encode(text), new Uint8Array([2])));
+  return cat(salt, new Uint8Array([0, 0, 16, 0, 65]), mine, new Uint8Array(body));
+}
+
+async function push(env, v, sub, msg) {
+  const r = await fetch(sub.endpoint, {
+    method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(10000),
+    headers: { authorization: await auth(v, new URL(sub.endpoint).origin), 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: '10800', urgency: 'normal' },
+    body: await encrypt(sub, JSON.stringify(msg)),
+  });
+  await r.body?.cancel();
+  if (r.status === 404 || r.status === 410) await env.DB.prepare('DELETE FROM subs WHERE endpoint = ?').bind(sub.endpoint).run();
+  return r.ok;
+}
+
+const day = s => Date.parse(s + 'T00:00:00Z') / 864e5;
+const clock = ms => { const m = Math.floor(ms / 6e4) + 480; return { d: Math.floor(m / 1440), m: m % 1440 } }; // 台灣時間
+const label = r => r[2] + (r[3] ? ' ★5 ' + r[3] : '');
+
+async function remind(env, now) {
+  const { d, m } = clock(now);
+  const st = DATA.filter(r => day(r[0]) === d).map(label), en = DATA.filter(r => day(r[1]) === d + 1).map(label);
+  const v = await init(env);
+  const { results } = await env.DB.prepare('SELECT * FROM subs WHERE mins <= ?1 AND mins > ?2 AND last < ?3 AND (daily = 1 OR (st = 1 AND ?4) OR (en = 1 AND ?5)) ORDER BY mins LIMIT ?6')
+    .bind(m, m - LATE, d, st.length ? 1 : 0, en.length ? 1 : 0, BATCH).all();
+  if (!results.length) return;
+  // 先標記再送，避免重複通知
+  await env.DB.prepare(`UPDATE subs SET last = ? WHERE endpoint IN (${results.map(() => '?').join()})`).bind(d, ...results.map(r => r.endpoint)).run();
+  const out = await Promise.allSettled(results.map(s => push(env, v, s, {
+    title: '夢幻祭小幫手', tag: 'es2-' + d, hash: s.daily ? '#daily' : '#schedule',
+    body: [...(s.st ? st.map(x => '今天開始：' + x) : []), ...(s.en ? en.map(x => '明天結束：' + x) : []), ...(s.daily ? ['別忘了今天的每日任務'] : [])].join('\n'),
+  })));
+  console.log(`sent ${out.filter(o => o.value === true).length}/${results.length}`);
+}
+
+function endpointOk(s) { try { const u = new URL(s); return s.length < 1000 && u.protocol === 'https:' && !u.port && HOSTS.test(u.hostname) } catch { return false } }
+function subOk(s) { try { return endpointOk(s.endpoint) && raw(s.keys.p256dh).length === 65 && raw(s.keys.auth).length === 16 } catch { return false } }
+
+export default {
+  async scheduled(e, env) { await remind(env, e.scheduledTime) },
+  async fetch(req, env) {
+    const h = { 'access-control-allow-origin': SITE, 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400', vary: 'origin' };
+    const say = (o, status = 200) => Response.json(o, { status, headers: h });
+    if (req.method === 'OPTIONS') return new Response(null, { headers: h });
+    const p = new URL(req.url).pathname;
+    try {
+      if (req.method === 'GET' && p === '/') return say({ ok: true, service: 'push' });
+      if (req.method === 'GET' && p === '/key') return say({ key: (await init(env)).pub });
+      if (req.method !== 'POST') return say({ error: 'not found' }, 404);
+      const t = await req.text();
+      if (t.length > 4000) return say({ error: 'too large' }, 413);
+      let b; try { b = JSON.parse(t) } catch { return say({ error: 'bad json' }, 400) }
+      if (p === '/subscribe') {
+        if (!subOk(b?.sub) || !Number.isInteger(b.mins) || b.mins < 0 || b.mins > 1439) return say({ error: 'bad subscription' }, 400);
+        await init(env);
+        const { d, m } = clock(Date.now()), last = b.mins <= m ? d : d - 1; // 今天的時間已過，就從明天開始
+        await env.DB.prepare('INSERT INTO subs (endpoint, p256dh, auth, mins, st, en, daily, last) VALUES (?1,?2,?3,?4,?5,?6,?7,?8) ON CONFLICT (endpoint) DO UPDATE SET last = CASE WHEN mins = ?4 THEN last ELSE ?8 END, p256dh = ?2, auth = ?3, mins = ?4, st = ?5, en = ?6, daily = ?7')
+          .bind(b.sub.endpoint, b.sub.keys.p256dh, b.sub.keys.auth, b.mins, b.start ? 1 : 0, b.end ? 1 : 0, b.daily ? 1 : 0, last).run();
+        return say({ ok: true });
+      }
+      if (!endpointOk(b?.endpoint)) return say({ error: 'bad endpoint' }, 400);
+      if (p === '/unsubscribe') { await init(env); await env.DB.prepare('DELETE FROM subs WHERE endpoint = ?').bind(b.endpoint).run(); return say({ ok: true }) }
+      if (p === '/test') {
+        const v = await init(env), now = Date.now();
+        const s = await env.DB.prepare('UPDATE subs SET tested = ?1 WHERE endpoint = ?2 AND tested < ?3 RETURNING *').bind(now, b.endpoint, now - 30000).first();
+        if (!s) return say({ error: 'wait or not subscribed' }, 429);
+        return await push(env, v, s, { title: '夢幻祭小幫手', body: '通知設定成功！之後會在你選的時間提醒你。', tag: 'es2-test', hash: '#daily' }) ? say({ ok: true }) : say({ error: 'push failed' }, 502);
+      }
+      return say({ error: 'not found' }, 404);
+    } catch (e) { console.error(e); return say({ error: 'server error' }, 500) }
+  },
+};

@@ -1,0 +1,9 @@
+{
+  // 推播服務。name 要和 Cloudflare 上的專案名稱一樣；資料庫會在第一次部署時自動建立
+  "name": "ensemblestartool",
+  "main": "push/worker.js",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": true,
+  "triggers": { "crons": ["* * * * *"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "es2-push" }]
+}

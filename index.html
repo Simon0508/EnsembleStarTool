@@ -33,6 +33,7 @@ nav button{border:0;border-radius:0;padding:12px 2px;border-bottom:4px solid tra
 </style>
 <header><div class="w"><h1>夢幻祭小幫手</h1><p style="margin-top:6px">偶像夢幻祭2 台服，現在進行中</p><div class="tk" id="now"></div></div><svg id="lights" aria-hidden="true"></svg></header>
 <nav><div class="w" role="tablist"><button role="tab" data-v="schedule">排程</button><button role="tab" data-v="oshi">我的推</button><button role="tab" data-v="gems">存鑽</button><button role="tab" data-v="points">活動 pt</button><button role="tab" data-v="daily">每日</button></div></nav>
+<div id="up" hidden style="background:var(--sun);color:#2b1018"><div class="w" style="display:flex;gap:12px;align-items:center;justify-content:space-between;padding-block:8px"><b>有新版本了</b><button type="button" id="ub" style="background:#fff;border-color:#2b1018;color:#2b1018">立即更新</button></div></div>
 <main class="w">
 <style>
 .bar{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.bar>*{flex:1 1 150px}
@@ -290,6 +291,9 @@ const load=async()=>{try{const r=await fetch('schedule.json',{cache:'no-cache'})
 const start=d=>{if(d?.S){for(const k in S)S[k]={...S[k],...d.S[k]};(d.dirty||[]).forEach(k=>dirty.add(k))}else restore();fill();draw();go(location.hash.slice(1));sync();load();noti().catch(()=>{})};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,dirty:[...dirty]}));hot?.ready?hot.ready(start):start(hot?.data);
 setInterval(()=>{todo();pts()},6e4);
+// 桌面版：回報頁面正常啟動；有新版時顯示更新按鈕
+window.desktop?.onUpdate?.(()=>{$('up').hidden=false});$('ub').onclick=()=>location.reload();
+if(window.desktop?.ready)setTimeout(()=>{if($('list').children.length)window.desktop.ready()},1500);
 // 安裝與離線
 if(!window.desktop&&!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone){$('inst').hidden=false;if(/iPhone|iPad/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)$('ih').textContent='iPhone 和 iPad 請用 Safari 開啟，按分享按鈕，再選「加入主畫面」。'}
 let ask;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('ib').hidden=false});$('ib').onclick=()=>{ask?.prompt();$('ib').hidden=true};addEventListener('appinstalled',()=>$('inst').hidden=true);

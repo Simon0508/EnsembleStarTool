@@ -1,10 +1,12 @@
-// 夢幻祭小幫手桌面版：網頁內容都包在程式裡，只有排程會上網更新
+// 夢幻祭小幫手桌面版：內容包在程式裡，並會自動從 GitHub 網站更新頁面和排程
 const { app, BrowserWindow, Menu, Notification, Tray, ipcMain, nativeImage, net, protocol, session, shell } = require('electron');
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
 const ID = 'com.simon0508.es2helper', NAME = '夢幻祭小幫手';
-const LATEST = 'https://simon0508.github.io/EnsembleStarTool/schedule.json';
+const SITE = (!app.isPackaged && process.env.ES2_SITE) || 'https://simon0508.github.io/EnsembleStarTool/';
+const LATEST = SITE + 'schedule.json';
 const WEB = path.join(__dirname, 'web');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const EXE = process.env.PORTABLE_EXECUTABLE_FILE || process.execPath;
@@ -27,6 +29,41 @@ async function refresh() {
     if (okRows(d)) { data = d; saveJson('schedule.json', d) }
   } catch { /* 沒有網路 */ }
   return data;
+}
+
+// ---- 頁面更新：抓網站的 index.html，存起來用；新頁面沒有正常啟動就退回內附的版本 ----
+const PAGE = 'page.html';
+const hash = s => crypto.createHash('sha256').update(s).digest('hex');
+const okPage = s => s.length > 20000 && s.length < 3e6 && s.startsWith('<!DOCTYPE html>') && s.includes('<title>' + NAME + '</title>') && s.trimEnd().endsWith('</html>');
+let page = '', state = { hash: '', bad: '', shell: '' }, healthy = null;
+const bundledPage = () => fs.readFileSync(path.join(WEB, 'index.html'), 'utf8');
+function loadPage() {
+  state = { ...state, ...readJson(file('page.json'), {}) };
+  page = bundledPage();
+  if (state.shell !== app.getVersion()) { state = { hash: '', bad: '', shell: app.getVersion() }; return } // 換了新的 EXE，先用它內附的
+  try { const s = fs.readFileSync(file(PAGE), 'utf8'); if (okPage(s) && hash(s) === state.hash) page = s } catch { /* 還沒更新過 */ }
+}
+async function updatePage(ms) {
+  try {
+    const r = await net.fetch(SITE, { cache: 'no-store', signal: AbortSignal.timeout(ms) });
+    const s = r.ok ? await r.text() : '', h = hash(s);
+    if (!okPage(s) || h === hash(page) || h === state.bad) return false;
+    fs.writeFileSync(file(PAGE), s); state.hash = h; saveJson('page.json', state); page = s;
+    return true;
+  } catch { return false /* 沒有網路 */ }
+}
+function watch() { // 頁面啟動後會回報 ready，15 秒沒回報就當作壞掉
+  clearTimeout(healthy);
+  healthy = setTimeout(() => {
+    if (!win || page === bundledPage()) return;
+    console.error('page did not start, using the bundled one');
+    state.bad = hash(page); state.hash = ''; saveJson('page.json', state); page = bundledPage(); win.reload();
+  }, 15000);
+}
+async function checkUpdate() {
+  if (!await updatePage(15000) || !win) return;
+  if (win.isVisible() && !win.isMinimized()) win.webContents.send('update'); // 正在用就先問，不直接重新載入
+  else win.reload();
 }
 
 // ---- 通知：和網站的推播服務同一套規則 ----
@@ -99,6 +136,7 @@ ipcMain.handle('noti:set', (e, v) => {
   noti = o; saveJson('noti.json', noti); apply();
   return noti;
 });
+ipcMain.on('ready', e => { if (mine(e)) clearTimeout(healthy) });
 ipcMain.handle('noti:test', e => { if (mine(e)) notify('通知設定成功！之後會在你選的時間提醒你。', 'daily') });
 
 // ---- 視窗 ----
@@ -111,8 +149,10 @@ function open(hash) {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
   if (b.max) win.maximize();
+  win.webContents.on('did-start-navigation', d => { if (d.isMainFrame && !d.isSameDocument) watch() });
   win.loadURL('app://es2/index.html' + (hash ? '#' + hash : ''));
   win.on('close', e => {
+    session.defaultSession.flushStorageData(); // 確保紀錄寫進硬碟
     saveJson('window.json', { ...win.getNormalBounds(), max: win.isMaximized() });
     if (noti.on && !quitting) { e.preventDefault(); win.hide(); if (!told) { told = true; tray?.displayBalloon?.({ title: NAME, content: '程式還在右下角執行，才能準時通知你。要完全關閉，請在圖示上按右鍵選「結束程式」。' }) } }
   });
@@ -128,22 +168,26 @@ app.setAppUserModelId(ID);
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => open());
-  app.on('before-quit', () => { quitting = true });
+  app.on('before-quit', () => { quitting = true; session.defaultSession.flushStorageData() });
   app.on('window-all-closed', () => { if (!noti.on || quitting) app.quit() });
   app.whenReady().then(async () => {
     Menu.setApplicationMenu(null);
     data = saved();
+    loadPage();
     const n = readJson(file('noti.json'), null);
     if (n) noti = { ...clean(n), last: Number(n.last) || 0, slast: Number(n.slast) || 0 };
     session.defaultSession.setPermissionRequestHandler((_, p, cb) => cb(p === 'clipboard-sanitized-write'));
     protocol.handle('app', async req => {
       const u = new URL(req.url), p = path.normalize(path.join(WEB, decodeURIComponent(u.pathname)));
       if (u.host !== 'es2' || !p.startsWith(WEB + path.sep)) return new Response('', { status: 404 });
+      if (u.pathname === '/index.html') return new Response(page, { headers: { 'content-type': TYPES['.html'], 'cache-control': 'no-store' } });
       if (u.pathname === '/schedule.json') return Response.json(await refresh());
       try { return new Response(await fs.promises.readFile(p), { headers: { 'content-type': TYPES[path.extname(p)] || 'application/octet-stream' } }) } catch { return new Response('', { status: 404 }) }
     });
+    await updatePage(4000); // 開啟時先更新，網路慢就先用上次的
     apply();
     if (!(process.argv.includes('--hidden') && noti.on)) open();
-    setInterval(() => tick().catch(console.error), 30000); tick().catch(console.error);
+    setInterval(() => checkUpdate().catch(console.error), 30 * 60000);
+    setInterval(() => { session.defaultSession.flushStorageData(); tick().catch(console.error) }, 30000); tick().catch(console.error);
   });
 }

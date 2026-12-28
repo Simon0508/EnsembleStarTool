@@ -55,6 +55,7 @@ dl{margin:16px 0 0}dl div{display:flex;justify-content:space-between;gap:16px;pa
 .p{display:flex;flex-wrap:wrap;gap:8px}.p button{font-size:14px;flex:1 1 90px}
 </style>
 <style>
+.st{border:0;padding:0;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:0 28px}.st legend{font-size:14px;font-weight:500;padding:0}.st label{display:flex;gap:10px;align-items:center;font-size:17px;font-weight:700;min-height:44px;cursor:pointer}.st input{width:24px;height:24px;min-height:0;accent-color:var(--rose)}
 .o{border-top:1.5px solid var(--line);padding:18px 0}.o h3{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:20px;font-weight:900}.o h3 button{font-size:14px}
 .q{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:2px 12px;padding:8px 0;align-items:baseline}.q i{font-style:normal;font-weight:900;text-align:center;border-radius:4px;background:var(--sky)}.q i.s5{background:var(--sun);color:#2b1018}
 .pl{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:4px 14px;align-items:center;border-top:1.5px solid light-dark(#a5d3e5,#2d5666);padding:12px 0}.pl label.c{display:flex;gap:12px;align-items:center;font-size:16px;cursor:pointer;min-height:44px}.pl input[type=checkbox]{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--rose)}.pl p{grid-column:1/-1;padding-left:36px;font-weight:700}
@@ -62,7 +63,7 @@ dl{margin:16px 0 0}dl div{display:flex;justify-content:space-between;gap:16px;pa
 </style>
 <section id="v-oshi" hidden><h2>我的推</h2>
 <form class="bar" id="af"><label>團體<select id="unit"></select></label><label>偶像<select id="fav"></select></label><button class="main" id="ab" style="align-self:end">加入</button></form>
-<div class="bar"><label>要看幾星的卡<select id="star"><option value="5">只看 ★5</option><option value="4">★4 以上</option><option value="3">★3 以上</option></select></label></div>
+<fieldset class="st" id="st"><legend>要看幾星的卡</legend><label><input type="checkbox" id="s5" value="5">★5</label><label><input type="checkbox" id="s4" value="4">★4</label><label><input type="checkbox" id="s3" value="3">★3</label></fieldset>
 <div id="nx" class="nx" hidden></div><div class="two"><div id="ol"></div>
 <div class="out" id="plan"><h3>推的存鑽計畫</h3><p style="font-size:14px;margin:4px 0 12px">勾選想抽的卡池並填抽數，會依結束日期先後扣掉鑽石。現有鑽石、招募券和每天存鑽，沿用「存鑽」頁的數字。</p><div id="pi"></div><div id="po2" aria-live="polite"></div></div></div></section>
 <section id="v-gems" hidden><h2>存鑽試算</h2><p class="s" style="margin:6px 0 20px">初始數字是範例，請改成你自己的。</p><div class="two"><div class="f">
@@ -117,7 +118,7 @@ const UNITS=[['Trickstar','明星 昴流,冰鷹 北斗,遊木 真,衣更 真緒'
 ['Special for Princess!','Esu,Kanna,Raika,Yume'],
 ['MELLOW DEAR US','小鹿 爵斯,圓果 望見,久遠 舞珠,甘樂 千歲']].map(([u,m])=>[u,m.split(',')]),IDOLS=UNITS.flatMap(x=>x[1]);
 let S={cfg:{v:3,shift:0,dia:30000,tix:10,inc:600,ext:0,cost:350,spark:300,rate:3,prate:1.5,tg:'',cur:0,goal:3500000,end:'',min:3,pt:12000,bp:3,pass:30,pc:100,ept:15000,hbp:30,reg:30,bd:20,rh:5,rw:1},
-list:{fav:[],custom:[],star:3,plan:{}},todo:{items:[['a','d','登入領獎勵'],['b','d','完成每日任務'],['c','d','事務所工作收取與派遣'],['e','d','活動期間：限時演唱會打完'],['f','w','完成每週任務'],['g','w','兌換所限量商品']].map(([id,p,t])=>({id,p,t})),done:{}}};
+list:{fav:[],custom:[],stars:[5,4,3],plan:{}},todo:{items:[['a','d','登入領獎勵'],['b','d','完成每日任務'],['c','d','事務所工作收取與派遣'],['e','d','活動期間：限時演唱會打完'],['f','w','完成每週任務'],['g','w','兌換所限量商品']].map(([id,p,t])=>({id,p,t})),done:{}}};
 let V='schedule',all_=false;
 const C=k=>Math.max(0,Number(S.cfg[k])||0);
 const isE=t=>/活動|箱活|通告/.test(t);
@@ -127,7 +128,7 @@ const who=r=>r.c[0]?'★5 '+r.c[0]:r.name||'角色待更新';
 const tt=r=>!r.c[0]||!r.name?r.t:isE(r.t)?r.t+'「'+r.name+'」':r.name;
 const left=(r,t)=>r.a>t?`${r.a-t} 天後`:r.b===t?'今天結束':`剩 ${r.b-t} 天`;
 // 這一檔有哪些推，以及是幾星；自己新增的項目只比對名稱
-const hits=r=>S.list.fav.flatMap(n=>{const i=r.c.findIndex(x=>x.split('、').includes(n));return i>=0?(5-i>=S.list.star?[[n,5-i]]:[]):r.own&&r.name.includes(n)?[[n,0]]:[]}).sort((a,b)=>b[1]-a[1]);
+const hits=r=>S.list.fav.flatMap(n=>{const i=r.c.findIndex(x=>x.split('、').includes(n));return i>=0?(S.list.stars.includes(5-i)?[[n,5-i]]:[]):r.own&&r.name.includes(n)?[[n,0]]:[]}).sort((a,b)=>b[1]-a[1]);
 const hl=n=>S.list.fav.includes(n)?`<mark>${esc(n)}</mark>`:esc(n);
 // 團體和偶像選單：偶像只列出該團還沒加入的成員
 function picks(){const u=$('unit'),f=$('fav'),was=f.value;if(!u.options.length)u.innerHTML='<option value="">全部團體</option>'+UNITS.map(x=>`<option>${esc(x[0])}</option>`).join('');
@@ -147,7 +148,7 @@ const dl=a=>'<dl>'+a.map(([x,y])=>`<div><dt>${x}</dt><dd>${y}</dd></div>`).join(
 const pic=r=>r.w?`<a class="pic" href="https://ensemblestars.huijiwiki.com/wiki/${encodeURIComponent(r.w.replace(/ /g,'_'))}" target="_blank" rel="noopener noreferrer" aria-label="在灰機 wiki 看${esc(who(r))}的卡圖">看卡圖</a>`:'';
 const sv=n=>n?'★'+n:'自訂';
 function oshi(){const t=tw(),fv=S.list.fav,all=rows(),my=all.map(r=>({r,h:hits(r)})).filter(x=>x.h.length),end=all.length?md(Math.max(...all.map(r=>r.b))):'';
- $('star').value=S.list.star;const n=my.find(x=>x.r.a>=t)||my[0];$('nx').hidden=!n;$('plan').hidden=!fv.length;
+ Q('#st input').forEach(e=>e.checked=S.list.stars.includes(+e.value));const n=my.find(x=>x.r.a>=t)||my[0];$('nx').hidden=!n;$('plan').hidden=!fv.length;
  if(n)$('nx').innerHTML=`<div>${n.r.a>t?'下一次出場':'正在進行'}</div><div class="big">${n.r.a>t?n.r.a-t+' 天後':left(n.r,t)}</div><p><b>${n.h.map(h=>sv(h[1])+' '+esc(h[0])).join('、')}</b><br>${esc(tt(n.r))}，${md(n.r.a)} 至 ${md(n.r.b)}</p>`;
  $('ol').innerHTML=fv.map(f=>{const l=my.filter(x=>x.h.some(h=>h[0]===f)),g=l.filter(x=>!isE(x.r.t)).length;return`<div class="o"><h3><span>${esc(f)}</span><button data-x="${esc(f)}" aria-label="移除 ${esc(f)}">移除</button></h3><p class="s">${l.length?`到 ${end} 前有 ${g} 個卡池、${l.length-g} 個活動`:`到 ${end} 前沒有符合星級的卡`}</p>${l.map(({r,h})=>{const k=h.find(y=>y[0]===f)[1];return`<div class="q"><i class="s${k}">${sv(k)}</i><span><b>${md(r.a)} 至 ${md(r.b)}</b><br><span class="s">${esc(tt(r))}</span></span><span style="text-align:right">${left(r,t)}<br>${pic(r)}</span></div>`}).join('')}</div>`}).join('')||'<p style="padding:20px 0">還沒有推。從上面選團體和偶像，再按「加入」，就會列出接下來每一次出場。可以加很多位。</p>';
  const gs=my.filter(x=>!isE(x.r.t)).sort((a,b)=>a.r.b-b.r.b);
@@ -187,8 +188,10 @@ async function push(k){if(!col)return;if(busy[k]){tm[k]=setTimeout(()=>push(k),4
 const up=c=>{if(!c||c.v>=3)return c;c={...c};if(!(c.v>=2))for(const[k,a,b]of[['cost',35,350],['rate',.5,1.5],['bd',2,20],['dia',3000,30000],['inc',60,600]])if(Number(c[k])===a)c[k]=b;
  // v3：五星總機率 3%，當期五星 1.5%
  if(c.rate==null||Number(c.rate)===1.5){c.rate=3;if(!Number(c.prate))c.prate=1.5}c.v=3;return c};
-function take(k,v){if(!v||dirty.has(k)||busy[k])return;if(k==='cfg')v=up(v);S[k]={...S[k],...JSON.parse(JSON.stringify(v))};fill();draw();loc()}
-function restore(){try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(!o)return;const v=o.S||o;v.cfg=up(v.cfg);for(const k in S)if(v[k]&&!dirty.has(k))S[k]={...S[k],...v[k]};(o.dirty||[]).forEach(k=>k in S&&dirty.add(k))}catch{}}
+// 舊版存的是最低星級，換成勾選的清單
+const upl=v=>v&&!v.stars&&v.star?{...v,stars:[5,4,3].filter(n=>n>=v.star)}:v;
+function take(k,v){if(!v||dirty.has(k)||busy[k])return;if(k==='cfg')v=up(v);if(k==='list')v=upl(v);S[k]={...S[k],...JSON.parse(JSON.stringify(v))};fill();draw();loc()}
+function restore(){try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(!o)return;const v=o.S||o;v.cfg=up(v.cfg);v.list=upl(v.list);for(const k in S)if(v[k]&&!dirty.has(k))S[k]={...S[k],...v[k]};(o.dirty||[]).forEach(k=>k in S&&dirty.add(k))}catch{}}
 async function sync(){localOnly();let db=null,id=null;try{const c=window.claude;if(c?.use){db=await c.use('db');const u=db&&await c.use('user');id=u&&await u.id()}}catch{}
  if(!db||!id){ready=true;return}
  const c=db.collection('data/users/'+id),seen=new Set();
@@ -197,7 +200,7 @@ document.addEventListener('input',e=>{const k=e.target.dataset?.k;if(!k)return;S
 $('ft').onchange=$('fo').onchange=sched;$('more').onclick=()=>{all_=true;sched()};
 $('unit').onchange=()=>{$('fav').value='';picks()};$('fav').onchange=()=>$('ab').disabled=!$('fav').value;
 $('af').onsubmit=e=>{e.preventDefault();const v=$('fav').value,g=UNITS.find(x=>x[0]===$('unit').value);if(!v)return;S.list.fav=[...new Set([...S.list.fav,...(v==='*'?g[1]:[v])])];save('list');draw();notiSync()};
-$('star').onchange=e=>{S.list.star=+e.target.value;save('list');draw();notiSync()};
+$('st').onchange=e=>{const v=Q('#st input:checked').map(x=>+x.value);if(!v.length){e.target.checked=true;return}S.list.stars=v;save('list');draw();notiSync()};
 document.addEventListener('input',e=>{const d=e.target.dataset,id=d?.pc||d?.pn;if(!id)return;const p={n:C('spark'),...(S.list.plan||{})[id]};if(d.pc)p.on=e.target.checked;else{p.n=Math.max(0,Math.floor(Number(e.target.value)||0));p.on=p.n>0}S.list.plan={...S.list.plan,[id]:p};save('list');oshi()});
 $('tg').onchange=e=>{S.cfg.tg=e.target.value;save('cfg');gems()};
 document.addEventListener('change',e=>{const c=e.target.dataset?.c;if(c){if(e.target.checked)S.todo.done[c]=per(S.todo.items.find(x=>x.id===c).p);else delete S.todo.done[c];save('todo');todo()}});
@@ -223,7 +226,7 @@ async function noti(){if(!PUSH)return;$('noti').hidden=false;const say=t=>$('nm'
  const call=async(p,b)=>{const r=await fetch(PUSH+p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});if(!r.ok)throw Error(r.status);return r.json()};
  say('準備中');$('non').disabled=true;const reg=await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(r,10000))]);if(!reg){$('nf').hidden=true;say('這個瀏覽器無法開啟通知。如果你是從 LINE、FB 等 App 裡點開的，請改用 Chrome 或 Safari 開啟這個網頁。');return}$('non').disabled=false;let sub=await reg.pushManager.getSubscription();
  const ui=()=>{$('non').hidden=!!sub;$('ntest').hidden=$('noff').hidden=!sub;say(Notification.permission==='denied'?'通知被封鎖了。請到手機或瀏覽器設定，允許這個網頁傳送通知。':sub?($('n4').checked&&!S.list.fav.length?'通知已開啟，但還沒有加入推，所以不會收到卡池和活動通知。':'通知已開啟，修改設定會自動儲存。'):'還沒開啟通知。')};
- const send=()=>{const{mine,...v}=read();return call('/subscribe',{sub:sub.toJSON(),...v,...(mine?{fav:S.list.fav,star:S.list.star}:{})})};
+ const send=()=>{const{mine,...v}=read();return call('/subscribe',{sub:sub.toJSON(),...v,...(mine?{fav:S.list.fav,stars:S.list.stars}:{})})};
  const old=get();if(old){$('nt').value=old.mins;$('n1').checked=old.start;$('n2').checked=old.end;$('n3').checked=old.daily;$('n4').checked=!!old.mine}ui();
  const run=async(f,bad)=>{const bs=Q('#noti button');bs.forEach(b=>b.disabled=true);try{await f()}catch{say(bad)}bs.forEach(b=>b.disabled=false)};
  $('non').onclick=()=>run(async()=>{if(await Notification.requestPermission()!=='granted'){ui();return}const{key}=await call('/key');const raw=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw});try{await send()}catch(e){await sub.unsubscribe();sub=null;throw e}put(read());ui()},'開啟失敗，請檢查網路後再試一次。');

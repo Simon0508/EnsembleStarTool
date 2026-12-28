@@ -23,7 +23,7 @@ async function prepare({ DB }) {
     DB.prepare('CREATE INDEX IF NOT EXISTS subs_due ON subs (mins, last)'),
     DB.prepare('CREATE TABLE IF NOT EXISTS keys (id INTEGER PRIMARY KEY, pub TEXT NOT NULL, jwk TEXT NOT NULL)'),
   ]);
-  // 後來才加的欄位：fav 是推的名單（空白代表全部都通知），star 是最低星級
+  // 後來才加的欄位：fav 是推的名單（空白代表全部都通知），star 是要通知的星級：3 到 5 代表最低星級（舊版），11 到 17 是 10 加上勾選組合（★5=4、★4=2、★3=1）
   const { results: cols } = await DB.prepare("SELECT name FROM pragma_table_info('subs')").all();
   for (const [c, def] of [['fav', "TEXT NOT NULL DEFAULT ''"], ['star', 'INTEGER NOT NULL DEFAULT 3']])
     if (!cols.some(x => x.name === c)) await DB.prepare(`ALTER TABLE subs ADD COLUMN ${c} ${def}`).run().catch(e => { if (!/duplicate column/i.test(e.message)) throw e });
@@ -80,8 +80,8 @@ const title = r => !r[6] ? r[2] : r[2].includes('卡池') ? r[6] : `${r[2]}「${
 // 只通知推的人：挑出有推的檔期，並寫出是哪位推、幾星
 const pick = (list, s) => {
   if (!s.fav) return list.map(label);
-  const fav = JSON.parse(s.fav);
-  return list.flatMap(r => { const h = [3, 4, 5].flatMap(i => 8 - i < s.star ? [] : (r[i] || '').split('、').filter(n => fav.includes(n)).map(n => `★${8 - i} ${n}`)); return h.length ? [title(r) + ' ' + h.join('、')] : [] });
+  const fav = JSON.parse(s.fav), want = n => s.star > 10 ? (s.star - 10) & (1 << (n - 3)) : n >= s.star;
+  return list.flatMap(r => { const h = [3, 4, 5].flatMap(i => !want(8 - i) ? [] : (r[i] || '').split('、').filter(n => fav.includes(n)).map(n => `★${8 - i} ${n}`)); return h.length ? [title(r) + ' ' + h.join('、')] : [] });
 };
 const label = r => r[3] ? title(r) + ' ★5 ' + r[3] : r[2] + (r[6] ? ' ' + r[6] : '');
 
@@ -118,8 +118,8 @@ export default {
       let b; try { b = JSON.parse(t) } catch { return say({ error: 'bad json' }, 400) }
       if (p === '/subscribe') {
         if (!subOk(b?.sub) || !Number.isInteger(b.mins) || b.mins < 0 || b.mins > 1439) return say({ error: 'bad subscription' }, 400);
-        const mine = b.fav !== undefined, star = mine ? b.star : 3;
-        if (mine && !(Array.isArray(b.fav) && b.fav.length <= 80 && b.fav.every(n => typeof n === 'string' && n.length <= 20) && [3, 4, 5].includes(star))) return say({ error: 'bad favourites' }, 400);
+        const mine = b.fav !== undefined, set = Array.isArray(b.stars) && b.stars.length <= 3 && b.stars.every(n => [3, 4, 5].includes(n)) ? 10 + [...new Set(b.stars)].reduce((t, n) => t + (1 << (n - 3)), 0) : 0, star = !mine ? 3 : b.stars === undefined ? b.star : set;
+        if (mine && !(Array.isArray(b.fav) && b.fav.length <= 80 && b.fav.every(n => typeof n === 'string' && n.length <= 20) && ([3, 4, 5].includes(star) || star > 10))) return say({ error: 'bad favourites' }, 400);
         await init(env);
         const { d, m } = clock(Date.now()), last = b.mins <= m ? d : d - 1; // 今天的時間已過，就從明天開始
         await env.DB.prepare('INSERT INTO subs (endpoint, p256dh, auth, mins, st, en, daily, last, fav, star) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10) ON CONFLICT (endpoint) DO UPDATE SET last = CASE WHEN mins = ?4 THEN last ELSE ?8 END, p256dh = ?2, auth = ?3, mins = ?4, st = ?5, en = ?6, daily = ?7, fav = ?9, star = ?10')

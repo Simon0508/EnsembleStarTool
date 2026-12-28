@@ -2,6 +2,7 @@
 <html lang="zh-Hant"><head><meta charset="utf-8"><title>夢幻祭小幫手</title>
 <meta name="claude:search" content="偶像夢幻祭2 台服玩家的非官方工具頁。可以看卡池與活動排程、標記喜歡的偶像、試算存鑽能抽幾次、試算活動 pt 要打幾首歌，並勾選每日與每週任務。玫紅色票券風格，類似遊戲攻略工具、gacha planner、event calculator。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/180.png"><meta name="theme-color" content="#d81e4f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="夢幻祭小幫手">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1f0c13);--ink:light-dark(#2b1018,#ffeef2);--soft:light-dark(#6d4a55,#d3aab6);--rose:light-dark(#d81e4f,#b3173f);--sky:light-dark(#cdebf7,#173844);--sun:#ffdf3d;--line:light-dark(#ecd3da,#4d2531);--link:light-dark(#b8123f,#ff9db5)}
@@ -76,7 +77,7 @@ footer{border-top:2px solid var(--line);padding-block:20px 40px;margin-top:8px}
 </style>
 <section id="v-daily" hidden><h2>每日與每週清單</h2><div class="bar" style="max-width:420px"><label>每天幾點重置<input id="rh" data-k="rh" type="number" min="0" max="23"></label><label>每週星期幾重置<select id="rw" data-k="rw"><option value="1">星期一</option><option value="2">星期二</option><option value="3">星期三</option><option value="4">星期四</option><option value="5">星期五</option><option value="6">星期六</option><option value="0">星期日</option></select></label></div>
 <div class="two" id="todo"><div data-p="d"><h3></h3><div class="its"></div><form class="a"><input id="nd" aria-label="新增每日項目" placeholder="新增每日項目" maxlength="40"><button class="main">新增</button></form></div><div data-p="w"><h3></h3><div class="its"></div><form class="a"><input id="nw" aria-label="新增每週項目" placeholder="新增每週項目" maxlength="40"><button class="main">新增</button></form></div></div></section>
-<footer class="s"><p id="sv" role="status">載入紀錄中</p><p>玩家自製的非官方工具，與 Happy Elements 及台服營運商無關。</p></footer>
+<footer class="s"><div id="inst" hidden style="margin-bottom:16px"><h3 style="color:var(--ink)">裝到手機主畫面</h3><p id="ih">安卓請用 Chrome 開啟選單，選「加到主畫面」或「安裝應用程式」。</p><button id="ib" class="main" hidden style="margin-top:8px">安裝</button></div><p id="sv" role="status">載入紀錄中</p><p>玩家自製的非官方工具，與 Happy Elements 及台服營運商無關。</p></footer>
 </main>
 <script>
 {
@@ -173,5 +174,9 @@ const lo=new ResizeObserver(lights);lo.observe($('lights'));
 const start=d=>{if(d?.S){for(const k in S)S[k]={...S[k],...d.S[k]};(d.dirty||[]).forEach(k=>dirty.add(k))}else restore();fill();draw();go(location.hash.slice(1));sync()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,dirty:[...dirty]}));hot?.ready?hot.ready(start):start(hot?.data);
 setInterval(()=>{todo()},6e4);
+// 安裝與離線
+if(!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone){$('inst').hidden=false;if(/iPhone|iPad/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)$('ih').textContent='iPhone 和 iPad 請用 Safari 開啟，按分享按鈕，再選「加入主畫面」。'}
+let ask;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('ib').hidden=false});$('ib').onclick=()=>{ask?.prompt();$('ib').hidden=true};addEventListener('appinstalled',()=>$('inst').hidden=true);
+if('serviceWorker'in navigator&&/^http/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script></body></html>

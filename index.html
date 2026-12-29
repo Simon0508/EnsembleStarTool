@@ -109,7 +109,7 @@ footer{border-top:2px solid var(--line);padding-block:20px 40px;margin-top:8px}
 <style>
 #bl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;align-items:start}.bm{border:1.5px solid var(--line);border-radius:10px;padding:14px 16px}.bm.now{border-color:var(--rose);box-shadow:inset 0 0 0 1px var(--rose)}.bm h3{font-size:18px;font-weight:900;margin-bottom:4px}.bm ul{list-style:none;margin:0;padding:0}.bm li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;padding:10px 0;border-top:1.5px solid var(--line);line-height:1.4}.bm li.td{background:var(--sky);margin-inline:-10px;padding-inline:10px;border-radius:6px}.bm mark,#bn mark{background:var(--sun);color:#2b1018;border-radius:3px;padding:0 4px}
 </style>
-<section id="v-birthday" hidden><h2>偶像生日</h2><p class="s" style="margin:6px 0 18px">收錄 58 位偶像和 2 位教師的生日，依台灣時間倒數。日期核對自<a href="https://ensemblestars.huijiwiki.com/wiki/%E5%81%B6%E5%83%8F%E7%94%9F%E6%97%A5">灰機 wiki</a>和<a href="https://ensemble-stars.fandom.com/wiki/Birthdays">英文 wiki</a>。</p>
+<section id="v-birthday" hidden><h2>偶像生日</h2><p class="s" style="margin:6px 0 18px">收錄 58 位偶像、2 位教師和製作人 Nice 的生日，依台灣時間倒數。日期核對自<a href="https://ensemblestars.huijiwiki.com/wiki/%E5%81%B6%E5%83%8F%E7%94%9F%E6%97%A5">灰機 wiki</a>和<a href="https://ensemble-stars.fandom.com/wiki/Birthdays">英文 wiki</a>。</p>
 <div class="out" id="bn" aria-live="polite" style="margin:0 0 20px"></div>
 <div class="bar" style="max-width:420px"><label>團體<select id="bu"></select></label></div><div class="ck"><label><input type="checkbox" id="bf">只看我的推</label></div>
 <p class="s" id="bs" role="status" style="margin-bottom:12px"></p><div id="bl"></div></section>
@@ -425,13 +425,13 @@ function coins(){const t=tw(),u=$('mu'),sel=$('mi2');
  const W=CARDS.filter(want),need=W.reduce((s,x)=>s+price(x,mine2(x.id).have,mine2(x.id).to),0),now=W.filter(x=>x.on<=t).reduce((s,x)=>s+price(x,mine2(x.id).have,mine2(x.id).to),0),coin=Math.max(0,+S.memo.coin||0),per=Math.max(0,+S.memo.per||0),miss=Math.max(0,need-coin);
  $('mo').innerHTML=W.length?dl([['想換的卡',W.length+' 種'],['總共需要',nf(need)+' 枚'],...(now<need?[['其中現在就能換的',nf(now)+' 枚']]:[]),[miss?'還差':'換完還剩',nf(miss||coin-need)+' 枚'],...(miss?[['大約還要',per?`${nf(Math.ceil(miss/per))} 場活動`:'請填每場活動拿幾枚']]:[])]):'<p style="margin-top:14px">在下面的卡片選「想換到幾張」，這裡會算出總共要幾枚、還差多少。</p>'}
 // ---- 偶像生日：月日依 WHO 的順序（偶像照團體排，最後兩位是教師）----
-const BD='0622 1217 0430 0316 0110 0221 0113 1018 0104 1127 0606 1228 0918 0830 0615 0829 0609 1027 0724 1114 0816 1030 1226 0305 0305 0518 0707 0205 1005 1102 1103 0718 0829 0427 0715 0329 0907 0906 0126 0420 0121 0406 0505 1102 0922 0303 0204 0807 0701 0516 0912 0601 0522 1202 0805 0620 1214 1119 0225 1211'.split(' ').map((x,i)=>({n:WHO[i],m:+x.slice(0,2),d:+x.slice(2),u:UNITS.find(g=>g[1].includes(WHO[i]))?.[0]||'教師'}));
+const BD='0622 1217 0430 0316 0110 0221 0113 1018 0104 1127 0606 1228 0918 0830 0615 0829 0609 1027 0724 1114 0816 1030 1226 0305 0305 0518 0707 0205 1005 1102 1103 0718 0829 0427 0715 0329 0907 0906 0126 0420 0121 0406 0505 1102 0922 0303 0204 0807 0701 0516 0912 0601 0522 1202 0805 0620 1214 1119 0225 1211'.split(' ').map((x,i)=>({n:WHO[i],m:+x.slice(0,2),d:+x.slice(2),u:UNITS.find(g=>g[1].includes(WHO[i]))?.[0]||'教師'})).concat({n:'Nice Arneb Thunder',m:9,d:3,u:'製作人'});
 let bt=0;
 function bday(){const t=bt=tw(),y=new Date(t*DAY).getUTCFullYear(),mo=new Date(t*DAY).getUTCMonth()+1,f=S.list.fav,B=BD.map(x=>{const a=Date.UTC(y,x.m-1,x.d)/DAY;return{...x,k:(a<t?Date.UTC(y+1,x.m-1,x.d)/DAY:a)-t}}),dd=k=>k?k===1?'明天':k+' 天後':'今天生日',nx=l=>{const k=Math.min(...l.map(x=>x.k)),g=l.filter(x=>x.k===k);return[k,g.map(x=>hl(x.n)).join('、')+`（${g[0].m}/${g[0].d}）`]};
  const a=nx(B),my=B.filter(x=>f.includes(x.n)),b=my.length?nx(my):null;
  $('bn').innerHTML=`<h3>${a[0]?'下一位壽星':'今天的壽星'}</h3><div class="big">${dd(a[0]).replace('今天生日','生日快樂')}</div><p>${a[1]}</p>`+(b?dl([['我的推',b[1]+'　'+dd(b[0])]]):'');
- const u=$('bu').value;$('bu').innerHTML='<option value="">全部團體</option>'+[...UNITS.map(x=>x[0]),'教師'].map(x=>`<option${x===u?' selected':''}>${esc(x)}</option>`).join('');
- const r=B.filter(x=>(!u||x.u===u)&&(!$('bf').checked||f.includes(x.n)));
+ const u=$('bu').value;$('bu').innerHTML='<option value="">全部團體</option>'+[...UNITS.map(x=>x[0]),'教師、製作人'].map(x=>`<option${x===u?' selected':''}>${esc(x)}</option>`).join('');
+ const r=B.filter(x=>(!u||x.u===u||u==='教師、製作人'&&['教師','製作人'].includes(x.u))&&(!$('bf').checked||f.includes(x.n)));
  $('bs').textContent=$('bf').checked&&!f.length?'還沒有推，請先到「我的推」加入偶像。':`共 ${r.length} 位`;
  $('bl').innerHTML=Array.from({length:12},(_,i)=>i+1).map(m=>{const l=r.filter(x=>x.m===m).sort((a,b)=>a.d-b.d);return l.length?`<div class="bm${m===mo?' now':''}"><h3>${m} 月${m===mo?'（本月）':''}</h3><ul>${l.map(x=>`<li${x.k?'':' class="td"'}><b>${x.m}/${x.d}</b><span><b>${hl(x.n)}</b><br><span class="s">${esc(x.u)}</span></span><span class="s">${dd(x.k)}</span></li>`).join('')}</ul></div>`:''}).join('')}
 function draw(){sched();oshi();gems();pts();coins();bday();todo()}

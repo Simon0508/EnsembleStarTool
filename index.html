@@ -101,8 +101,8 @@ footer{border-top:2px solid var(--line);padding-block:20px 40px;margin-top:8px}
 .mr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}.mc p{line-height:1.45}.mc .co{font-weight:700}
 #msum{margin:4px 0 20px;padding:18px 22px}@media(min-width:900px){#mo dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px}}#mk{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;margin-bottom:14px}#mk label{display:flex;gap:10px;align-items:center;font-size:16px;font-weight:700;min-height:44px;cursor:pointer}#mk input{width:24px;height:24px;min-height:0;accent-color:var(--rose)}
 </style>
-<section id="v-coins" hidden><h2>回憶幣商店卡片搜尋</h2><p class="s" style="margin:6px 0 18px">活動卡大約在一年後，跟著新活動開始時加入回憶幣商店。2026/12/29 對照過台服商店，之後的上架日期是依這個規則推估。卡片名單整理自<a href="https://forum.gamer.com.tw/C.php?bsn=37584&snA=269">巴哈姆特 吐司去冰不要烤 的排程</a>。「看卡圖」會開啟灰機 wiki，圖片由該網站提供。★4 從 10 枚起跳已對照台服，其他枚數參考<a href="https://gamerch.com/ensemble-star-music/258171">日服攻略 wiki</a>。</p>
-<div class="bar"><label>搜尋卡名、偶像或活動<input id="mq" type="search" placeholder="例如 漣 純、樂園、萬聖節"></label><label>團體<select id="mu"></select></label><label>偶像<select id="mi2"></select></label><label>狀態<select id="ms"><option value="1">現在可兌換</option><option value="2">之後才上架</option><option value="">全部</option></select></label><label>排序<select id="mz"><option value="n">最新的活動在前</option><option value="o">最舊的活動在前</option></select></label></div>
+<section id="v-coins" hidden><h2>回憶幣商店卡片搜尋</h2><p class="s" style="margin:6px 0 18px">活動卡大約在一年後，跟著新活動開始時加入回憶幣商店。2026/12/29 對照過台服商店，之後的上架日期是依這個規則推估。卡片名單整理自<a href="https://forum.gamer.com.tw/C.php?bsn=37584&snA=269">巴哈姆特 吐司去冰不要烤 的排程</a>。特別通告和特殊活動的上架時間由官方另外公布，這裡用同樣的一年推估，請以商店為準。「看卡圖」會開啟灰機 wiki 或英文 wiki，圖片由該網站提供。★4 從 10 枚起跳已對照台服，其他枚數參考<a href="https://ensemble-stars.fandom.com/wiki/Memorial_Coin_Exchange">英文 wiki</a>和<a href="https://gamerch.com/ensemble-star-music/258171">日服攻略 wiki</a>。</p>
+<div class="bar"><label>搜尋卡名、偶像或活動<input id="mq" type="search" placeholder="例如 漣 純、樂園、萬聖節"></label><label>團體<select id="mu"></select></label><label>偶像<select id="mi2"></select></label><label>類型<select id="mkd"><option value="">全部類型</option><option value="E">一般活動</option><option value="S">特別通告</option><option value="C">特殊活動</option></select></label><label>狀態<select id="ms"><option value="1">現在可兌換</option><option value="2">之後才上架</option><option value="">全部</option></select></label><label>排序<select id="mz"><option value="n">最新的活動在前</option><option value="o">最舊的活動在前</option></select></label></div>
 <div id="mk"><label><input type="checkbox" id="m5" checked>★5</label><label><input type="checkbox" id="m4" checked>★4</label><label><input type="checkbox" id="m3" checked>★3</label><label><input type="checkbox" id="mf">只看我的推</label><label><input type="checkbox" id="mw">只看想換的</label><button type="button" id="mx" hidden>清除篩選</button></div>
 <div class="out" id="msum"><div class="f"><label>現有回憶幣<input id="mcoin" type="number" min="0" inputmode="numeric"></label><label>平均每場活動拿幾枚<input id="mper" type="number" min="0" inputmode="numeric"></label></div><div id="mo" aria-live="polite"></div></div>
 <p class="s" id="mn" role="status" style="margin-bottom:12px"></p><div id="ml"></div><button type="button" id="mm2" style="width:100%;margin-top:14px" hidden></button></section>
@@ -172,7 +172,7 @@ function sched(){const t=tw(),all=rows(),fv=S.list.fav;
  const g=all.filter(r=>!isE(r.t));if(DATA.length&&!g.some(r=>r.id===S.cfg.tg))S.cfg.tg=(g.find(r=>r.a>t)||g[0]||{}).id||'';
  $('tg').innerHTML=g.map(r=>`<option value="${esc(r.id)}">${md(r.a)} 至 ${md(r.b)}　${esc(who(r))}　${esc(tt(r))}</option>`).join('');$('tg').value=S.cfg.tg}
 const dl=a=>'<dl>'+a.map(([x,y])=>`<div><dt>${x}</dt><dd>${y}</dd></div>`).join('')+'</dl>';
-const wiki=(t,n)=>t?`<a class="pic" href="https://ensemblestars.huijiwiki.com/wiki/${encodeURIComponent(t.replace(/ /g,'_'))}" target="_blank" rel="noopener noreferrer" aria-label="在灰機 wiki 看${esc(n)}的卡圖">看卡圖</a>`:'';
+const wiki=(t,n)=>t?`<a class="pic" href="${t.startsWith('http')?esc(t):'https://ensemblestars.huijiwiki.com/wiki/'+encodeURIComponent(t.replace(/ /g,'_'))}" target="_blank" rel="noopener noreferrer" aria-label="在 wiki 看${esc(n)}的卡圖">看卡圖</a>`:'';
 const pic=r=>wiki(r.w,who(r));
 const sv=n=>n?'★'+n:'自訂';
 function oshi(){const t=tw(),fv=S.list.fav,all=rows(),my=all.map(r=>({r,h:hits(r)})).filter(x=>x.h.length),end=all.length?md(Math.max(...all.map(r=>r.b))):'';
@@ -363,30 +363,59 @@ const MEMO=`210212|新星團★閃耀的BIGBANG!|5新星的舞臺@0,4新星的�
 260822|【MEGA STREAM】篇／STREAM LAST：Mainstream Megasphere|5盡染世界的牽絆@1,5感受自由的牽絆@25,4實現未來的牽絆@38,4收集可能性的牽絆@45|【MEGA STREAM】篇／STREAM LAST：Mainstream Megasphere
 260905|感謝慶典☆萬物迴圈Orbit|5往復以至的未來@49,4往復以至的期待@36,3往復以至的希望@47,3往復以至的次序@29|感谢庆典☆万物循环Orbit
 260919|Chewing◆留下咬痕BUBBLE GUM DANCE|5雀躍的BUBBLE GUM@54,4戰略的BUBBLE GUM@55,3甘甜的BUBBLE GUM@57,3意外的BUBBLE GUM@56|`;
+// 特別通告（S）和特殊活動（C）。日期是活動開始日，編號加前綴避免和同日的活動撞號
+const MEMO2=`S231223|特別通告「深淵再臨」|5自深淵而來@20|97001
+S240309|特別通告「銀河偶像傳說」|5漫遊銀河@42|97002
+S240629|特別通告「眺望蔚藍」|5闖入新世界@28|97003
+S240817|特別通告「往昔回敘」|5追敘時刻@29|97004
+S241026|特別通告「締造永恆」|5永恆之真諦@21|97005
+S241221|特別通告「邁向黎明的進行曲」|5奇想巡遊@3|97006
+S250303|特別通告「Dungeons & Druid」|5萬物有靈@32|97007
+S250628|特別通告「以星為弦」|5離弦之風@7|97008
+S250809|特別通告「hit the Redline」|5Highway Star@25|97009
+S251025|特別通告「夜遊進行時」|5Ghost Treat@36|97010
+S251227|特別通告「徜徉於穹頂之夢」|5雪原之子@8|97011
+S260314|特別通告「FAMILY×FAMILY」|5禱告之夜@38|97012
+S260627|特別通告「致禮晨曦」|5Fairytale Journey@39|97013
+S260808|特別通告「Sweet Wishes」|5甜蜜滿溢@16|97014
+S260822|特別通告「Marmalade☆Miracle」|5New☆Flavors@24|97015
+S261024|特別通告「夜色狂想」|5以愛共飲夜色@18|97016
+S261226|特別通告「祈願之夜的通信」|5Wishes for You@34|97017
+C210907|與前輩一起合作任務♪|5與前輩一起挑戰@8|https://ensemble-stars.fandom.com/wiki/(Grow_Up_Together!)_Hiiro_Amagi
+C221114|雙人合作任務♪|5雙人合作挑戰@24|https://ensemble-stars.fandom.com/wiki/(Challenge_Together!)_Yuta_Aoi
+C230728|Enchanted Mirage|5密涅瓦之歌@46|90078
+C231113|三色慶典 夢幻合戰|5WELCOME慶典@49,3慶典應援@42,3慶典應援@12,3慶典應援@30,3慶典應援@47,3慶典應援@38|https://ensemble-stars.fandom.com/wiki/2023_Welcome_Festival
+C240407|Intertwined Sun & Moon|5雲靄薄暮@26|90108
+C240921|熊熊燃燒！偶像之野望特別活動|4熊熊燃燒的靈魂@31|https://ensemble-stars.fandom.com/wiki/(Burning_Soul)_Koga_Ogami
+C250426|RE:QUEST|5循環之理@14|90137
+C250705|絕對能找到「我推」的房間|5WELCOME慶典@34|https://ensemble-stars.fandom.com/wiki/(WELCOME_FEST)_Hajime_Shino
+C251117|WELCOME・優雅之旅|5WELCOME慶典@21|https://ensemble-stars.fandom.com/wiki/(Welcome_Festival)_Shu_Itsuki
+C260411|GAME×START|5完美攻略@44|90167`;
 const WHO=[...IDOLS,'椚 章臣','佐賀美 陣'],COST={3:[1,5,10,15,20],4:[10,30,40,50,70],5:[30,70,80,90,120]};
-const CARDS=MEMO.split('\n').flatMap(l=>{const[d,ev,c,wk]=l.split('|'),a=dn('20'+d.slice(0,2)+'-'+d.slice(2,4)+'-'+d.slice(4));return c.split(',').map((x,i)=>{const[t,w]=x.slice(1).split('@');return{id:d+'-'+i,s:+x[0],t,w:WHO[w],ev,wk,a,on:a+364,q:(t+WHO[w]+ev).replace(/\s/g,'').toLowerCase()}})});
+const CARDS=(MEMO+'\n'+MEMO2).split('\n').flatMap(l=>{const[d,ev,c,wk]=l.split('|'),k=/^[SC]/.test(d)?d[0]:'E',y=d.slice(-6),a=dn('20'+y.slice(0,2)+'-'+y.slice(2,4)+'-'+y.slice(4));return c.split(',').map((x,i)=>{const[t,w]=x.slice(1).split('@');return{id:d+'-'+i,k,s:+x[0],t,w:WHO[w],ev,wk:/^\d+$/.test(wk)?'卡片:Card/'+wk:wk,a,on:a+364,flat:k==='C'&&wk.startsWith('http')&&x[0]!=='4',q:(t+WHO[w]+ev).replace(/\s/g,'').toLowerCase()}})}).map((x,i)=>[x,i]).sort((a,b)=>a[0].a-b[0].a||a[1]-b[1]).map(x=>x[0]);
 const mine2=id=>{const x=S.memo.cards[id]||{};return{have:Math.min(5,+x.have||0),to:Math.min(5,+x.to||0)}};
-const price=(s,a,b)=>COST[s].slice(a,b).reduce((x,y)=>x+y,0);
+const cost=x=>x.flat?Array(5).fill(COST[x.s][0]):COST[x.s];
+const price=(c,a,b)=>cost(c).slice(a,b).reduce((x,y)=>x+y,0);
 const ymd=n=>{const d=new Date(n*DAY);return d.getUTCFullYear()+'/'+(d.getUTCMonth()+1)+'/'+d.getUTCDate()};
 let mall=false;
 function coins(){const t=tw(),u=$('mu'),sel=$('mi2');
  for(const[i,k]of[['mcoin','coin'],['mper','per']])if(document.activeElement!==$(i))$(i).value=S.memo[k];
- const q=$('mq').value.replace(/\s/g,'').toLowerCase(),st=[5,4,3].filter(n=>$('m'+n).checked),v=$('ms').value,want=x=>mine2(x.id).to>mine2(x.id).have;
+ const q=$('mq').value.replace(/\s/g,'').toLowerCase(),st=[5,4,3].filter(n=>$('m'+n).checked),v=$('ms').value,kd=$('mkd').value,want=x=>mine2(x.id).to>mine2(x.id).have;
  // 先套用其他條件，再算每個團體和偶像各有幾張，沒有卡的選項不能選
- const base=CARDS.filter(x=>(!q||x.q.includes(q))&&st.includes(x.s)&&(!v||(v==='1')===(x.on<=t))&&(!$('mf').checked||S.list.fav.includes(x.w))&&(!$('mw').checked||want(x))),cnt={};for(const x of base)cnt[x.w]=(cnt[x.w]||0)+1;
+ const base=CARDS.filter(x=>(!q||x.q.includes(q))&&st.includes(x.s)&&(!kd||x.k===kd)&&(!v||(v==='1')===(x.on<=t))&&(!$('mf').checked||S.list.fav.includes(x.w))&&(!$('mw').checked||want(x))),cnt={};for(const x of base)cnt[x.w]=(cnt[x.w]||0)+1;
  const uv=u.value,iv=sel.value,num=l=>l.reduce((a,n)=>a+(cnt[n]||0),0),o=(val,txt,n,cur)=>`<option value="${esc(val)}"${n||val===cur?'':' disabled'}${val===cur?' selected':''}>${esc(txt)}（${n}）</option>`;
  u.innerHTML=`<option value="">全部團體（${base.length}）</option>`+UNITS.map(x=>o(x[0],x[0],num(x[1]),uv)).join('');
  const g=UNITS.find(x=>x[0]===uv);
  sel.innerHTML=`<option value="">${g?'全團':'全部偶像'}（${g?num(g[1]):base.length}）</option>`+(g?g[1].map(n=>o(n,n,cnt[n]||0,iv)).join(''):UNITS.map(x=>`<optgroup label="${esc(x[0])}">${x[1].map(n=>o(n,n,cnt[n]||0,iv)).join('')}</optgroup>`).join(''));
- let r=base.filter(x=>(!sel.value||x.w===sel.value)&&(!g||g[1].includes(x.w)));$('mx').hidden=!(q||uv||iv||v!=='1'||st.length<3||$('mf').checked||$('mw').checked);
+ let r=base.filter(x=>(!sel.value||x.w===sel.value)&&(!g||g[1].includes(x.w)));$('mx').hidden=!(q||uv||iv||kd||v!=='1'||st.length<3||$('mf').checked||$('mw').checked);
  if($('mz').value==='n')r=r.map((x,i)=>[x,i]).sort((a,b)=>b[0].a-a[0].a||a[1]-b[1]).map(x=>x[0]);
  $('mn').textContent=$('mf').checked&&!S.list.fav.length?'還沒有推，請先到「我的推」加入偶像。':`找到 ${r.length} 張卡`;
  const n=mall?r.length:Math.min(30,r.length);$('mm2').hidden=n===r.length;$('mm2').textContent=`顯示後面 ${r.length-n} 張`;
  const opt=(a,b,c,f)=>{let h='';for(let i=a;i<=b;i++)h+=`<option value="${i}"${i===c?' selected':''}>${f(i)}</option>`;return h};
  const af=document.activeElement?.id;
- $('ml').innerHTML=r.slice(0,n).map(x=>{const m=mine2(x.id),w=m.to>m.have,ok=x.on<=t,near=t-x.on<14,col=x.ev.startsWith('繽紛★');return`<div class="mc${w?' w':''}"><h3><i class="st${x.s}">★${x.s}</i>${hl(x.w)}<span style="float:right">${wiki(x.wk,x.w)}</span></h3><p><b>${esc(x.t)}</b><br><span class="s">${esc(x.ev)}（${ymd(x.a)}）</span></p><p class="s">${col?'連動活動的卡，可能不會進商店':ok?near?'現在可兌換（最近上架）':'現在可兌換':`約 ${ymd(x.on)} 上架`}</p><div class="mr"><label>現有幾張<select id="h-${x.id}" data-mh="${x.id}">${opt(0,5,m.have,i=>i+' 張')}</select></label><label>想換到幾張<select id="t-${x.id}" data-mt="${x.id}"${m.have>4?' disabled':''}>${m.have>4?'<option>已滿 5 張</option>':opt(m.have,5,Math.max(m.to,m.have),i=>i===m.have?'不換':i+' 張')}</select></label></div><p class="co">${m.have>4?'已經滿 5 張':w?`需要 ${price(x.s,m.have,m.to)} 枚`:`再換 1 張要 ${COST[x.s][m.have]} 枚，換到 5 張共 ${price(x.s,m.have,5)} 枚`}</p></div>`}).join('');
+ $('ml').innerHTML=r.slice(0,n).map(x=>{const m=mine2(x.id),w=m.to>m.have,ok=x.on<=t,near=t-x.on<14,col=x.ev.startsWith('繽紛★');return`<div class="mc${w?' w':''}"><h3><i class="st${x.s}">★${x.s}</i>${hl(x.w)}<span style="float:right">${wiki(x.wk,x.w)}</span></h3><p><b>${esc(x.t)}</b><br><span class="s">${esc(x.ev)}（${ymd(x.a)}）</span></p><p class="s">${col?'連動活動的卡，可能不會進商店':x.k!=='E'?ok?'推估已上架，請以商店為準':`推估 ${ymd(x.on)} 後上架，請以商店為準`:ok?near?'現在可兌換（最近上架）':'現在可兌換':`約 ${ymd(x.on)} 上架`}</p><div class="mr"><label>現有幾張<select id="h-${x.id}" data-mh="${x.id}">${opt(0,5,m.have,i=>i+' 張')}</select></label><label>想換到幾張<select id="t-${x.id}" data-mt="${x.id}"${m.have>4?' disabled':''}>${m.have>4?'<option>已滿 5 張</option>':opt(m.have,5,Math.max(m.to,m.have),i=>i===m.have?'不換':i+' 張')}</select></label></div><p class="co">${m.have>4?'已經滿 5 張':w?`需要 ${price(x,m.have,m.to)} 枚`:`再換 1 張要 ${cost(x)[m.have]} 枚，換到 5 張共 ${price(x,m.have,5)} 枚`}</p></div>`}).join('');
  if(af&&/^[ht]-/.test(af))$(af)?.focus();
- const W=CARDS.filter(want),need=W.reduce((s,x)=>s+price(x.s,mine2(x.id).have,mine2(x.id).to),0),now=W.filter(x=>x.on<=t).reduce((s,x)=>s+price(x.s,mine2(x.id).have,mine2(x.id).to),0),coin=Math.max(0,+S.memo.coin||0),per=Math.max(0,+S.memo.per||0),miss=Math.max(0,need-coin);
+ const W=CARDS.filter(want),need=W.reduce((s,x)=>s+price(x,mine2(x.id).have,mine2(x.id).to),0),now=W.filter(x=>x.on<=t).reduce((s,x)=>s+price(x,mine2(x.id).have,mine2(x.id).to),0),coin=Math.max(0,+S.memo.coin||0),per=Math.max(0,+S.memo.per||0),miss=Math.max(0,need-coin);
  $('mo').innerHTML=W.length?dl([['想換的卡',W.length+' 種'],['總共需要',nf(need)+' 枚'],...(now<need?[['其中現在就能換的',nf(now)+' 枚']]:[]),[miss?'還差':'換完還剩',nf(miss||coin-need)+' 枚'],...(miss?[['大約還要',per?`${nf(Math.ceil(miss/per))} 場活動`:'請填每場活動拿幾枚']]:[])]):'<p style="margin-top:14px">在下面的卡片選「想換到幾張」，這裡會算出總共要幾枚、還差多少。</p>'}
 function draw(){sched();oshi();gems();pts();coins();todo()}
 function go(v){V=['schedule','oshi','gems','points','coins','daily'].includes(v)?v:'schedule';Q('main>section').forEach(e=>e.hidden=e.id!=='v-'+V);Q('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===V))}
@@ -418,11 +447,11 @@ document.addEventListener('input',e=>{const k=e.target.dataset?.k;if(!k)return;c
 $('pabd').onchange=e=>{S.cfg.pabd=e.target.checked?tw():0;save('cfg');pts()};
 $('stn').onchange=e=>{const n=+e.target.value,x=star();S.cfg.stn=n;S.cfg.std=tw(12);if(x){if(n===3)S.todo.done.d3=per(x);else delete S.todo.done.d3;save('todo');todo()}save('cfg');pts()};
 $('psld').onchange=e=>{const x=solo();if(!x)return;if(e.target.checked)S.todo.done.d1=per(x);else delete S.todo.done.d1;save('todo');todo();pts()};
-for(const i of['ms','mz','m5','m4','m3','mf','mw'])$(i).onchange=()=>{mall=false;coins()};
+for(const i of['ms','mz','mkd','m5','m4','m3','mf','mw'])$(i).onchange=()=>{mall=false;coins()};
 // 換團體就清掉偶像；直接選偶像會自動帶出團體
 $('mu').onchange=()=>{$('mi2').value='';mall=false;coins()};
 $('mi2').onchange=()=>{const n=$('mi2').value,g=UNITS.find(x=>x[1].includes(n));if(n&&g){$('mu').value=g[0]}mall=false;coins()};
-$('mx').onclick=()=>{for(const i of['mq','mu','mi2'])$(i).value='';$('ms').value='1';for(const i of['m5','m4','m3'])$(i).checked=true;$('mf').checked=$('mw').checked=false;mall=false;coins()};
+$('mx').onclick=()=>{for(const i of['mq','mu','mi2','mkd'])$(i).value='';$('ms').value='1';for(const i of['m5','m4','m3'])$(i).checked=true;$('mf').checked=$('mw').checked=false;mall=false;coins()};
 $('mq').oninput=()=>{mall=false;coins()};$('mm2').onclick=()=>{mall=true;coins()};
 for(const[i,k]of[['mcoin','coin'],['mper','per']])$(i).oninput=e=>{S.memo[k]=Math.max(0,Math.floor(+e.target.value||0));save('memo');coins()};
 $('ml').onchange=e=>{const d=e.target.dataset,id=d.mh||d.mt;if(!id)return;const m=mine2(id);if(d.mh){const more=m.to-m.have;m.have=+e.target.value;if(m.to&&m.to<=m.have&&more>0)m.to=0}else m.to=+e.target.value;if(m.to<=m.have)m.to=0;const c={...S.memo.cards};if(m.have||m.to)c[id]=m;else delete c[id];S.memo.cards=c;save('memo');coins()};

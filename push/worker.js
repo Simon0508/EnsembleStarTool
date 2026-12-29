@@ -23,9 +23,9 @@ async function prepare({ DB }) {
     DB.prepare('CREATE INDEX IF NOT EXISTS subs_due ON subs (mins, last)'),
     DB.prepare('CREATE TABLE IF NOT EXISTS keys (id INTEGER PRIMARY KEY, pub TEXT NOT NULL, jwk TEXT NOT NULL)'),
   ]);
-  // 後來才加的欄位：fav 是推的名單（空白代表全部都通知），star 是要通知的星級：3 到 5 代表最低星級（舊版），11 到 17 是 10 加上勾選組合（★5=4、★4=2、★3=1）
+  // 後來才加的欄位：dtil 是每日任務都完成了，到這個時間（毫秒）以前不用提醒；fav 是推的名單（空白代表全部都通知），star 是要通知的星級：3 到 5 代表最低星級（舊版），11 到 17 是 10 加上勾選組合（★5=4、★4=2、★3=1）
   const { results: cols } = await DB.prepare("SELECT name FROM pragma_table_info('subs')").all();
-  for (const [c, def] of [['fav', "TEXT NOT NULL DEFAULT ''"], ['star', 'INTEGER NOT NULL DEFAULT 3'], ['solo', 'INTEGER NOT NULL DEFAULT 0'], ['slast', 'INTEGER NOT NULL DEFAULT 0'], ['elast', 'INTEGER NOT NULL DEFAULT 0']])
+  for (const [c, def] of [['fav', "TEXT NOT NULL DEFAULT ''"], ['star', 'INTEGER NOT NULL DEFAULT 3'], ['solo', 'INTEGER NOT NULL DEFAULT 0'], ['slast', 'INTEGER NOT NULL DEFAULT 0'], ['elast', 'INTEGER NOT NULL DEFAULT 0'], ['dtil', 'INTEGER NOT NULL DEFAULT 0']])
     if (!cols.some(x => x.name === c)) await DB.prepare(`ALTER TABLE subs ADD COLUMN ${c} ${def}`).run().catch(e => { if (!/duplicate column/i.test(e.message)) throw e });
   let k = await DB.prepare('SELECT pub, jwk FROM keys WHERE id = 1').first();
   if (!k) {
@@ -85,7 +85,7 @@ const pick = (list, s) => {
 };
 const label = r => r[3] ? title(r) + ' ★5 ' + r[3] : r[2] + (r[6] ? ' ' + r[6] : '');
 
-// 內建的每日任務，和 index.html 的 TASKS 一致；on 是只在那種活動期間才有。伺服器不知道每個人勾了什麼，所以全部列出
+// 內建的每日任務，和 index.html 的 TASKS 一致；on 是只在那種活動期間才有。伺服器不知道每個人勾了什麼，先全部列出，再由裝置上的 sw.js 拿掉已經完成的
 const DAILY = [{ t: 'ES王者決定戰', on: '新年限定' }, { t: '初夢挑戰', on: '新年限定' }, { t: 'SOLO LIVE' }, { t: '工作日誌' }, { t: '星光演唱會' }, { t: '好友送禮' }, { t: '寫真投票' }, { t: '特別通告簽到', on: '特別通告' }, { t: 'STARS 3TRACK 歌單 3 首', on: '歌單限定' }];
 const running = (t, d) => DATA.some(r => r[2] === t && day(r[0]) <= d && day(r[1]) >= d);
 const dot = x => '・' + x;
@@ -133,12 +133,13 @@ async function remind(env, now) {
   if (!results.length) return;
   // 先標記再送，避免重複通知
   await env.DB.prepare(`UPDATE subs SET last = ? WHERE endpoint IN (${results.map(() => '?').join()})`).bind(d, ...results.map(r => r.endpoint)).run();
+  const on = [...new Set(DATA.map(r => r[2]))].filter(t => running(t, d));
   const tasks = DAILY.filter(x => !x.on || running(x.on, d)).map(x => dot(x.t));
   const jobs = results.map(s => {
-    const ev = [...(s.st ? pick(st, s).map(x => dot('今天開始：' + x)) : []), ...(s.en ? pick(en, s).map(x => dot('明天結束：' + x)) : [])];
-    return [s, s.daily ? [...ev, ...(ev.length ? ['每日任務：'] : []), ...tasks] : ev, !s.daily ? '卡池和活動提醒' : ev.length ? '今天的提醒' : '今天的每日任務'];
+    const daily = s.daily && s.dtil <= now, ev = [...(s.st ? pick(st, s).map(x => dot('今天開始：' + x)) : []), ...(s.en ? pick(en, s).map(x => dot('明天結束：' + x)) : [])];
+    return [s, daily ? [...ev, ...(ev.length ? ['每日任務：'] : []), ...tasks] : ev, !daily ? '卡池和活動提醒' : ev.length ? '今天的提醒' : '今天的每日任務', daily ? { ev, on } : {}];
   }).filter(j => j[1].length);
-  const out = await Promise.allSettled(jobs.map(([s, lines, title]) => push(env, v, s, { title, tag: 'es2-' + d, hash: s.fav ? '#oshi' : s.daily ? '#daily' : '#schedule', body: lines.join('\n') })));
+  const out = await Promise.allSettled(jobs.map(([s, lines, title, more]) => push(env, v, s, { ...more, title, tag: 'es2-' + d, hash: s.fav ? '#oshi' : s.daily ? '#daily' : '#schedule', body: lines.join('\n') })));
   console.log(`sent ${out.filter(o => o.value === true).length}/${jobs.length}`);
 }
 
@@ -171,6 +172,10 @@ export default {
       }
       if (!endpointOk(b?.endpoint)) return say({ error: 'bad endpoint' }, 400);
       if (p === '/unsubscribe') { await init(env); await env.DB.prepare('DELETE FROM subs WHERE endpoint = ?').bind(b.endpoint).run(); return say({ ok: true }) }
+      if (p === '/done') { // 每日任務都完成了：到 until 以前不用提醒；0 代表還有沒做的
+        if (!Number.isInteger(b.until) || b.until < 0 || b.until > Date.now() + 2 * 864e5) return say({ error: 'bad time' }, 400);
+        await init(env); await env.DB.prepare('UPDATE subs SET dtil = ? WHERE endpoint = ?').bind(b.until, b.endpoint).run(); return say({ ok: true });
+      }
       if (p === '/test') {
         const v = await init(env), now = Date.now();
         const s = await env.DB.prepare('UPDATE subs SET tested = ?1 WHERE endpoint = ?2 AND tested < ?3 RETURNING *').bind(now, b.endpoint, now - 30000).first();

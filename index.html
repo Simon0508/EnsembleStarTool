@@ -165,7 +165,7 @@ const upt4=v=>{if(v.v>=4)return v;
  // 內建任務改過名稱或重置時間時，已存的清單跟著換（勾選和順序不變）
  if(v.v>=2)return{...v,v:4,items:(v.items||[]).map(x=>({...(TASKS.find(t=>t.id===x.id)||x)}))};
  const old={a:'登入領獎勵',b:'完成每日任務',c:'事務所工作收取與派遣',e:'活動期間：限時演唱會打完',f:'完成每週任務',g:'兌換所限量商品'},it=(v.items||[]).filter(x=>old[x.id]!==x.t),done={};for(const x of it)if(v.done?.[x.id]!=null)done[x.id]=v.done[x.id];return{...v,v:4,items:[...TASKS.map(x=>({...x})),...it],done}};
-let S={cfg:{v:5,shift:0,dia:30000,tix:10,inc:600,ext:0,cost:350,spark:300,rate:3,prate:1.5,tg:'',cur:0,goal:3500000,sta:'',end:'',min:3,pt:6000,bp:3,pc:100,ept:10000,hp:0,ss:0,es:0,b5:0,b4:0,b3:1,b31:0,b32:0,dp:50,vw:'song',wn:0,wr:60,wt:250,dbl:0,mcd:0,lv:0,xp:0,pab:6000,psl:6000,pabd:0,pst:5000,stn:0,std:0,hbp:30,reg:30,bd:20,rh:0,rw:1},
+let S={cfg:{v:6,shift:0,dia:30000,tix:10,inc:600,ext:0,cost:350,spark:300,rate:3,prate:1.5,tg:'',cur:0,goal:3500000,sta:'',end:'',min:3,pt:20000,bp:10,pc:100,ept:10000,hp:0,ss:0,es:0,b5:0,b4:0,b3:1,b31:0,b32:0,dp:50,vw:'song',wn:0,wr:60,wt:250,dbl:0,mcd:0,lv:0,xp:0,pab:6000,psl:6000,pabd:0,pst:5000,stn:0,std:0,hbp:30,reg:30,bd:20,rh:0,rw:1},
 list:{fav:[],custom:[],stars:[5,4,3],plan:{}},todo:{v:5,items:TASKS.map(x=>({...x})),done:{}},memo:{coin:0,per:10,cards:{}}};
 let V='schedule',all_=false;
 const C=k=>Math.max(0,Number(S.cfg[k])||0);
@@ -259,8 +259,10 @@ const sn=stars();$('stn').value=sn;const sl=solo(),sd=!!sl&&S.todo.done.d1===per
 ['普通歌',nf(n)+' 首',`最少打幾首才會達標，換來的通行證都拿去打活動曲：普通歌${k?`（${nf(n)}＋翻倍 ${nf(k)}）`:' '+nf(n)} × ${nf(p0)} pt＋活動曲 ${nf(v)} × ${nf(e0)} pt ＝ ${nf((n+k)*p0+v*e0)} pt`],
 ...(k?[['其中用翻倍卡',nf(k)+' 首，共 '+nf(k*bp1)+' 張',`取最少的：現有 ${nf(C('dbl'))} 張 ÷ 每首 ${bp1} 張${C('mcd')?'':`、每天 2 次 × ${d} 天`}、普通歌 ${nf(n)} 首`]]:[]),
 ['活動曲',nf(v)+' 次',e0?`普通歌打完還差 ${nf(Math.max(0,need-(n+k)*p0))} pt ÷ 每次 ${nf(e0)} pt，有小數就進位；通行證共 ${nf(C('hp')+more+(n+k)*pass)} 張，最多能打 ${nf(ev(n+k))} 次`:'沒有填活動曲的 pt'],
+['普通歌拿到的通行證','+'+nf((n+k)*pass)+' 張',`普通歌${k?`（${nf(n)}＋翻倍 ${nf(k)}）`:' '+nf(n)+' 首'} × ${bp1} BP × 每 BP 10 張`],
+...(C('hp')?[['現有的通行證','+'+nf(C('hp'))+' 張','你填的現有通行證']]:[]),
+...(more?[['其他來源的通行證','+'+nf(more)+' 張',sum(C('dp')&&d>1&&`每天送 ${nf(C('dp'))} 張 × 明天起 ${d-1} 天`,wk&&`工作券 ${nf(wk)} 張 × 1 張`)]]:[]),
 ...(v?[['活動曲用掉的通行證',nf(v*pc)+' 張',`活動曲 ${nf(v)} 次 × ${nf(pc)} 張`]]:[]),
-...(more?[['其他來源的通行證',nf(more)+' 張',sum(C('dp')&&d>1&&`每天送 ${nf(C('dp'))} 張 × 明天起 ${d-1} 天`,wk&&`工作券 ${nf(wk)} 張 × 1 張`)]]:[]),
 ['總時間','約 '+h.toFixed(1)+' 小時',`（普通歌 ${nf(n)}＋活動曲 ${nf(v)}）× 每首 ${C('min')} 分鐘 ÷ 60`],
 ['總共需要 BP',nf(bp),`普通歌 ${nf(n)} 首 × 每首 ${bp1} BP`],
 ['手上加自然回復','最多約 '+nf(own)+' BP',`現有 ${nf(C('hbp'))}＋剩餘 ${nf(lm)} 分鐘 ÷ ${nf(reg)} 分鐘回 1 BP`],
@@ -518,7 +520,9 @@ const up=c=>{if(!c||c.v>=4)return c;c={...c};
  // v3：五星總機率 3%，當期五星 1.5%
  if(c.rate==null||Number(c.rate)===1.5){c.rate=3;if(!Number(c.prate))c.prate=1.5}c.v=4;return c};
 // v5：每日重置預設改成半夜 12 點
-const up5=c=>{c=up(c);if(c&&!(c.v>=5)){c={...c,v:5};if(+c.rh===5)c.rh=0}return c};
+const up5=c=>{c=up(c);if(c&&!(c.v>=5)){c={...c,v:5};if(+c.rh===5)c.rh=0}
+ // v6：普通歌預設改成 10 BP；還是舊預設值（3 BP、6,000 pt、沒填分數）的才換
+ if(c&&c.v<6){c={...c,v:6};if(+(c.bp??3)===3&&+(c.pt??6e3)===6e3&&!+c.ss){c.bp=10;c.pt=2e4}}return c};
 // 舊版存的是最低星級，換成勾選的清單
 const upl=v=>v&&!v.stars&&v.star?{...v,stars:[5,4,3].filter(n=>n>=v.star)}:v;
 function take(k,v){if(!v||dirty.has(k)||busy[k])return;if(k==='cfg')v=up5(v);if(k==='list')v=upl(v);if(k==='todo')v=upt(v);S[k]={...S[k],...JSON.parse(JSON.stringify(v))};fill();draw();loc()}

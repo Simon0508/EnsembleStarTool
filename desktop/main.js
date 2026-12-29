@@ -136,6 +136,25 @@ ipcMain.handle('noti:set', (e, v) => {
   noti = o; saveJson('noti.json', noti); apply();
   return noti;
 });
+// ---- 紀錄檔：存在這台電腦的「紀錄.json」，每天第一次存檔前先備份一份 ----
+const DATA = '紀錄.json', BACKUP = '紀錄.備份.json';
+const okData = s => { try { const o = JSON.parse(s); return !!o && typeof o.S === 'object' && !!o.S?.cfg } catch { return false } };
+const readData = n => { try { const s = fs.readFileSync(file(n), 'utf8').replace(/^\uFEFF/, ''); return okData(s) ? s : null } catch { return null } };
+function saveData(s) {
+  const p = file(DATA);
+  if (typeof s !== 'string' || s.length > 5e6 || !okData(s)) return { ok: false, path: p };
+  try {
+    const old = readData(DATA);
+    if (old === s) return { ok: true, path: p };
+    let t = 0; try { t = fs.statSync(file(BACKUP)).mtimeMs } catch { /* 還沒有備份 */ }
+    if (old && new Date(t).toDateString() !== new Date().toDateString()) fs.writeFileSync(file(BACKUP), old);
+    fs.writeFileSync(p + '.tmp', s); fs.renameSync(p + '.tmp', p); // 先寫暫存檔再換上，中途斷電也不會壞掉
+    return { ok: true, path: p };
+  } catch (e) { console.error(e); return { ok: false, path: p } }
+}
+ipcMain.on('data:load', e => { e.returnValue = mine(e) ? { now: readData(DATA), old: readData(BACKUP) } : null });
+ipcMain.handle('data:save', (e, s) => mine(e) ? saveData(s) : null);
+ipcMain.handle('data:folder', e => { if (mine(e)) { if (fs.existsSync(file(DATA))) shell.showItemInFolder(file(DATA)); else shell.openPath(app.getPath('userData')) } });
 ipcMain.on('ready', e => { if (mine(e)) clearTimeout(healthy) });
 ipcMain.handle('noti:test', e => { if (mine(e)) notify('通知設定成功！之後會在你選的時間提醒你。', 'daily') });
 

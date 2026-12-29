@@ -193,7 +193,7 @@ function sched(){const t=tw(),all=rows(),fv=S.list.fav;
 // 附公式的項目：f 是滑鼠移上去或點一下時顯示的文字
 let tipn=0;const tip=(h,f,c='')=>`<div class="tip ${c}" tabindex="0" aria-describedby="tf${++tipn}">${h}<span class="tf" role="tooltip" id="tf${tipn}">${esc(f)}</span></div>`,dlf=a=>'<dl>'+a.map(([x,y,f])=>tip(`<dt>${x}</dt><dd>${y}</dd>`,f)).join('')+'</dl>';
 const dl=a=>'<dl>'+a.map(([x,y])=>`<div><dt>${x}</dt><dd>${y}</dd></div>`).join('')+'</dl>';
-const wiki=(t,n)=>t?`<a class="pic" href="${t.startsWith('http')?esc(t):'https://ensemblestars.huijiwiki.com/wiki/'+encodeURIComponent(t.replace(/ /g,'_'))}" target="_blank" rel="noopener noreferrer" aria-label="在 wiki 看${esc(n)}的卡圖">看卡圖</a>`:'';
+const wiki=(t,n)=>t?`<a class="pic" href="${t.startsWith('http')?esc(encodeURI(t)):'https://ensemblestars.huijiwiki.com/wiki/'+encodeURIComponent(t.replace(/ /g,'_'))}" target="_blank" rel="noopener noreferrer" aria-label="在 wiki 看${esc(n)}的卡圖">看卡圖</a>`:'';
 const pic=r=>wiki(r.w,who(r));
 const sv=n=>n?'★'+n:'自訂';
 function oshi(){const t=tw(),fv=S.list.fav,all=rows(),my=all.map(r=>({r,h:hits(r)})).filter(x=>x.h.length),end=all.length?md(Math.max(...all.map(r=>r.b))):'';
@@ -427,35 +427,35 @@ const MEMO=`210212|新星團★閃耀的BIGBANG!|5新星的舞臺@0,4新星的�
 260905|感謝慶典☆萬物迴圈Orbit|5往復以至的未來@49,4往復以至的期待@36,3往復以至的希望@47,3往復以至的次序@29|感谢庆典☆万物循环Orbit
 260919|Chewing◆留下咬痕BUBBLE GUM DANCE|5雀躍的BUBBLE GUM@54,4戰略的BUBBLE GUM@55,3甘甜的BUBBLE GUM@57,3意外的BUBBLE GUM@56|`;
 // 特別通告（S）和特殊活動（C）。日期是活動開始日，編號加前綴避免和同日的活動撞號
-const MEMO2=`S231223|特別通告「深淵再臨」|5自深淵而來@20|97001
-S240309|特別通告「銀河偶像傳說」|5漫遊銀河@42|97002
-S240629|特別通告「眺望蔚藍」|5闖入新世界@28|97003
-S240817|特別通告「往昔回敘」|5追敘時刻@29|97004
-S241026|特別通告「締造永恆」|5永恆之真諦@21|97005
-S241221|特別通告「邁向黎明的進行曲」|5奇想巡遊@3|97006
-S250303|特別通告「Dungeons & Druid」|5萬物有靈@32|97007
-S250628|特別通告「以星為弦」|5離弦之風@7|97008
-S250809|特別通告「hit the Redline」|5Highway Star@25|97009
-S251025|特別通告「夜遊進行時」|5Ghost Treat@36|97010
-S251227|特別通告「徜徉於穹頂之夢」|5雪原之子@8|97011
-S260314|特別通告「FAMILY×FAMILY」|5禱告之夜@38|97012
-S260627|特別通告「致禮晨曦」|5Fairytale Journey@39|97013
-S260808|特別通告「Sweet Wishes」|5甜蜜滿溢@16|97014
-S260822|特別通告「Marmalade☆Miracle」|5New☆Flavors@24|97015
-S261024|特別通告「夜色狂想」|5以愛共飲夜色@18|97016
-S261226|特別通告「祈願之夜的通信」|5Wishes for You@34|97017
+const MEMO2=`S231223|特別通告「深淵再臨」|5自深淵而來@20|https://ensemble-stars.fandom.com/wiki/(From_the_Abyss)_Jun_Sazanami
+S240309|特別通告「銀河偶像傳說」|5漫遊銀河@42|https://ensemble-stars.fandom.com/wiki/(Galaxy_Wanderer)_Leo_Tsukinaga
+S240629|特別通告「眺望蔚藍」|5闖入新世界@28|https://ensemble-stars.fandom.com/wiki/(Into_the_New_World)_Niki_Shiina
+S240817|特別通告「往昔回敘」|5追敘時刻@29|https://ensemble-stars.fandom.com/wiki/(Cherished_Time)_Rei_Sakuma
+S241026|特別通告「締造永恆」|5永恆之真諦@21|https://ensemble-stars.fandom.com/wiki/(Essence_of_Eternity)_Shu_Itsuki
+S241221|特別通告「邁向黎明的進行曲」|5奇想巡遊@3|https://ensemble-stars.fandom.com/wiki/(Fantasy_Parade)_Mao_Isara
+S250303|特別通告「Dungeons & Druid」|5萬物有靈@32|https://ensemble-stars.fandom.com/wiki/(Spirit_in_Everything)_Adonis_Otogari
+S250628|特別通告「以星為弦」|5離弦之風@7|https://ensemble-stars.fandom.com/wiki/(Wind_Unleashed)_Yuzuru_Fushimi
+S250809|特別通告「hit the Redline」|5Highway Star@25|https://ensemble-stars.fandom.com/wiki/(Highway_Star)_Rinne_Amagi
+S251025|特別通告「夜遊進行時」|5Ghost Treat@36|https://ensemble-stars.fandom.com/wiki/(Ghost_Treat)_Mitsuru_Tenma
+S251227|特別通告「徜徉於穹頂之夢」|5雪原之子@8|https://ensemble-stars.fandom.com/wiki/(Child_of_the_Snowfield)_Hiiro_Amagi
+S260314|特別通告「FAMILY×FAMILY」|5禱告之夜@38|https://ensemble-stars.fandom.com/wiki/(Night_of_Prayer)_Kuro_Kiryu
+S260627|特別通告「致禮晨曦」|5Fairytale Journey@39|https://ensemble-stars.fandom.com/wiki/(Fairytale_Journey)_Souma_Kanzaki
+S260808|特別通告「Sweet Wishes」|5甜蜜滿溢@16|https://ensemble-stars.fandom.com/wiki/(Sweet_Delight)_Shinobu_Sengoku
+S260822|特別通告「Marmalade☆Miracle」|5New☆Flavors@24|https://ensemble-stars.fandom.com/wiki/(New☆Flavors)_Yuta_Aoi
+S261024|特別通告「夜色狂想」|5以愛共飲夜色@18|https://ensemble-stars.fandom.com/wiki/(Savor_the_Night_Together)_Hiyori_Tomoe
+S261226|特別通告「祈願之夜的通信」|5Wishes for You@34|
 C210907|與前輩一起合作任務♪|5與前輩一起挑戰@8|https://ensemble-stars.fandom.com/wiki/(Grow_Up_Together!)_Hiiro_Amagi
 C221114|雙人合作任務♪|5雙人合作挑戰@24|https://ensemble-stars.fandom.com/wiki/(Challenge_Together!)_Yuta_Aoi
-C230728|Enchanted Mirage|5密涅瓦之歌@46|90078
+C230728|Enchanted Mirage|5密涅瓦之歌@46|https://ensemble-stars.fandom.com/wiki/(Song_of_Minerva)_Natsume_Sakasaki
 C231113|三色慶典 夢幻合戰|5WELCOME慶典@49,3慶典應援@42,3慶典應援@12,3慶典應援@30,3慶典應援@47,3慶典應援@38|https://ensemble-stars.fandom.com/wiki/2023_Welcome_Festival
-C240407|Intertwined Sun & Moon|5雲靄薄暮@26|90108
+C240407|Intertwined Sun & Moon|5雲靄薄暮@26|https://ensemble-stars.fandom.com/wiki/(Twilight_Haze)_HiMERU
 C240921|熊熊燃燒！偶像之野望特別活動|4熊熊燃燒的靈魂@31|https://ensemble-stars.fandom.com/wiki/(Burning_Soul)_Koga_Ogami
-C250426|RE:QUEST|5循環之理@14|90137
+C250426|RE:QUEST|5循環之理@14|https://ensemble-stars.fandom.com/wiki/(Law_of_Cycles)_Tetora_Nagumo
 C250705|絕對能找到「我推」的房間|5WELCOME慶典@34|https://ensemble-stars.fandom.com/wiki/(WELCOME_FEST)_Hajime_Shino
 C251117|WELCOME・優雅之旅|5WELCOME慶典@21|https://ensemble-stars.fandom.com/wiki/(Welcome_Festival)_Shu_Itsuki
-C260411|GAME×START|5完美攻略@44|90167`;
+C260411|GAME×START|5完美攻略@44|https://ensemble-stars.fandom.com/wiki/(Perfect_Play)_Ritsu_Sakuma`;
 const WHO=[...IDOLS,'椚 章臣','佐賀美 陣'],COST={3:[1,5,10,15,20],4:[10,30,40,50,70],5:[30,70,80,90,120]};
-const CARDS=(MEMO+'\n'+MEMO2).split('\n').flatMap(l=>{const[d,ev,c,wk]=l.split('|'),k=/^[SC]/.test(d)?d[0]:'E',y=d.slice(-6),a=dn('20'+y.slice(0,2)+'-'+y.slice(2,4)+'-'+y.slice(4));return c.split(',').map((x,i)=>{const[t,w]=x.slice(1).split('@');return{id:d+'-'+i,k,s:+x[0],t,w:WHO[w],ev,wk:/^\d+$/.test(wk)?'卡片:Card/'+wk:wk,a,on:a+364,flat:k==='C'&&wk.startsWith('http')&&x[0]!=='4',q:(t+WHO[w]+ev).replace(/\s/g,'').toLowerCase()}})}).map((x,i)=>[x,i]).sort((a,b)=>a[0].a-b[0].a||a[1]-b[1]).map(x=>x[0]);
+const CARDS=(MEMO+'\n'+MEMO2).split('\n').flatMap(l=>{const[d,ev,c,wk]=l.split('|'),k=/^[SC]/.test(d)?d[0]:'E',y=d.slice(-6),a=dn('20'+y.slice(0,2)+'-'+y.slice(2,4)+'-'+y.slice(4));return c.split(',').map((x,i)=>{const[t,w]=x.slice(1).split('@');return{id:d+'-'+i,k,s:+x[0],t,w:WHO[w],ev,wk,a,on:a+364,flat:/^C(210907|221114|231113|250705|251117)$/.test(d),q:(t+WHO[w]+ev).replace(/\s/g,'').toLowerCase()}})}).map((x,i)=>[x,i]).sort((a,b)=>a[0].a-b[0].a||a[1]-b[1]).map(x=>x[0]);
 const mine2=id=>{const x=S.memo.cards[id]||{};return{have:Math.min(5,+x.have||0),to:Math.min(5,+x.to||0)}};
 const cost=x=>x.flat?Array(5).fill(COST[x.s][0]):COST[x.s];
 const price=(c,a,b)=>cost(c).slice(a,b).reduce((x,y)=>x+y,0);

@@ -19,6 +19,10 @@ const part = html.slice(html.indexOf('const UNITS='), html.indexOf('IDOLS=UNITS'
 const idols = new Set([...part.matchAll(/\['[^']+','([^']+)'\]/g)].flatMap(m => m[1].split(',')));
 if (idols.size < 50) errors.push('讀不到偶像名單，請檢查 index.html 的 UNITS');
 
+const cols = n => html.match(new RegExp(`${n}='([^']+)'`))?.[1].split(' ') ?? [], units = [...part.matchAll(/\['[^']+','[^']+'\]/g)].length;
+if (cols('ICOL').length !== idols.size || cols('UCOL').length !== units || [...cols('ICOL'), ...cols('UCOL')].some(c => !/^[0-9a-f]{6}$/.test(c))) errors.push('代表色的數量或格式不對，ICOL 要和偶像一樣多、UCOL 要和團體一樣多');
+if (cols('BD').length !== idols.size + 2) errors.push('BD 的生日數量不對，要是偶像人數加 2 位教師');
+
 const text = read('schedule.json');
 let rows = null;
 try { rows = JSON.parse(text) } catch (e) {

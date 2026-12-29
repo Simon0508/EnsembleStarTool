@@ -18,6 +18,8 @@
 | 生日 | 依月份查看偶像生日，並倒數下一位壽星 |
 | 每日 | 每日、每週和每月的任務清單，時間到自動重置 |
 
+右上角的齒輪可以做個人化設定：主題色（可以套用推的代表色）、深色模式、暱稱、頁簽的顯示和順序。
+
 ## 在手機上使用
 
 - **Android**：用 Chrome 開啟網頁，在選單選「加到主畫面」或「安裝應用程式」。
@@ -52,6 +54,7 @@
 - [巴哈姆特：台服全卡池活動未來視](https://forum.gamer.com.tw/C.php?bsn=37584&snA=269)（吐司去冰不要烤 整理）
 - [灰機 wiki：繁中服時間表](https://ensemblestars.huijiwiki.com/p/65489)
 - [偶像夢幻祭2 台服官方 Facebook](https://www.facebook.com/enstarsTW)
+- 偶像和團體的代表色參考 [gamerch あんスタMusic攻略wiki](https://gamerch.com/ensemble-star-music/125837)
 - 活動 pt 的算法參考 @princeyume 的「ES2 箱活&洗牌活動 PT 計算器」
 
 還沒公布的排程是依日服進度推估，日期可能會變。所有試算僅供參考，實際以遊戲內為準。

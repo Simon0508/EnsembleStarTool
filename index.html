@@ -248,7 +248,10 @@ function todo(){const t=tw(),live=rows().filter(r=>r.a<=t).map(r=>r.t);for(const
  e.querySelector('.its').innerHTML=it.map(x=>`<div class="k"><label><input type="checkbox" id="c-${esc(x.id)}" data-c="${esc(x.id)}" ${ok(x)?'checked':''}><span>${esc(x.t)}${when(x)?`<small${wait(x)?' class="wt"':''}>${esc(when(x))}</small>`:''}</span></label><button data-r="${esc(x.id)}" aria-label="刪除 ${esc(x.t)}">刪</button></div>`).join('')||'<p class="s" style="padding:14px 0">還沒有項目</p>';if(f&&f.startsWith('c-'))$(f)?.focus()}}
 // 排程上這一天開始或結束的活動，團體活動和洗牌活動優先
 const evt=f=>{const l=rows().filter(f);return l.find(r=>/箱活|洗牌/.test(r.t))||l.find(r=>isE(r.t))};
-function fill(){if(DATA.length){if(!S.cfg.end||dn(S.cfg.end)<tw()){const e=evt(()=>1);if(e){S.cfg.sta=iso(e.a);S.cfg.end=iso(e.b)}}else if(!S.cfg.sta){const e=evt(r=>iso(r.b)===S.cfg.end);if(e)S.cfg.sta=iso(e.a)}}Q('[data-k]').forEach(e=>{if(e.tagName!=='DIV'&&e!==document.activeElement){if(e.type==='radio')e.checked=e.value===String(S.cfg[e.dataset.k]);else e.value=S.cfg[e.dataset.k]}})}
+// 活動結束（結束日 22:00）後自動換成下一場，上一場的 pt 和通行證歸零
+const over=b=>Date.now()>=b*DAY+14*36e5;
+function roll(){if(!DATA.length||S.cfg.end&&!over(dn(S.cfg.end)))return false;const e=evt(r=>!over(r.b));if(!e)return false;if(S.cfg.end)S.cfg.cur=S.cfg.hp=0;S.cfg.sta=iso(e.a);S.cfg.end=iso(e.b);for(const k of['cur','hp','sta','end'])$(k).value=S.cfg[k];save('cfg');return true}
+function fill(){if(DATA.length){roll();if(S.cfg.end&&!S.cfg.sta){const e=evt(r=>iso(r.b)===S.cfg.end);if(e)S.cfg.sta=iso(e.a)}}Q('[data-k]').forEach(e=>{if(e.tagName!=='DIV'&&e!==document.activeElement){if(e.type==='radio')e.checked=e.value===String(S.cfg[e.dataset.k]);else e.value=S.cfg[e.dataset.k]}})}
 // ---- 回憶幣商店 ----
 // 每行一場活動：台服開始日|活動名稱|星級+卡名@偶像編號|灰機 wiki 頁面（看卡圖用）
 const MEMO=`210212|新星團★閃耀的BIGBANG!|5新星的舞臺@0,4新星的立場@3,3新星的士氣@1,3新星的方案@2|新星团★闪耀的BIGBANG！
@@ -565,7 +568,7 @@ const load=async()=>{try{const r=await fetch('schedule.json',{cache:'no-cache'})
  const rn=k=>String(k).replace('特攻卡池','加成卡池');S.cfg.tg=rn(S.cfg.tg||'');S.list.plan=Object.fromEntries(Object.entries(S.list.plan||{}).map(([k,v])=>[rn(k),v]));fill();draw()}catch{$('list').innerHTML='<p style="padding:24px 0">排程讀取失敗，請檢查網路後重新整理。</p>'}};
 const start=d=>{if(d?.S){for(const k in S)S[k]={...S[k],...d.S[k]};(d.dirty||[]).forEach(k=>dirty.add(k))}else restore();fill();draw();go(location.hash.slice(1));sync();load();noti().catch(()=>{})};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,dirty:[...dirty]}));hot?.ready?hot.ready(start):start(hot?.data);
-setInterval(()=>{todo();pts();if(bt!==tw())bday()},6e4);
+setInterval(()=>{if(roll())fill();todo();pts();if(bt!==tw())bday()},6e4);
 // 桌面版：回報頁面正常啟動；有新版時顯示更新按鈕
 if(FILE){$('fb').hidden=false;$('fo2').onclick=()=>window.desktop.folder();const mv=f=>async()=>{$('fm').textContent='';try{const r=await f(JSON.stringify({S,dirty:[...dirty]}));if(!r)return;if(r.reload){location.reload();return}if(!r.denied)showFile(r);$('fm').textContent=r.denied?'這個資料夾不能寫入，存放位置沒有變更。':'存放位置已更新，原本位置的檔案還留著。'}catch{$('fm').textContent='沒有更改成功，請再試一次。'}};if(window.desktop.choose){$('fc').hidden=false;$('fc').onclick=mv(window.desktop.choose);$('fr').onclick=mv(window.desktop.reset)}}
 window.desktop?.onUpdate?.(()=>{$('up').hidden=false});$('ub').onclick=()=>location.reload();

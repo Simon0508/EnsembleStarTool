@@ -102,7 +102,7 @@ async function soloFirst(env, d, m) {
 async function remind(env, now) {
   const { d, m } = clock(now);
   if (await soloFirst(env, d, m)) return; // 一次只送一批，其他的下一分鐘再送
-  const st = DATA.filter(r => day(r[0]) === d), en = DATA.filter(r => day(r[1]) === d + 1);
+  const st = DATA.filter(r => day(r[0]) === d), en = DATA.filter(r => day(r[1]) === d + 1 && day(r[0]) <= d);
   const v = await init(env);
   const { results } = await env.DB.prepare('SELECT * FROM subs WHERE mins <= ?1 AND mins > ?2 AND last < ?3 AND (daily = 1 OR (st = 1 AND ?4) OR (en = 1 AND ?5)) ORDER BY mins LIMIT ?6')
     .bind(m, m - LATE, d, st.length ? 1 : 0, en.length ? 1 : 0, BATCH).all();

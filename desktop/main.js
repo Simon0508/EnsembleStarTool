@@ -95,7 +95,7 @@ const pick = list => !noti.mine ? list.map(label) : list.flatMap(r => {
 function lines(d) {
   return [
     ...(noti.start ? pick(data.filter(r => day(r[0]) === d)).map(x => '今天開始：' + x) : []),
-    ...(noti.end ? pick(data.filter(r => day(r[1]) === d + 1)).map(x => '明天結束：' + x) : []),
+    ...(noti.end ? pick(data.filter(r => day(r[1]) === d + 1 && day(r[0]) <= d)).map(x => '明天結束：' + x) : []),
     ...(noti.daily ? ['別忘了今天的每日任務' + (data.some(r => r[2] === '特別通告' && day(r[0]) <= d && day(r[1]) >= d) ? '，還有特別通告簽到' : '')] : []),
   ];
 }

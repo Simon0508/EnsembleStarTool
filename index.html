@@ -82,7 +82,7 @@ dl{margin:16px 0 0}dl div{display:flex;justify-content:space-between;gap:16px;pa
 <label>目前 pt<input id="cur" data-k="cur" type="number" min="0"></label><label>目標 pt<input id="goal" data-k="goal" type="number" min="0"></label>
 <div class="g full"><button type="button" data-g="1000000"><b>100 萬</b><span>★4 第 1 張</span></button><button type="button" data-g="3500000"><b>350 萬</b><span>★5 第 1 張</span></button><button type="button" data-g="7500000"><b>750 萬</b><span>★5 第 2 張</span></button><button type="button" data-g="11000000"><b>1100 萬</b><span>★5 第 3 張</span></button><button type="button" data-g="15000000"><b>1500 萬</b><span>★5 第 4 張</span></button><button type="button" data-g="22000000"><b>2200 萬</b><span>★5 第 5 張</span></button></div>
 <label>活動開始日（中午 12:00）<input id="sta" data-k="sta" type="date"></label><label>活動結束日（晚上 10:00）<input id="end" data-k="end" type="date"></label><label class="full">每首分鐘數<input id="min" data-k="min" type="number" min="0.5" step="0.5"></label>
-<label>普通歌每次用幾 BP<select id="bp" data-k="bp"><option>1</option><option>2</option><option>3</option><option>6</option><option>10</option></select></label><label>普通歌每首拿到的 pt<input id="pt" data-k="pt" type="number" min="0"></label>
+<label>普通歌每次用幾 BP<select id="bp" data-k="bp"><option>1</option><option>2</option><option>3</option><option>6</option><option>10</option></select></label><label>普通歌每次拿到的 pt<input id="pt" data-k="pt" type="number" min="0"></label>
 <label>活動曲每次用幾張通行證<select id="pc" data-k="pc"><option>100</option><option>500</option><option>1000</option></select></label><label>活動曲每次拿到的 pt<input id="ept" data-k="ept" type="number" min="0"></label>
 <p class="s full" id="pn"></p>
 <fieldset class="full f" id="calc"><legend>不知道每首幾 pt？用分數和加成卡算</legend><label>普通歌分數<input id="ss" data-k="ss" type="number" min="0" placeholder="例如 3130000"></label><label>活動曲分數<input id="es" data-k="es" type="number" min="0" placeholder="例如 3215000"></label>
@@ -225,7 +225,7 @@ const sn=stars();$('stn').value=sn;const sl=solo(),sd=!!sl&&S.todo.done.d1===per
  if(!all){$('po').innerHTML='<h3>已經達標</h3><div class="big">0 首</div>';return}
  if(!need){$('po').innerHTML=`<h3>不用再打普通歌</h3><div class="big">0 首</div><p>還差 ${nf(all)} pt，靠每天固定的 pt 就能補上 ${nf(fix)} pt。</p>`;return}
  const e0=C('ept'),p0=C('pt'),more=(d-1)*C('dp')+d*C('wk'),ev=n=>Math.floor((C('hp')+more+n*pass)/pc),dk=n=>Math.min(n,Math.floor(C('dbl')/bp1),C('mcd')?Infinity:2*d),got=n=>{const m=n+dk(n);return m*p0+ev(m)*e0};
- if(!p0){$('po').innerHTML='<h3>請填普通歌每首拿到的 pt</h3>';return}
+ if(!p0){$('po').innerHTML='<h3>請填普通歌每次拿到的 pt</h3>';return}
  // 找出最少要打幾首普通歌，換來的通行證都拿去打活動曲
  let lo=0,hi=Math.ceil(need/p0);while(lo<hi){const m=lo+hi>>1;got(m)>=need?hi=m:lo=m+1}
  const n=lo,k=dk(n),v=Math.min(ev(n+k),e0?Math.ceil(Math.max(0,need-(n+k)*p0)/e0):0),bp=n*bp1,rw=RW.reduce((a,[x,y])=>a+(x>C('cur')&&x<C('goal')?y:0),0),up=ups(n*(EXP[bp1]||0)+(v+d*C('wk'))*20),own=C('hbp')+Math.floor(lm/Math.max(1,C('reg'))),free=own+rw+up*10,buy=Math.max(0,bp-free),h=(n+v)*C('min')/60;

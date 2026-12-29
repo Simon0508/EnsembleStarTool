@@ -86,7 +86,7 @@ const pick = (list, s) => {
 const label = r => r[3] ? title(r) + ' ★5 ' + r[3] : r[2] + (r[6] ? ' ' + r[6] : '');
 
 // 內建的每日任務，和 index.html 的 TASKS 一致；on 是只在那種活動期間才有。伺服器不知道每個人勾了什麼，所以全部列出
-const DAILY = [{ t: 'SOLO LIVE' }, { t: '工作日誌' }, { t: '星光演唱會' }, { t: '好友送禮' }, { t: '寫真投票' }, { t: '特別通告簽到', on: '特別通告' }, { t: 'STARS 3TRACK 歌單 3 首', on: '歌單限定' }];
+const DAILY = [{ t: 'ES王者決定戰', on: '新年限定' }, { t: '初夢挑戰', on: '新年限定' }, { t: 'SOLO LIVE' }, { t: '工作日誌' }, { t: '星光演唱會' }, { t: '好友送禮' }, { t: '寫真投票' }, { t: '特別通告簽到', on: '特別通告' }, { t: 'STARS 3TRACK 歌單 3 首', on: '歌單限定' }];
 const running = (t, d) => DATA.some(r => r[2] === t && day(r[0]) <= d && day(r[1]) >= d);
 const dot = x => '・' + x;
 

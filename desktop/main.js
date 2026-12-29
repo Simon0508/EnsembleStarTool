@@ -112,7 +112,7 @@ const events = d => [
   ...(noti.end ? pick(data.filter(r => day(r[1]) === d + 1 && day(r[0]) <= d)).map(x => dot('明天結束：' + x)) : []),
 ];
 // 每日清單裡還沒打勾的項目；讀使用者自己的清單，重置時間的算法和頁面的 per() 一樣。還沒有紀錄時用內建的
-const DAILY = [{ t: 'SOLO LIVE' }, { t: '工作日誌' }, { t: '星光演唱會', h: 12 }, { t: '好友送禮', h: 4 }, { t: '寫真投票' }, { t: '特別通告簽到', on: '特別通告' }, { t: 'STARS 3TRACK 歌單 3 首', on: '歌單限定' }];
+const DAILY = [{ t: 'ES王者決定戰', on: '新年限定' }, { t: '初夢挑戰', on: '新年限定' }, { t: 'SOLO LIVE' }, { t: '工作日誌' }, { t: '星光演唱會', h: 12 }, { t: '好友送禮', h: 4 }, { t: '寫真投票' }, { t: '特別通告簽到', on: '特別通告' }, { t: 'STARS 3TRACK 歌單 3 首', on: '歌單限定' }];
 function undone(d) {
   let S = null; try { S = JSON.parse(loadData().now)?.S } catch { /* 沒有紀錄 */ }
   const own = Array.isArray(S?.todo?.items), rh = Number(S?.cfg?.rh) || 0;

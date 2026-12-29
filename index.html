@@ -70,11 +70,11 @@ dl{margin:16px 0 0}dl div{display:flex;justify-content:space-between;gap:16px;pa
 <section id="v-oshi" hidden><h2>我的推</h2>
 <form id="af"><label>團體<select id="unit"></select></label><label>偶像<select id="fav"></select></label><fieldset class="st" id="st"><legend>要看幾星的卡</legend><label><input type="checkbox" id="s5" value="5">★5</label><label><input type="checkbox" id="s4" value="4">★4</label><label><input type="checkbox" id="s3" value="3">★3</label></fieldset><button class="main" id="ab">加入</button></form>
 <div id="nx" class="nx" hidden></div><div class="two"><div id="ol"></div>
-<div class="out" id="plan"><h3>推的存鑽計畫</h3><p style="font-size:14px;margin:4px 0 12px">勾選想抽的卡池並填抽數，會依結束日期先後扣掉鑽石。現有鑽石、招募券和每天存鑽，沿用「存鑽」頁的數字。</p><div id="pi"></div><div id="po2" aria-live="polite"></div></div></div></section>
+<div class="out" id="plan"><h3>推的存鑽計畫</h3><p style="font-size:14px;margin:4px 0 12px">勾選想抽的卡池並填抽數，會依結束日期先後扣掉鑽石。現有鑽石、招募券和每週存鑽，沿用「存鑽」頁的數字。</p><div id="pi"></div><div id="po2" aria-live="polite"></div></div></div></section>
 <section id="v-gems" hidden><h2>存鑽試算</h2><p class="s" style="margin:6px 0 20px">初始數字是範例，請改成你自己的。</p><div class="two"><div class="f">
 <label class="full">想抽的卡池<select id="tg"></select></label>
 <label>現有鑽石<input id="dia" data-k="dia" type="number" min="0"></label><label>現有招募券（張）<input id="tix" data-k="tix" type="number" min="0"></label>
-<label>平均每天存鑽<input id="inc" data-k="inc" type="number" min="0"></label><label>其他預計收入<input id="ext" data-k="ext" type="number" min="0"></label>
+<label>平均每週存鑽<input id="winc" data-k="winc" type="number" min="0"></label><label>其他預計收入<input id="ext" data-k="ext" type="number" min="0"></label>
 <label>一抽鑽石<input id="cost" data-k="cost" type="number" min="1"></label><label>天井抽數<input id="spark" data-k="spark" type="number" min="1"></label>
 <label>五星總機率（%）<input id="rate" data-k="rate" type="number" min="0" max="100" step="0.01"></label><label>當期五星機率（%）<input id="prate" data-k="prate" type="number" min="0" max="100" step="0.01" placeholder="可不填"></label>
 <p class="s full">一抽 350 鑽、天井 300 抽、五星總機率 3%、當期五星 1.5%，是台服加成卡池和 Bright me up!! 卡池的數字（2026/12/29 確認）。五星總機率包含當期以外的五星。其他卡池請以遊戲內的「抽取機率」為準。</p></div><div class="out" id="go" aria-live="polite"></div></div></section>
@@ -167,7 +167,7 @@ const upt4=v=>{if(v.v>=4)return v;
  // 內建任務改過名稱或重置時間時，已存的清單跟著換（勾選和順序不變）
  if(v.v>=2)return{...v,v:4,items:(v.items||[]).map(x=>({...(TASKS.find(t=>t.id===x.id)||x)}))};
  const old={a:'登入領獎勵',b:'完成每日任務',c:'事務所工作收取與派遣',e:'活動期間：限時演唱會打完',f:'完成每週任務',g:'兌換所限量商品'},it=(v.items||[]).filter(x=>old[x.id]!==x.t),done={};for(const x of it)if(v.done?.[x.id]!=null)done[x.id]=v.done[x.id];return{...v,v:4,items:[...TASKS.map(x=>({...x})),...it],done}};
-let S={cfg:{v:8,shift:0,dia:30000,tix:10,inc:600,ext:0,cost:350,spark:300,rate:3,prate:1.5,tg:'',cur:0,goal:3500000,sta:'',end:'',min:3,emin:3,pt:20000,bp:10,pc:100,ept:10000,hp:0,ss:0,es:0,b5:0,b4:0,b3:1,b31:0,b32:0,dp:50,vw:'song',wn:0,wr:60,wt:250,dbl:0,mcd:0,lv:0,xp:0,pab:6000,psl:6000,pabd:0,pst:5000,stn:0,std:0,hbp:30,wh:0,mg:0,reg:30,bd:20,rh:0,rw:1},
+let S={cfg:{v:9,shift:0,dia:30000,tix:10,winc:4200,ext:0,cost:350,spark:300,rate:3,prate:1.5,tg:'',cur:0,goal:3500000,sta:'',end:'',min:3,emin:3,pt:20000,bp:10,pc:100,ept:10000,hp:0,ss:0,es:0,b5:0,b4:0,b3:1,b31:0,b32:0,dp:50,vw:'song',wn:0,wr:60,wt:250,dbl:0,mcd:0,lv:0,xp:0,pab:6000,psl:6000,pabd:0,pst:5000,stn:0,std:0,hbp:30,wh:0,mg:0,reg:30,bd:20,rh:0,rw:1},
 list:{fav:[],custom:[],stars:[5,4,3],plan:{}},todo:{v:6,items:TASKS.map(x=>({...x})),done:{}},memo:{coin:0,per:10,cards:{}}};
 let V='schedule',all_=false;
 const C=k=>Math.max(0,Number(S.cfg[k])||0);
@@ -211,13 +211,15 @@ function oshi(){const t=tw(),fv=S.list.fav,all=rows(),my=all.map(r=>({r,h:hits(r
  const key=JSON.stringify(gs.map(x=>[x.r.id,x.r.a,x.r.b,x.h]));if($('pi').dataset.k!==key){$('pi').dataset.k=key;$('pi').innerHTML=gs.map(({r,h},i)=>`<div class="pl"><label class="c"><input type="checkbox" id="pc-${i}" data-pc="${esc(r.id)}"><span><b>${h.map(y=>sv(y[1])+' '+esc(y[0])).join('、')}</b><br><span style="font-size:14px">${esc(tt(r))}，到 ${md(r.b)}</span></span></label><label>抽數<input id="pn-${i}" data-pn="${esc(r.id)}" type="number" min="1" inputmode="numeric"></label><p data-pr="${esc(r.id)}"></p></div>`).join('')||'<p>目前沒有符合星級的推卡池。</p>'}
  const P=S.list.plan||{},cost=Math.max(1,C('cost')),base=C('dia')+C('ext')+Math.floor(C('tix'))*cost;let used=0,day=0,short=0,cnt=0;
  for(const e of Q('[data-pc]')){const id=e.dataset.pc,r=gs.find(x=>x.r.id===id).r,on=!!P[id]?.on,num=Q('[data-pn]').find(x=>x.dataset.pn===id),out=Q('[data-pr]').find(x=>x.dataset.pr===id);e.checked=on;if(num!==document.activeElement)num.value=P[id]?.n??C('spark');
-  if(!on){out.textContent='';continue}cnt++;used+=Math.max(0,Number(P[id].n)||0)*cost;const d=Math.max(0,r.b-t),bal=base+C('inc')*d-used;if(bal<0)short=Math.max(short,-bal);if(used>base)day=Math.max(day,d?(used-base)/d:Infinity);out.textContent=bal>=0?`夠抽，抽完剩 ${nf(bal)} 鑽`:`還差 ${nf(-bal)} 鑽`}
- $('po2').innerHTML=cnt?dl([['已選卡池',cnt+' 個'],['總共需要',nf(used)+' 鑽'],[short?'最多還差':'結果',short?nf(short)+' 鑽':'全部夠抽'],['每天至少要存',day===Infinity?'有卡池今天結束，來不及存':nf(Math.ceil(day))+' 鑽']]):''}
+  if(!on){out.textContent='';continue}cnt++;used+=Math.max(0,Number(P[id].n)||0)*cost;const d=Math.max(0,r.b-t),bal=base+saved(d)-used;if(bal<0)short=Math.max(short,-bal);if(used>base)day=Math.max(day,d?(used-base)/d:Infinity);out.textContent=bal>=0?`夠抽，抽完剩 ${nf(bal)} 鑽`:`還差 ${nf(-bal)} 鑽`}
+ $('po2').innerHTML=cnt?dl([['已選卡池',cnt+' 個'],['總共需要',nf(used)+' 鑽'],[short?'最多還差':'結果',short?nf(short)+' 鑽':'全部夠抽'],['每週至少要存',day===Infinity?'有卡池今天結束，來不及存':nf(Math.ceil(day*7-1e-6))+' 鑽']]):''}
 let notiSync=()=>{},todoSync=()=>{};
+// 到卡池結束前能存多少：每週的量依天數換算，不滿一週的照比例
+const saved=d=>Math.floor(C('winc')*d/7),wk7=d=>d<7?d+' 天':Math.floor(d/7)+' 週'+(d%7?' '+d%7+' 天':'');
 function gems(){const r=rows().find(x=>x.id===S.cfg.tg);if(!r){$('go').innerHTML='<h3>沒有可選的卡池</h3><p>請先在排程頁新增。</p>';return}
- const t=tw(),d=Math.max(0,r.b-t),cost=Math.max(1,C('cost')),sp=Math.max(1,C('spark')),tot=C('dia')+C('ext')+C('inc')*d,n=Math.floor(tot/cost)+Math.floor(C('tix'));
+ const t=tw(),d=Math.max(0,r.b-t),cost=Math.max(1,C('cost')),sp=Math.max(1,C('spark')),tot=C('dia')+C('ext')+saved(d),n=Math.floor(tot/cost)+Math.floor(C('tix'));
  const need=Math.max(0,sp-Math.floor(C('tix')))*cost,miss=Math.max(0,need-tot),pr=k=>(Math.min(1-Math.pow(1-Math.min(1,C(k)/100),n),.9999)*100).toFixed(1)+'%';
- $('go').innerHTML=`<h3>到 ${md(r.b)} 結束前可以抽</h3><div class="big">${nf(n)} 抽</div><div class="m"><i style="width:${Math.min(100,n/sp*100)}%"></i></div><p>${n>=sp?'存得到天井，還剩 '+nf(tot-need)+' 鑽。':`離天井 ${nf(sp)} 抽還差 ${nf(sp-n)} 抽。`}</p>`+dl([['距離卡池結束',d+' 天'],['屆時鑽石',nf(tot)],['天井需要鑽石',nf(need)],['還差鑽石',nf(miss)],['要存到天井，每天平均',d?nf(Math.ceil(Math.max(0,need-C('dia')-C('ext'))/d))+' 鑽':'已是最後一天'],['至少抽到 1 張任一五星',pr('rate')],...(C('prate')?[['至少抽到 1 張當期五星',pr('prate')]]:[])])}
+ $('go').innerHTML=`<h3>到 ${md(r.b)} 結束前可以抽</h3><div class="big">${nf(n)} 抽</div><div class="m"><i style="width:${Math.min(100,n/sp*100)}%"></i></div><p>${n>=sp?'存得到天井，還剩 '+nf(tot-need)+' 鑽。':`離天井 ${nf(sp)} 抽還差 ${nf(sp-n)} 抽。`}</p>`+dl([['距離卡池結束',wk7(d)],['這段時間能存',nf(saved(d))+' 鑽'],['屆時鑽石',nf(tot)],['天井需要鑽石',nf(need)],['還差鑽石',nf(miss)],[d<7?'要存到天井，剩下幾天共要存':'要存到天井，每週平均',d?nf(Math.ceil(Math.max(0,need-C('dia')-C('ext'))/(d<7?1:d/7)-1e-6))+' 鑽':'已是最後一天'],['至少抽到 1 張任一五星',pr('rate')],...(C('prate')?[['至少抽到 1 張當期五星',pr('prate')]]:[])])}
 // SOLO LIVE 有沒有打完，直接用「每日」清單的勾選
 const solo=()=>S.todo.items.find(x=>x.id==='d1');
 // 星光演唱會中午 12 點換一輪；「每日」清單勾了就是 3 場都打完
@@ -539,7 +541,9 @@ const up5=c=>{c=up(c);if(c&&!(c.v>=5)){c={...c,v:5};if(+c.rh===5)c.rh=0}
  // v7：活動曲改成只填 100 張的 pt，張數自動搭配
  if(c&&c.v<7){c={...c,v:7};const n=+c.pc||100;if(n!==100&&c.ept!=null)c.ept=Math.round(+c.ept/n*100);c.pc=100}
  // v8：每首分鐘數拆成普通歌和活動曲，先沿用原本的
- if(c&&c.v<8)c={...c,v:8,emin:c.min??3};return c};
+ if(c&&c.v<8)c={...c,v:8,emin:c.min??3};
+ // v9：存鑽改成每週，原本每天的乘 7
+ if(c&&c.v<9){c={...c,v:9,winc:Math.round((+(c.inc??600)||0)*7)};delete c.inc}return c};
 // 舊版存的是最低星級，換成勾選的清單
 const upl=v=>v&&!v.stars&&v.star?{...v,stars:[5,4,3].filter(n=>n>=v.star)}:v;
 function take(k,v){if(!v||dirty.has(k)||busy[k])return;if(k==='cfg')v=up5(v);if(k==='list')v=upl(v);if(k==='todo')v=upt(v);S[k]={...S[k],...JSON.parse(JSON.stringify(v))};fill();draw();loc()}
@@ -631,7 +635,7 @@ setInterval(()=>{if(roll())fill();todo();pts();if(bt!==tw())bday()},6e4);
 // 桌面版：回報頁面正常啟動；有新版時顯示更新按鈕
 if(FILE){$('fb').hidden=false;$('fo2').onclick=()=>window.desktop.folder();const mv=f=>async()=>{$('fm').textContent='';try{const r=await f(JSON.stringify({S,dirty:[...dirty]}));if(!r)return;if(r.reload){location.reload();return}if(!r.denied)showFile(r);$('fm').textContent=r.denied?'這個資料夾不能寫入，存放位置沒有變更。':'存放位置已更新，原本位置的檔案還留著。'}catch{$('fm').textContent='沒有更改成功，請再試一次。'}};if(window.desktop.choose){$('fc').hidden=false;$('fc').onclick=mv(window.desktop.choose);$('fr').onclick=mv(window.desktop.reset)}}
 // 版本號：每次更新網頁都要改，CHANGELOG.md 也要一起改，格式是 年.月.日.當天第幾版；桌面版另外顯示 EXE 的版本
-const VER='2026.12.29.16';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
+const VER='2026.12.29.17';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
 // 桌面版 1.3.2 起可以自己按檢查更新，抓到新版就直接換上
 if(window.desktop?.check){$('uc').hidden=false;$('uc').onclick=async()=>{$('uc').disabled=true;$('um').textContent='檢查中';let r;try{r=await window.desktop.check()}catch{}if(r==='new'){$('um').textContent='找到新版本，正在更新';location.reload();return}$('um').textContent=r==='same'?'已經是最新版本。':r==='bad'?'新版本無法啟動，先使用目前的版本。':'連不上網站，請檢查網路後再試一次。';$('uc').disabled=false}}
 // 桌面版換上新版後，跳出視窗說更新完成；第一次使用不跳

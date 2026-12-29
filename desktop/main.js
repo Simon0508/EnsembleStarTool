@@ -50,7 +50,7 @@ async function refresh() {
 const PAGE = 'page.html';
 const hash = s => crypto.createHash('sha256').update(s).digest('hex');
 const okPage = s => s.length > 20000 && s.length < 3e6 && s.startsWith('<!DOCTYPE html>') && s.includes('<title>' + NAME + '</title>') && s.trimEnd().endsWith('</html>');
-let page = '', state = { hash: '', bad: '', shell: '' }, healthy = null;
+let page = '', shown = '', seen = 0, state = { hash: '', bad: '', shell: '' }, healthy = null;
 const bundledPage = () => fs.readFileSync(path.join(WEB, 'index.html'), 'utf8');
 function loadPage() {
   state = { ...state, ...readJson(file('page.json'), {}) };
@@ -58,14 +58,18 @@ function loadPage() {
   if (state.shell !== app.getVersion()) { state = { hash: '', bad: '', shell: app.getVersion() }; return } // 換了新的 EXE，先用它內附的
   try { const s = fs.readFileSync(file(PAGE), 'utf8'); if (okPage(s) && hash(s) === state.hash) page = s } catch { /* 還沒更新過 */ }
 }
+// 回傳 new（抓到新版）、same（已經最新）、bad（新版無法啟動過）、fail（抓不到）
 async function updatePage(ms) {
   try {
-    const r = await net.fetch(SITE, { cache: 'no-store', signal: AbortSignal.timeout(ms) });
+    const r = await net.fetch(SITE + '?t=' + Date.now(), { // 加時間避免拿到網站快取的舊版
+      cache: 'no-store', signal: AbortSignal.timeout(ms) });
     const s = r.ok ? await r.text() : '', h = hash(s);
-    if (!okPage(s) || h === hash(page) || h === state.bad) return false;
+    if (!okPage(s)) return 'fail';
+    if (h === hash(page)) return 'same';
+    if (h === state.bad) return 'bad';
     fs.writeFileSync(file(PAGE), s); state.hash = h; saveJson('page.json', state); page = s;
-    return true;
-  } catch { return false /* 沒有網路 */ }
+    return 'new';
+  } catch { return 'fail' /* 沒有網路 */ }
 }
 function watch() { // 頁面啟動後會回報 ready，15 秒沒回報就當作壞掉
   clearTimeout(healthy);
@@ -76,10 +80,18 @@ function watch() { // 頁面啟動後會回報 ready，15 秒沒回報就當作�
   }, 15000);
 }
 async function checkUpdate() {
-  if (!await updatePage(15000) || !win) return;
+  seen = Date.now();
+  if (await updatePage(15000) !== 'new' || !win) return;
   if (win.isVisible() && !win.isMinimized()) win.webContents.send('update'); // 正在用就先問，不直接重新載入
   else win.reload();
 }
+// 按「檢查更新」；之前抓到但還沒換上的也算新版
+ipcMain.handle('update:check', async e => {
+  if (!mine(e)) return null;
+  seen = Date.now();
+  const r = await updatePage(15000);
+  return page !== shown ? 'new' : r;
+});
 
 // ---- 通知：和網站的推播服務同一套規則 ----
 const OFF = { on: false, mins: 1200, start: true, end: true, daily: false, mine: false, auto: false, solo: false, slast: 0, elast: 0, fav: [], stars: [5, 4, 3], last: 0 };
@@ -221,7 +233,12 @@ ipcMain.handle('noti:test', e => { if (mine(e)) notify('通知設定成功！之
 
 // ---- 視窗 ----
 function open(hash) {
-  if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); if (hash) win.webContents.executeJavaScript(`location.hash=${JSON.stringify(hash)}`).catch(() => {}); return }
+  if (win) {
+    if (win.isMinimized()) win.restore(); win.show(); win.focus();
+    if (Date.now() - seen > 60000) checkUpdate().catch(console.error); // 從右下角點開時也檢查一次
+    if (hash) win.webContents.executeJavaScript(`location.hash=${JSON.stringify(hash)}`).catch(() => {});
+    return;
+  }
   const b = readJson(file('window.json'), {});
   win = new BrowserWindow({
     width: b.width || 1360, height: b.height || 900, minWidth: 380, minHeight: 560, title: NAME, backgroundColor: '#d81e4f', autoHideMenuBar: true,
@@ -261,11 +278,11 @@ else {
     protocol.handle('app', async req => {
       const u = new URL(req.url), p = path.normalize(path.join(WEB, decodeURIComponent(u.pathname)));
       if (u.host !== 'es2' || !p.startsWith(WEB + path.sep)) return new Response('', { status: 404 });
-      if (u.pathname === '/index.html') return new Response(page, { headers: { 'content-type': TYPES['.html'], 'cache-control': 'no-store' } });
+      if (u.pathname === '/index.html') return new Response(shown = page, { headers: { 'content-type': TYPES['.html'], 'cache-control': 'no-store' } });
       if (u.pathname === '/schedule.json') return Response.json(await refresh());
       try { return new Response(await fs.promises.readFile(p), { headers: { 'content-type': TYPES[path.extname(p)] || 'application/octet-stream' } }) } catch { return new Response('', { status: 404 }) }
     });
-    await updatePage(4000); // 開啟時先更新，網路慢就先用上次的
+    seen = Date.now(); await updatePage(4000); // 開啟時先更新，網路慢就先用上次的
     apply();
     if (!(process.argv.includes('--hidden') && noti.on)) open();
     setInterval(() => checkUpdate().catch(console.error), 30 * 60000);

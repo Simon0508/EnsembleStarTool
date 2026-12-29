@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld('desktop', {
   folder: () => ipcRenderer.invoke('data:folder'),
   choose: s => ipcRenderer.invoke('data:choose', s),
   reset: s => ipcRenderer.invoke('data:reset', s),
+  check: () => ipcRenderer.invoke('update:check'),
   ready: () => ipcRenderer.send('ready'),
   onUpdate: f => { ipcRenderer.on('update', () => f()) },
 });

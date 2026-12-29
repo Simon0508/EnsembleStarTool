@@ -82,7 +82,7 @@ async function checkUpdate() {
 }
 
 // ---- 通知：和網站的推播服務同一套規則 ----
-const OFF = { on: false, mins: 1200, start: true, end: true, daily: false, mine: false, auto: false, solo: false, slast: 0, fav: [], stars: [5, 4, 3], last: 0 };
+const OFF = { on: false, mins: 1200, start: true, end: true, daily: false, mine: false, auto: false, solo: false, slast: 0, elast: 0, fav: [], stars: [5, 4, 3], last: 0 };
 let noti = { ...OFF };
 const clock = () => { const m = Math.floor(Date.now() / 6e4) + 480; return { d: Math.floor(m / 1440), m: m % 1440 } }; // 台灣時間
 const day = s => Date.parse(s + 'T00:00:00Z') / 864e5;
@@ -92,6 +92,10 @@ const pick = list => !noti.mine ? list.map(label) : list.flatMap(r => {
   const h = [3, 4, 5].flatMap(i => noti.stars.includes(8 - i) ? (r[i] || '').split('、').filter(n => noti.fav.includes(n)).map(n => `★${8 - i} ${n}`) : []);
   return h.length ? [`${title(r)} ${h.join('、')}`] : [];
 });
+// 通知用的短名稱
+const short = r => /限定/.test(r[2]) ? r[6].replace(/（.*）$/, '') : title(r);
+// 活動結束的時間（結束日幾點）：公演祭類中午 12 點，打 pt 的活動和特別通告 22 點，登入和歌單類 24 點；卡池和招募不算活動
+const endHour = r => /Live Fes|超育成/.test(r[2]) ? 12 : /活動|箱活|通告/.test(r[2]) ? 22 : /限定/.test(r[2]) ? 24 : 0;
 function lines(d) {
   return [
     ...(noti.start ? pick(data.filter(r => day(r[0]) === d)).map(x => '今天開始：' + x) : []),
@@ -112,6 +116,14 @@ async function tick() {
     noti.slast = d; saveJson('noti.json', noti);
     const ev = (await refresh()).filter(r => day(r[0]) === d && /活動|箱活|通告/.test(r[2]));
     if (ev.length) notify(`今天中午 12 點有新活動開始：${ev.map(r => r[6] || r[2]).join('、')}。SOLO LIVE 要留到 12 點過後再打。`, 'daily');
+  }
+  // 活動結束前 1 小時，不看個人設定一律提醒
+  const h = Math.floor(m / 60) + 1, ends = () => data.filter(r => day(r[1]) === d && endHour(r) === h);
+  if (noti.on && (noti.elast || 0) < d * 24 + h && [12, 22, 24].includes(h)) {
+    noti.elast = d * 24 + h; saveJson('noti.json', noti);
+    await refresh();
+    const ev = ends();
+    if (ev.length) notify(`活動快結束了，${h === 12 ? '今天中午' : '今晚'} ${h}:00 截止：${ev.map(short).join('、')}`, 'schedule');
   }
   if (!noti.on || noti.last >= d || m < noti.mins) return;
   noti.last = d; saveJson('noti.json', noti);
@@ -148,6 +160,7 @@ ipcMain.handle('noti:set', (e, v) => {
   const o = clean(v), { d, m } = clock();
   o.last = noti.on && o.mins === noti.mins ? noti.last : o.mins <= m ? d : d - 1; // 今天的時間已過，就從明天開始
   o.slast = noti.on && noti.solo ? noti.slast : d;
+  o.elast = noti.elast || 0;
   noti = o; saveJson('noti.json', noti); apply();
   return noti;
 });
@@ -247,7 +260,7 @@ else {
     loadPage();
     const l = readJson(file('location.json'), {}); if (typeof l.dir === 'string' && path.isAbsolute(l.dir)) dir = l.dir;
     const n = readJson(file('noti.json'), null);
-    if (n) noti = { ...clean(n), last: Number(n.last) || 0, slast: Number(n.slast) || 0 };
+    if (n) noti = { ...clean(n), last: Number(n.last) || 0, slast: Number(n.slast) || 0, elast: Number(n.elast) || 0 };
     session.defaultSession.setPermissionRequestHandler((_, p, cb) => cb(p === 'clipboard-sanitized-write'));
     protocol.handle('app', async req => {
       const u = new URL(req.url), p = path.normalize(path.join(WEB, decodeURIComponent(u.pathname)));

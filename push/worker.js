@@ -25,7 +25,7 @@ async function prepare({ DB }) {
   ]);
   // 後來才加的欄位：fav 是推的名單（空白代表全部都通知），star 是要通知的星級：3 到 5 代表最低星級（舊版），11 到 17 是 10 加上勾選組合（★5=4、★4=2、★3=1）
   const { results: cols } = await DB.prepare("SELECT name FROM pragma_table_info('subs')").all();
-  for (const [c, def] of [['fav', "TEXT NOT NULL DEFAULT ''"], ['star', 'INTEGER NOT NULL DEFAULT 3'], ['solo', 'INTEGER NOT NULL DEFAULT 0'], ['slast', 'INTEGER NOT NULL DEFAULT 0']])
+  for (const [c, def] of [['fav', "TEXT NOT NULL DEFAULT ''"], ['star', 'INTEGER NOT NULL DEFAULT 3'], ['solo', 'INTEGER NOT NULL DEFAULT 0'], ['slast', 'INTEGER NOT NULL DEFAULT 0'], ['elast', 'INTEGER NOT NULL DEFAULT 0']])
     if (!cols.some(x => x.name === c)) await DB.prepare(`ALTER TABLE subs ADD COLUMN ${c} ${def}`).run().catch(e => { if (!/duplicate column/i.test(e.message)) throw e });
   let k = await DB.prepare('SELECT pub, jwk FROM keys WHERE id = 1').first();
   if (!k) {
@@ -62,10 +62,10 @@ async function encrypt(sub, text) {
   return cat(salt, new Uint8Array([0, 0, 16, 0, 65]), mine, new Uint8Array(body));
 }
 
-async function push(env, v, sub, msg) {
+async function push(env, v, sub, msg, ttl = 10800) {
   const r = await fetch(sub.endpoint, {
     method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(10000),
-    headers: { authorization: await auth(v, new URL(sub.endpoint).origin), 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: '10800', urgency: 'normal' },
+    headers: { authorization: await auth(v, new URL(sub.endpoint).origin), 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: String(ttl), urgency: ttl < 10800 ? 'high' : 'normal' },
     body: await encrypt(sub, JSON.stringify(msg)),
   });
   await r.body?.cancel();
@@ -99,8 +99,29 @@ async function soloFirst(env, d, m) {
   return true;
 }
 
+// 通知用的短名稱
+const short = r => /限定/.test(r[2]) ? r[6].replace(/（.*）$/, '') : title(r);
+// 活動結束的時間（結束日幾點）：公演祭類中午 12 點，打 pt 的活動和特別通告 22 點，登入和歌單類 24 點；卡池和招募不算活動
+const endHour = r => /Live Fes|超育成/.test(r[2]) ? 12 : /活動|箱活|通告/.test(r[2]) ? 22 : /限定/.test(r[2]) ? 24 : 0;
+
+// 全員推播：活動結束前 1 小時，所有開啟通知的裝置都送，不看個人設定。有送出就回傳 true
+async function lastCall(env, d, m) {
+  const h = Math.floor(m / 60) + 1, ev = DATA.filter(r => day(r[1]) === d && endHour(r) === h);
+  if (!ev.length) return false;
+  const v = await init(env), id = d * 24 + h; // 同一天可能有兩個結束時間，分開記
+  const { results } = await env.DB.prepare('SELECT * FROM subs WHERE elast < ? LIMIT ?').bind(id, BATCH).all();
+  if (!results.length) return false;
+  await env.DB.prepare(`UPDATE subs SET elast = ? WHERE endpoint IN (${results.map(() => '?').join()})`).bind(id, ...results.map(r => r.endpoint)).run();
+  const body = `活動快結束了，${h === 12 ? '今天中午' : '今晚'} ${h}:00 截止：${ev.map(short).join('、')}`;
+  // 活動結束後就不用再送達
+  const out = await Promise.allSettled(results.map(s => push(env, v, s, { title: '夢幻祭小幫手', tag: 'es2-end-' + id, hash: '#schedule', body }, Math.max(60, (h * 60 - m) * 60))));
+  console.log(`last call sent ${out.filter(o => o.value === true).length}/${results.length}`);
+  return true;
+}
+
 async function remind(env, now) {
   const { d, m } = clock(now);
+  if (await lastCall(env, d, m)) return; // 有時效，先送
   if (await soloFirst(env, d, m)) return; // 一次只送一批，其他的下一分鐘再送
   const st = DATA.filter(r => day(r[0]) === d), en = DATA.filter(r => day(r[1]) === d + 1 && day(r[0]) <= d);
   const v = await init(env);

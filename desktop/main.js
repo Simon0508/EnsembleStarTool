@@ -11,6 +11,21 @@ const WEB = path.join(__dirname, 'web');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const EXE = process.env.PORTABLE_EXECUTABLE_FILE || process.execPath;
 
+// 紀錄、通知設定、視窗大小和排程都放在 EXE 旁邊的 data；不能寫入時才用使用者資料夾。要在程式其他部分之前執行
+(function useData() {
+  const exe = process.env.PORTABLE_EXECUTABLE_FILE; if (!exe) return;
+  const old = app.getPath('userData'), d = path.join(path.dirname(exe), 'data'), cache = path.join(d, 'cache'), t = path.join(d, '.test'), note = path.join(old, '已搬到 EXE 旁邊的 data.txt');
+  try { fs.mkdirSync(cache, { recursive: true }); fs.writeFileSync(t, ''); fs.rmSync(t) } catch (e) { console.error(e); return }
+  if (fs.existsSync(old) && !fs.existsSync(note)) { // 1.2.0 以前放在使用者資料夾，複製過來；data 裡已經有的不蓋掉
+    let ok = true, any = false;
+    const copy = (n, to) => { const a = path.join(old, n); try { if (!fs.existsSync(a)) return; any = true; if (!fs.existsSync(to)) fs.cpSync(a, to, { recursive: true, filter: x => path.basename(x) !== 'LOCK' }) } catch (e) { ok = false; console.error(e) } };
+    for (const n of ['紀錄.json', '紀錄.備份.json', '紀錄.暫存.json', 'noti.json', 'window.json', 'location.json', 'schedule.json', 'page.json', 'page.html']) copy(n, path.join(d, n));
+    copy('Local Storage', path.join(cache, 'Local Storage'));
+    if (ok && any) try { fs.writeFileSync(note, d) } catch (e) { console.error(e) }
+  }
+  app.setPath('userData', d); app.setPath('sessionData', cache);
+})();
+
 let win = null, tray = null, quitting = false, told = false;
 const file = n => path.join(app.getPath('userData'), n);
 const readJson = (p, d) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')) } catch { return d } };
@@ -139,8 +154,7 @@ ipcMain.handle('noti:set', (e, v) => {
 // ---- 紀錄檔：預設存在 EXE 旁邊的 data 資料夾，也可以自己選位置；每天第一次存檔前先備份一份 ----
 const DATA = '紀錄.json', BACKUP = '紀錄.備份.json', STASH = '紀錄.暫存.json';
 let dir = ''; // 自己選的資料夾，空的就是預設位置
-let base = ''; // EXE 旁邊的 data；不能寫入時是空的，改用使用者資料夾
-const home = () => base || app.getPath('userData'), at = n => path.join(dir || home(), n);
+const home = () => app.getPath('userData'), at = n => path.join(dir || home(), n);
 const okData = s => { try { const o = JSON.parse(s); return !!o && typeof o.S === 'object' && !!o.S?.cfg } catch { return false } };
 const readData = p => { try { const s = fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, ''); return okData(s) ? s : null } catch { return null } };
 const mtime = p => { try { return fs.statSync(p).mtimeMs } catch { return 0 } };
@@ -165,15 +179,6 @@ function saveData(s) {
 function loadData() {
   const a = readData(at(DATA)), b = readData(file(STASH));
   return { now: b && (!a || mtime(file(STASH)) > mtime(at(DATA))) ? b : a, old: readData(at(BACKUP)) };
-}
-function setHome() {
-  const exe = process.env.PORTABLE_EXECUTABLE_FILE;
-  if (exe) try {
-    const d = path.join(path.dirname(exe), 'data'), t = path.join(d, '.test');
-    fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(t, ''); fs.rmSync(t); base = d;
-  } catch (e) { console.error(e) }
-  const old = file(DATA), s = base && readData(old); // 1.1.0 存在使用者資料夾，搬過來
-  if (s) try { if (!readData(path.join(base, DATA))) put(path.join(base, DATA), s); fs.renameSync(old, file('紀錄.舊.json')) } catch (e) { console.error(e) }
 }
 function setDir(d) { dir = d; saveJson('location.json', { dir }) }
 async function chooseDir(s) {
@@ -240,7 +245,6 @@ else {
     Menu.setApplicationMenu(null);
     data = saved();
     loadPage();
-    setHome();
     const l = readJson(file('location.json'), {}); if (typeof l.dir === 'string' && path.isAbsolute(l.dir)) dir = l.dir;
     const n = readJson(file('noti.json'), null);
     if (n) noti = { ...clean(n), last: Number(n.last) || 0, slast: Number(n.slast) || 0 };

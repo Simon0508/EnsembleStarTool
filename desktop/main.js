@@ -1,5 +1,5 @@
 // 夢幻祭小幫手桌面版：內容包在程式裡，並會自動從 GitHub 網站更新頁面和排程
-const { app, BrowserWindow, Menu, Notification, Tray, ipcMain, nativeImage, net, protocol, session, shell } = require('electron');
+const { app, BrowserWindow, Menu, dialog, Notification, Tray, ipcMain, nativeImage, net, protocol, session, shell } = require('electron');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
@@ -136,25 +136,72 @@ ipcMain.handle('noti:set', (e, v) => {
   noti = o; saveJson('noti.json', noti); apply();
   return noti;
 });
-// ---- 紀錄檔：存在這台電腦的「紀錄.json」，每天第一次存檔前先備份一份 ----
-const DATA = '紀錄.json', BACKUP = '紀錄.備份.json';
+// ---- 紀錄檔：預設存在 EXE 旁邊的 data 資料夾，也可以自己選位置；每天第一次存檔前先備份一份 ----
+const DATA = '紀錄.json', BACKUP = '紀錄.備份.json', STASH = '紀錄.暫存.json';
+let dir = ''; // 自己選的資料夾，空的就是預設位置
+let base = ''; // EXE 旁邊的 data；不能寫入時是空的，改用使用者資料夾
+const home = () => base || app.getPath('userData'), at = n => path.join(dir || home(), n);
 const okData = s => { try { const o = JSON.parse(s); return !!o && typeof o.S === 'object' && !!o.S?.cfg } catch { return false } };
-const readData = n => { try { const s = fs.readFileSync(file(n), 'utf8').replace(/^\uFEFF/, ''); return okData(s) ? s : null } catch { return null } };
+const readData = p => { try { const s = fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, ''); return okData(s) ? s : null } catch { return null } };
+const mtime = p => { try { return fs.statSync(p).mtimeMs } catch { return 0 } };
+const put = (p, s) => { fs.writeFileSync(p + '.tmp', s); fs.renameSync(p + '.tmp', p) }; // 先寫暫存檔再換上，中途斷電也不會壞掉
+const info = ok => ({ ok, path: at(DATA), custom: !!dir });
 function saveData(s) {
-  const p = file(DATA);
-  if (typeof s !== 'string' || s.length > 5e6 || !okData(s)) return { ok: false, path: p };
+  if (typeof s !== 'string' || s.length > 5e6 || !okData(s)) return info(false);
   try {
-    const old = readData(DATA);
-    if (old === s) return { ok: true, path: p };
-    let t = 0; try { t = fs.statSync(file(BACKUP)).mtimeMs } catch { /* 還沒有備份 */ }
-    if (old && new Date(t).toDateString() !== new Date().toDateString()) fs.writeFileSync(file(BACKUP), old);
-    fs.writeFileSync(p + '.tmp', s); fs.renameSync(p + '.tmp', p); // 先寫暫存檔再換上，中途斷電也不會壞掉
-    return { ok: true, path: p };
-  } catch (e) { console.error(e); return { ok: false, path: p } }
+    const old = readData(at(DATA));
+    if (old !== s) {
+      if (old && new Date(mtime(at(BACKUP))).toDateString() !== new Date().toDateString()) fs.writeFileSync(at(BACKUP), old);
+      put(at(DATA), s);
+    }
+    fs.rmSync(file(STASH), { force: true });
+    return info(true);
+  } catch (e) { // 例如隨身碟沒插：先存在程式資料夾，等位置恢復再寫回去
+    console.error(e);
+    try { put(file(STASH), s) } catch (x) { console.error(x) }
+    return info(false);
+  }
 }
-ipcMain.on('data:load', e => { e.returnValue = mine(e) ? { now: readData(DATA), old: readData(BACKUP) } : null });
+function loadData() {
+  const a = readData(at(DATA)), b = readData(file(STASH));
+  return { now: b && (!a || mtime(file(STASH)) > mtime(at(DATA))) ? b : a, old: readData(at(BACKUP)) };
+}
+function setHome() {
+  const exe = process.env.PORTABLE_EXECUTABLE_FILE;
+  if (exe) try {
+    const d = path.join(path.dirname(exe), 'data'), t = path.join(d, '.test');
+    fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(t, ''); fs.rmSync(t); base = d;
+  } catch (e) { console.error(e) }
+  const old = file(DATA), s = base && readData(old); // 1.1.0 存在使用者資料夾，搬過來
+  if (s) try { if (!readData(path.join(base, DATA))) put(path.join(base, DATA), s); fs.renameSync(old, file('紀錄.舊.json')) } catch (e) { console.error(e) }
+}
+function setDir(d) { dir = d; saveJson('location.json', { dir }) }
+async function chooseDir(s) {
+  const r = await dialog.showOpenDialog(win, { title: '選擇紀錄要存放的資料夾', defaultPath: dir || app.getPath('documents'), properties: ['openDirectory', 'createDirectory'] });
+  return r.canceled || !r.filePaths[0] ? null : moveTo(r.filePaths[0], s);
+}
+async function moveTo(d, s) {
+  if (!okData(s)) return null;
+  if (path.resolve(d) === path.resolve(home())) d = '';
+  if (path.resolve(d || home()) === path.resolve(dir || home())) return info(true);
+  const p = path.join(d || home(), DATA), there = readData(p);
+  if (there && there !== s) {
+    const { response: n } = await dialog.showMessageBox(win, { type: 'question', title: NAME, message: '這個資料夾裡已經有一份紀錄', detail: '要改用那份紀錄，還是用現在的紀錄蓋過去？', buttons: ['改用那份紀錄', '用現在的蓋過去', '取消'], defaultId: 0, cancelId: 2, noLink: true });
+    if (n === 2) return null;
+    if (n === 0) { fs.rmSync(file(STASH), { force: true }); setDir(d); return { ...info(true), reload: true } }
+  }
+  try { // 確定寫得進去才換位置；原本的檔案留著不刪
+    if (there && there !== s) fs.writeFileSync(path.join(d || home(), BACKUP), there);
+    put(p, s);
+  } catch (e) { console.error(e); return { ...info(false), denied: true } }
+  setDir(d); fs.rmSync(file(STASH), { force: true });
+  return info(true);
+}
+ipcMain.on('data:load', e => { e.returnValue = mine(e) ? loadData() : null });
 ipcMain.handle('data:save', (e, s) => mine(e) ? saveData(s) : null);
-ipcMain.handle('data:folder', e => { if (mine(e)) { if (fs.existsSync(file(DATA))) shell.showItemInFolder(file(DATA)); else shell.openPath(app.getPath('userData')) } });
+ipcMain.handle('data:choose', (e, s) => mine(e) ? chooseDir(s) : null);
+ipcMain.handle('data:reset', (e, s) => mine(e) ? moveTo(home(), s) : null);
+ipcMain.handle('data:folder', e => { if (mine(e)) { if (fs.existsSync(at(DATA))) shell.showItemInFolder(at(DATA)); else shell.openPath(home()) } });
 ipcMain.on('ready', e => { if (mine(e)) clearTimeout(healthy) });
 ipcMain.handle('noti:test', e => { if (mine(e)) notify('通知設定成功！之後會在你選的時間提醒你。', 'daily') });
 
@@ -193,6 +240,8 @@ else {
     Menu.setApplicationMenu(null);
     data = saved();
     loadPage();
+    setHome();
+    const l = readJson(file('location.json'), {}); if (typeof l.dir === 'string' && path.isAbsolute(l.dir)) dir = l.dir;
     const n = readJson(file('noti.json'), null);
     if (n) noti = { ...clean(n), last: Number(n.last) || 0, slast: Number(n.slast) || 0 };
     session.defaultSession.setPermissionRequestHandler((_, p, cb) => cb(p === 'clipboard-sanitized-write'));

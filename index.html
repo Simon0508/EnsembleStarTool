@@ -512,13 +512,15 @@ function bday(){const t=bt=tw(),y=new Date(t*DAY).getUTCFullYear(),mo=new Date(t
  $('bs').textContent=$('bf').checked&&!f.length?'還沒有推，請先到「我的推」加入偶像。':`共 ${r.length} 位`;
  $('bl').innerHTML=Array.from({length:12},(_,i)=>i+1).map(m=>{const l=r.filter(x=>x.m===m).sort((a,b)=>a.d-b.d);return l.length?`<div class="bm${m===mo?' now':''}"><h3>${m} 月${m===mo?'（本月）':''}</h3><ul>${l.map(x=>`<li${x.k?'':' class="td"'}><b>${x.m}/${x.d}</b><span><b>${hl(x.n)}</b><br><span class="s">${esc(x.u)}</span></span><span class="s">${dd(x.k)}</span></li>`).join('')}</ul></div>`:''}).join('')}
 function draw(){sched();oshi();gems();pts();coins();bday();todo()}
+// 捲回這一頁的開頭（頁簽列剛好在最上面）；還沒捲過標題時不動
+const toTop=must=>{const c=$('sc'),h=Q('header')[0],y=h.offsetHeight+(c?0:h.offsetTop),now=c?c.scrollTop:scrollY;if(must||now>y)c?c.scrollTo(0,y):scrollTo(0,y)};
 function go(v){V=['schedule','oshi','gems','points','coins','birthday','daily'].includes(v)?v:'schedule';Q('main>section').forEach(e=>e.hidden=e.id!=='v-'+V);Q('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===V))}
 // 桌面版：內容放進自己的捲動區，頁簽在標題下面，捲過去後固定在最上面；sticky 沒作用時改用 fixed
 if(window.desktop){const c=document.createElement('div'),n=Q('nav')[0],h=Q('header')[0];c.id='sc';c.tabIndex=-1;document.documentElement.classList.add('app');document.body.prepend($('up'),c);c.append(h,n,Q('main')[0]);c.focus();
  const fix=()=>{const past=c.scrollTop>h.offsetHeight,on=n.classList.contains('fix');if(!past&&on||past&&!on&&n.getBoundingClientRect().top<c.getBoundingClientRect().top-2){n.classList.toggle('fix',past);h.style.marginBottom=past?n.offsetHeight+'px':'';n.style.top=past?c.offsetTop+'px':''}};c.addEventListener('scroll',fix,{passive:true})}
 // 儲存：一律先存在這個瀏覽器；有雲端權限的人再同步到雲端。dirty 是還沒進雲端的部分
 let col=null,ready=false;const dirty=new Set(),busy={},tm={};
-const LS='es2-helper',say=s=>$('sv').textContent=s,LOCAL=window.desktop?'紀錄存在這台電腦，只有你看得到，不會同步到其他裝置。':'紀錄存在這個瀏覽器，只有你看得到，不會同步到其他裝置。';
+const LS='es2-helper',HAD=(()=>{try{return!!localStorage.getItem(LS)}catch{return false}})(),say=s=>$('sv').textContent=s,LOCAL=window.desktop?'紀錄存在這台電腦，只有你看得到，不會同步到其他裝置。':'紀錄存在這個瀏覽器，只有你看得到，不會同步到其他裝置。';
 // 桌面版 1.1.0 起另外存成電腦裡的檔案，開啟時以檔案為準
 const FILE=!!window.desktop?.save;
 const showFile=r=>{$('fw').textContent=r?.ok?'紀錄檔：'+r.path:`無法寫入 ${r?.path||'紀錄檔'}，紀錄先暫存在程式裡，恢復後會自動寫回去。請確認資料夾還在、硬碟有空間。`;$('fr').hidden=!r?.custom};
@@ -581,10 +583,10 @@ document.addEventListener('change',e=>{const c=e.target.dataset?.c;if(c){if(e.ta
 $('mc').onclick=async()=>{const t='ES2:'+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(S))));try{await navigator.clipboard.writeText(t);$('mm').textContent='已複製，到新裝置貼上就可以。'}catch{$('mt').value=t;$('mt').select();$('mm').textContent='請手動複製上面這段文字。'}};
 $('mi').onclick=()=>{try{const t=$('mt').value.trim();if(!t.startsWith('ES2:'))throw 0;const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(4)),c=>c.charCodeAt(0)))),A=Array.isArray;o.cfg=up5(o.cfg);o.list=upl(o.list);o.todo=upt(o.todo);if(!o.cfg||!A(o.list?.fav)||!A(o.list.custom)||!A(o.list.stars)||!A(o.todo?.items)||o.memo&&typeof o.memo.cards!=='object')throw 0;for(const k in S){S[k]={...S[k],...o[k]};save(k)}Q('#todo>div').forEach(e=>e.dataset.k='');fill();draw();notiSync();$('mt').value='';$('mm').textContent='匯入完成。'}catch{$('mm').textContent='這段文字無法匯入，請重新複製一次完整的紀錄。'}};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.v){history.replaceState(null,'','#'+d.v);go(d.v)}
+ if(d.v){history.replaceState(null,'','#'+d.v);go(d.v);toTop()}
  if(d.x){S.list.fav=S.list.fav.filter(n=>n!==d.x);save('list');draw();notiSync()}
  if(d.del){S.list.custom=S.list.custom.filter(x=>x.id!==d.del);save('list');draw()}
- if(d.t){S.cfg.tg=d.t;save('cfg');sched();gems();location.hash='gems';go('gems');const c=$('sc');c?c.scrollTo(0,Q('header')[0].offsetHeight):scrollTo(0,Q('nav')[0].offsetTop)}
+ if(d.t){S.cfg.tg=d.t;save('cfg');sched();gems();location.hash='gems';go('gems');toTop(true)}
  if(d.g){S.cfg.goal=+d.g;$('goal').value=d.g;save('cfg');pts()}
  if(d.r){S.todo.items=S.todo.items.filter(x=>x.id!==d.r);delete S.todo.done[d.r];save('todo');todo()}});
 $('add').onsubmit=e=>{e.preventDefault();const a=$('as').value,b=$('ae').value;if(b<a){$('am').textContent='結束日要在開始日之後。';return}S.list.custom.push({id:'u'+Date.now(),n:$('an').value.trim(),a,b,t:$('at').value==='活動'?'自訂活動':'自訂卡池'});e.target.reset();$('am').textContent='已新增。';save('list');draw()};
@@ -635,11 +637,11 @@ setInterval(()=>{if(roll())fill();todo();pts();if(bt!==tw())bday()},6e4);
 // 桌面版：回報頁面正常啟動；有新版時顯示更新按鈕
 if(FILE){$('fb').hidden=false;$('fo2').onclick=()=>window.desktop.folder();const mv=f=>async()=>{$('fm').textContent='';try{const r=await f(JSON.stringify({S,dirty:[...dirty]}));if(!r)return;if(r.reload){location.reload();return}if(!r.denied)showFile(r);$('fm').textContent=r.denied?'這個資料夾不能寫入，存放位置沒有變更。':'存放位置已更新，原本位置的檔案還留著。'}catch{$('fm').textContent='沒有更改成功，請再試一次。'}};if(window.desktop.choose){$('fc').hidden=false;$('fc').onclick=mv(window.desktop.choose);$('fr').onclick=mv(window.desktop.reset)}}
 // 版本號：每次更新網頁都要改，CHANGELOG.md 也要一起改，格式是 年.月.日.當天第幾版；桌面版另外顯示 EXE 的版本
-const VER='2026.12.29.17';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
+const VER='2026.12.29.18';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
 // 桌面版 1.3.2 起可以自己按檢查更新，抓到新版就直接換上
 if(window.desktop?.check){$('uc').hidden=false;$('uc').onclick=async()=>{$('uc').disabled=true;$('um').textContent='檢查中';let r;try{r=await window.desktop.check()}catch{}if(r==='new'){$('um').textContent='找到新版本，正在更新';location.reload();return}$('um').textContent=r==='same'?'已經是最新版本。':r==='bad'?'新版本無法啟動，先使用目前的版本。':'連不上網站，請檢查網路後再試一次。';$('uc').disabled=false}}
 // 桌面版換上新版後，跳出視窗說更新完成；第一次使用不跳
-if(window.desktop)try{const K='es2-ver',was=localStorage.getItem(K),old=localStorage.getItem(LS);localStorage.setItem(K,VER);if(was?was!==VER:old){$('ut').textContent=`現在是版本 ${VER}。`;$('ud').showModal()}}catch{}
+if(window.desktop)try{const K='es2-ver',was=localStorage.getItem(K);localStorage.setItem(K,VER);if(was?was!==VER:HAD){$('ut').textContent=`現在是版本 ${VER}。`;$('ud').showModal()}}catch{}
 window.desktop?.onUpdate?.(()=>{$('up').hidden=false});$('ub').onclick=()=>location.reload();
 if(window.desktop?.ready)setTimeout(()=>{if($('list').children.length)window.desktop.ready()},1500);
 // 安裝與離線

@@ -7,6 +7,14 @@ const html = read('index.html'), log = read('CHANGELOG.md');
 const ver = html.match(/const VER='([^']+)'/)?.[1], now = log.match(/網頁 \*\*([\d.]+)\*\*/)?.[1];
 if (!ver || ver !== now) errors.push(`版本號不一致：index.html 是 ${ver}，CHANGELOG.md 的目前版本是 ${now}`);
 
+// 每日任務寫在三個地方，名稱、順序和活動條件要一樣
+const daily = (s, a, b) => { const i = s.indexOf(a), t = s.slice(i, s.indexOf(b, i)); return [...t.matchAll(/\{[^{}]*\}/g)].map(m => m[0]).filter(x => !/\bp:'[wm]'/.test(x)).map(x => (x.match(/\bt: ?'([^']+)'/)?.[1] ?? '?') + '/' + (x.match(/\bon: ?'([^']+)'/)?.[1] ?? '')).join('、') };
+const want = daily(html, 'const TASKS=', '];');
+for (const f of ['push/worker.js', 'desktop/main.js']) if (daily(read(f), 'const DAILY =', '];') !== want) errors.push(`${f} 的 DAILY 和 index.html 的 TASKS 不一樣`);
+const ids = [...html.slice(html.indexOf('const TASKS='), html.indexOf('];', html.indexOf('const TASKS='))).matchAll(/id:'([^']+)'/g)].map(m => m[1]);
+if (new Set(ids).size !== ids.length) errors.push('TASKS 有重複的 id');
+for (const id of ['d1', 'd3']) if (!ids.includes(id)) errors.push(`TASKS 少了 ${id}，活動 pt 頁會用到`);
+
 const part = html.slice(html.indexOf('const UNITS='), html.indexOf('IDOLS=UNITS'));
 const idols = new Set([...part.matchAll(/\['[^']+','([^']+)'\]/g)].flatMap(m => m[1].split(',')));
 if (idols.size < 50) errors.push('讀不到偶像名單，請檢查 index.html 的 UNITS');

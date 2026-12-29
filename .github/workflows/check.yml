@@ -2,7 +2,7 @@ name: 檢查排程和版本號
 on:
   push:
     branches: [main]
-    paths: [schedule.json, index.html, CHANGELOG.md, tools/check.mjs, .github/workflows/check.yml]
+    paths: [schedule.json, index.html, CHANGELOG.md, tools/check.mjs, push/worker.js, desktop/main.js, .github/workflows/check.yml]
   pull_request:
 permissions:
   contents: read

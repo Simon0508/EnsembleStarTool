@@ -106,18 +106,28 @@ const pick = list => !noti.mine ? list.map(label) : list.flatMap(r => {
 });
 // 結束前 1 小時要通知的活動：打 pt 的活動、巡演和特別通告，都在結束日 22:00 結束。Live Fes、超育成、登入類活動和卡池不通知
 const lastDay = (r, d) => day(r[1]) === d && /活動|箱活|通告/.test(r[2]) && !/Live Fes|超育成/.test(r[2]);
-function lines(d) {
-  return [
-    ...(noti.start ? pick(data.filter(r => day(r[0]) === d)).map(x => '今天開始：' + x) : []),
-    ...(noti.end ? pick(data.filter(r => day(r[1]) === d + 1 && day(r[0]) <= d)).map(x => '明天結束：' + x) : []),
-    ...(noti.daily ? ['別忘了今天的每日任務' + (data.some(r => r[2] === '特別通告' && day(r[0]) <= d && day(r[1]) >= d) ? '，還有特別通告簽到' : '')] : []),
-  ];
+const dot = x => '・' + x;
+const events = d => [
+  ...(noti.start ? pick(data.filter(r => day(r[0]) === d)).map(x => dot('今天開始：' + x)) : []),
+  ...(noti.end ? pick(data.filter(r => day(r[1]) === d + 1 && day(r[0]) <= d)).map(x => dot('明天結束：' + x)) : []),
+];
+// 每日清單裡還沒打勾的項目；讀使用者自己的清單，重置時間的算法和頁面的 per() 一樣。還沒有紀錄時用內建的
+const DAILY = [{ t: 'SOLO LIVE' }, { t: '工作日誌' }, { t: '星光演唱會', h: 12 }, { t: '好友送禮', h: 4 }, { t: '寫真投票' }, { t: '特別通告簽到', on: '特別通告' }, { t: 'STARS 3TRACK 歌單 3 首', on: '歌單限定' }];
+function undone(d) {
+  let S = null; try { S = JSON.parse(loadData().now)?.S } catch { /* 沒有紀錄 */ }
+  const own = Array.isArray(S?.todo?.items), rh = Number(S?.cfg?.rh) || 0;
+  return (own ? S.todo.items.filter(x => x?.p === 'd' && typeof x.t === 'string') : DAILY)
+    .filter(x => !x.on || data.some(r => r[2] === x.on && day(r[0]) <= d && day(r[1]) >= d))
+    .filter(x => !own || S.todo.done?.[x.id] !== Math.floor((Date.now() + (8 - (x.h ?? rh)) * 36e5) / 864e5))
+    .map(x => dot(x.t));
 }
-function notify(body, hash) {
-  if (!Notification.isSupported()) { tray?.displayBalloon?.({ title: NAME, content: body }); return }
-  const n = new Notification({ title: NAME, body, icon: path.join(WEB, 'icons', '192.png') });
+// Windows 的通知最多顯示 4 行，項目多時一行放兩個
+const rows4 = l => { if (l.length <= 4) return l.join('\n'); const o = []; for (let i = 0; i < l.length; i += 2) o.push(l.slice(i, i + 2).join('　')); return o.slice(0, 4).join('\n') + (o.length > 4 ? '…' : '') };
+function notify(body, hash, title = NAME) {
+  if (!Notification.isSupported()) { tray?.displayBalloon?.({ title, content: body }); return }
+  const n = new Notification({ title, body, icon: path.join(WEB, 'icons', '192.png') });
   n.on('click', () => open(hash));
-  n.on('failed', () => tray?.displayBalloon?.({ title: NAME, content: body }));
+  n.on('failed', () => tray?.displayBalloon?.({ title, content: body }));
   n.show();
 }
 async function tick() {
@@ -125,19 +135,20 @@ async function tick() {
   if (noti.on && noti.solo && noti.slast < d && m < 720) {
     noti.slast = d; saveJson('noti.json', noti);
     const ev = (await refresh()).filter(r => day(r[0]) === d && /活動|箱活|通告/.test(r[2]));
-    if (ev.length) notify(`今天中午 12 點有新活動開始：${ev.map(r => r[6] || r[2]).join('、')}。SOLO LIVE 要留到 12 點過後再打。`, 'daily');
+    if (ev.length) notify(['今天中午 12 點開始的新活動：', ...ev.map(r => dot(r[6] || r[2]))].join('\n'), 'daily', 'SOLO LIVE 留到 12 點後再打');
   }
   // 活動結束前 1 小時，不看個人設定一律提醒
   if (noti.on && noti.elast < d && m >= 1260 && m < 1320) {
     noti.elast = d; saveJson('noti.json', noti);
     const ev = (await refresh()).filter(r => lastDay(r, d));
-    if (ev.length) notify(`活動快結束了，今晚 22:00 截止：${ev.map(title).join('、')}`, 'schedule');
+    if (ev.length) notify(ev.map(r => dot(title(r))).join('\n'), 'schedule', '活動今晚 22:00 結束');
   }
   if (!noti.on || noti.last >= d || m < noti.mins) return;
   noti.last = d; saveJson('noti.json', noti);
   await refresh();
-  const l = lines(d);
-  if (l.length) notify(l.join('\n'), noti.daily ? 'daily' : 'schedule');
+  const ev = events(d), todo = noti.daily ? undone(d) : [];
+  if (ev.length) notify(ev.join('\n'), 'schedule', '卡池和活動提醒');
+  if (todo.length) notify(rows4(todo), 'daily', `還有 ${todo.length} 項每日任務`);
 }
 function clean(v) {
   const o = { ...OFF };

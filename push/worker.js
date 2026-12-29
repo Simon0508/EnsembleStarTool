@@ -85,6 +85,11 @@ const pick = (list, s) => {
 };
 const label = r => r[3] ? title(r) + ' ★5 ' + r[3] : r[2] + (r[6] ? ' ' + r[6] : '');
 
+// 內建的每日任務，和 index.html 的 TASKS 一致；on 是只在那種活動期間才有。伺服器不知道每個人勾了什麼，所以全部列出
+const DAILY = [{ t: 'SOLO LIVE' }, { t: '工作日誌' }, { t: '星光演唱會' }, { t: '好友送禮' }, { t: '寫真投票' }, { t: '特別通告簽到', on: '特別通告' }, { t: 'STARS 3TRACK 歌單 3 首', on: '歌單限定' }];
+const running = (t, d) => DATA.some(r => r[2] === t && day(r[0]) <= d && day(r[1]) >= d);
+const dot = x => '・' + x;
+
 // 新活動中午 12 點開始：當天凌晨提醒 SOLO LIVE 先留著。有送出就回傳 true
 async function soloFirst(env, d, m) {
   const ev = m < LATE ? DATA.filter(r => day(r[0]) === d && /活動|箱活|通告/.test(r[2])) : [];
@@ -93,8 +98,8 @@ async function soloFirst(env, d, m) {
   const { results } = await env.DB.prepare('SELECT * FROM subs WHERE solo = 1 AND slast < ? LIMIT ?').bind(d, BATCH).all();
   if (!results.length) return false;
   await env.DB.prepare(`UPDATE subs SET slast = ? WHERE endpoint IN (${results.map(() => '?').join()})`).bind(d, ...results.map(r => r.endpoint)).run();
-  const body = `今天中午 12 點有新活動開始：${ev.map(r => r[6] || r[2]).join('、')}。SOLO LIVE 要留到 12 點過後再打。`;
-  const out = await Promise.allSettled(results.map(s => push(env, v, s, { title: '夢幻祭小幫手', tag: 'es2-solo-' + d, hash: '#daily', body })));
+  const body = ['今天中午 12 點開始的新活動：', ...ev.map(r => dot(r[6] || r[2]))].join('\n');
+  const out = await Promise.allSettled(results.map(s => push(env, v, s, { title: 'SOLO LIVE 留到 12 點後再打', tag: 'es2-solo-' + d, hash: '#daily', body })));
   console.log(`solo sent ${out.filter(o => o.value === true).length}/${results.length}`);
   return true;
 }
@@ -110,9 +115,9 @@ async function lastCall(env, d, m) {
   const { results } = await env.DB.prepare('SELECT * FROM subs WHERE elast < ? LIMIT ?').bind(d, BATCH).all();
   if (!results.length) return false;
   await env.DB.prepare(`UPDATE subs SET elast = ? WHERE endpoint IN (${results.map(() => '?').join()})`).bind(d, ...results.map(r => r.endpoint)).run();
-  const body = `活動快結束了，今晚 22:00 截止：${ev.map(title).join('、')}`;
+  const body = ev.map(r => dot(title(r))).join('\n');
   // 活動結束後就不用再送達
-  const out = await Promise.allSettled(results.map(s => push(env, v, s, { title: '夢幻祭小幫手', tag: 'es2-end-' + d, hash: '#schedule', body }, Math.max(60, (1320 - m) * 60))));
+  const out = await Promise.allSettled(results.map(s => push(env, v, s, { title: '活動今晚 22:00 結束', tag: 'es2-end-' + d, hash: '#schedule', body }, Math.max(60, (1320 - m) * 60))));
   console.log(`last call sent ${out.filter(o => o.value === true).length}/${results.length}`);
   return true;
 }
@@ -128,8 +133,12 @@ async function remind(env, now) {
   if (!results.length) return;
   // 先標記再送，避免重複通知
   await env.DB.prepare(`UPDATE subs SET last = ? WHERE endpoint IN (${results.map(() => '?').join()})`).bind(d, ...results.map(r => r.endpoint)).run();
-  const jobs = results.map(s => [s, [...(s.st ? pick(st, s).map(x => '今天開始：' + x) : []), ...(s.en ? pick(en, s).map(x => '明天結束：' + x) : []), ...(s.daily ? ['別忘了今天的每日任務' + (DATA.some(r => r[2] === '特別通告' && day(r[0]) <= d && day(r[1]) >= d) ? '，還有特別通告簽到' : '')] : [])]]).filter(j => j[1].length);
-  const out = await Promise.allSettled(jobs.map(([s, lines]) => push(env, v, s, { title: '夢幻祭小幫手', tag: 'es2-' + d, hash: s.fav ? '#oshi' : s.daily ? '#daily' : '#schedule', body: lines.join('\n') })));
+  const tasks = DAILY.filter(x => !x.on || running(x.on, d)).map(x => dot(x.t));
+  const jobs = results.map(s => {
+    const ev = [...(s.st ? pick(st, s).map(x => dot('今天開始：' + x)) : []), ...(s.en ? pick(en, s).map(x => dot('明天結束：' + x)) : [])];
+    return [s, s.daily ? [...ev, ...(ev.length ? ['每日任務：'] : []), ...tasks] : ev, !s.daily ? '卡池和活動提醒' : ev.length ? '今天的提醒' : '今天的每日任務'];
+  }).filter(j => j[1].length);
+  const out = await Promise.allSettled(jobs.map(([s, lines, title]) => push(env, v, s, { title, tag: 'es2-' + d, hash: s.fav ? '#oshi' : s.daily ? '#daily' : '#schedule', body: lines.join('\n') })));
   console.log(`sent ${out.filter(o => o.value === true).length}/${jobs.length}`);
 }
 

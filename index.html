@@ -260,7 +260,7 @@ const sn=stars();$('stn').value=sn;const sl=solo(),sd=!!sl&&S.todo.done.d1===per
 ...(rw?[['積分獎勵的哨子和擴音器','+'+nf(rw)+' BP',`從目前 pt 到目標之間會拿到：`+sum(w1&&`哨子 ${w1} 個 × 1 BP`,w2&&`擴音器 ${w2} 個 × 10 BP`)]]:[]),
 ...(up?[[`升級 ${up} 次`,'+'+nf(up*10)+' BP',`經驗：`+sum(n&&`普通歌 ${nf(n)} × ${EXP[bp1]||0}`,v&&`活動曲 ${nf(v)} × 20`,wk&&`工作 ${nf(wk)} × 20`)+` ＝ ${nf(xp)}，可升 ${up} 級 × 10 BP`]]:[]),
 ['還要補',nf(buy)+' BP',`總共需要 ${nf(bp)} − 手上加回復 ${nf(own)}${rw?` − 積分獎勵 ${rw}`:''}${up?` − 升級 ${nf(up*10)}`:''}${bp<free?'，已經夠用':''}`],
-['約需鑽石',nf(Math.ceil(buy*C('bd'))),`還要補 ${nf(buy)} BP × 每 BP ${C('bd')} 鑽`]])+'<p style="font-size:14px;margin-top:12px">自然回復到滿 BP 就會停，沒有常上線用掉的話，實際會比較少。滑鼠移到項目上（手機點一下）可以看計算公式。</p>'}
+['約需鑽石',nf(Math.ceil(buy*C('bd'))),`還要補 ${nf(buy)} BP × 每 BP ${C('bd')} 鑽`]])+'<p style="font-size:14px;margin-top:12px">備註：以上是依照你輸入的 BP、通行證等資訊試算，僅供參考，實際以遊戲內為準。自然回復到滿 BP 就會停，沒有常上線用掉的話，實際會比較少。滑鼠移到項目上（手機點一下）可以看計算公式。</p>'}
 const WD='日一二三四五六';
 // 這個項目目前屬於哪一天、哪一週或哪個月；換了就等於重置
 const per=x=>{const d=tw(x.h??C('rh'));if(x.p==='d')return d;if(x.p==='m'){const t=new Date(d*DAY);return t.getUTCFullYear()*12+t.getUTCMonth()}return d-((d+4)%7-(x.wd??C('rw'))+7)%7};

@@ -60,6 +60,8 @@
 
 ## 給開發者
 
+排程、回憶幣和版本號怎麼更新，請看 [維護說明](MAINTENANCE.md)。
+
 | 檔案 | 用途 |
 |---|---|
 | `index.html` | 整個網頁，沒有使用框架，不用編譯 |
@@ -67,6 +69,7 @@
 | `sw.js`、`manifest.webmanifest` | 離線使用、加到主畫面和接收推播 |
 | `push/worker.js`、`wrangler.jsonc` | 推播服務（Cloudflare Workers 和 D1） |
 | `desktop/` | Windows 版（Electron） |
+| `tools/check.mjs` | 檢查排程格式和版本號，每次推送時由 GitHub Actions 執行 |
 
 推到 `main` 之後，網頁會由 GitHub Pages 更新，推播服務由 Cloudflare 自動部署。
 

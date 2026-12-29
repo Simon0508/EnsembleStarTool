@@ -266,10 +266,11 @@ const sn=stars();$('stn').value=sn;const sl=solo(),sd=!!sl&&S.todo.done.d1===per
 ...(v?[['活動曲用掉的通行證',nf(v*pc)+' 張',`活動曲 ${nf(v)} 次 × 100 張`]]:[]),
 ['總時間','約 '+h.toFixed(1)+' 小時',`（普通歌 ${nf(n)}＋活動曲 ${nf(v)}）× 每首 ${C('min')} 分鐘 ÷ 60`],
 ['總共需要 BP',nf(bp),`普通歌 ${nf(n)} 首 × 每首 ${bp1} BP`],
-['手上加自然回復','最多約 '+nf(own)+' BP',`現有 ${nf(C('hbp'))}＋剩餘 ${nf(lm)} 分鐘 ÷ ${nf(reg)} 分鐘回 1 BP`],
+['現有 BP 加道具','+'+nf(C('hbp'))+' BP','你填的現有 BP 加道具'],
+['自然回復到活動結束','最多約 +'+nf(own-C('hbp'))+' BP',`剩餘 ${nf(lm)} 分鐘 ÷ ${nf(reg)} 分鐘回 1 BP`],
 ...(rw?[['積分獎勵的哨子和擴音器','+'+nf(rw)+' BP',`從目前 pt 到目標之間會拿到：`+sum(w1&&`哨子 ${w1} 個 × 1 BP`,w2&&`擴音器 ${w2} 個 × 10 BP`)]]:[]),
 ...(up?[[`升級 ${up} 次`,'+'+nf(up*10)+' BP',`經驗：`+sum(n&&`普通歌 ${nf(n)} × ${EXP[bp1]||0}`,v&&`活動曲 ${nf(v)} × 20`,wk&&`工作 ${nf(wk)} × 20`)+` ＝ ${nf(xp)}，可升 ${up} 級 × 10 BP`]]:[]),
-['還要補',nf(buy)+' BP',`總共需要 ${nf(bp)} − 手上加回復 ${nf(own)}${rw?` − 積分獎勵 ${rw}`:''}${up?` − 升級 ${nf(up*10)}`:''}${bp<free?'，已經夠用':''}`],
+['還要補',nf(buy)+' BP',`總共需要 ${nf(bp)} − 現有 ${nf(C('hbp'))} − 自然回復 ${nf(own-C('hbp'))}${rw?` − 積分獎勵 ${rw}`:''}${up?` − 升級 ${nf(up*10)}`:''}${bp<free?'，已經夠用':''}`],
 ['約需鑽石',nf(Math.ceil(buy*C('bd'))),`還要補 ${nf(buy)} BP × 每 BP ${C('bd')} 鑽`]])+'<p style="font-size:14px;margin-top:12px">自然回復到滿 BP 就會停，沒有常上線用掉的話，實際會比較少。滑鼠移到項目上（手機點一下）可以看計算公式。</p>'}
 const WD='日一二三四五六';
 // 這個項目目前屬於哪一天、哪一週或哪個月；換了就等於重置
@@ -612,7 +613,7 @@ setInterval(()=>{if(roll())fill();todo();pts();if(bt!==tw())bday()},6e4);
 // 桌面版：回報頁面正常啟動；有新版時顯示更新按鈕
 if(FILE){$('fb').hidden=false;$('fo2').onclick=()=>window.desktop.folder();const mv=f=>async()=>{$('fm').textContent='';try{const r=await f(JSON.stringify({S,dirty:[...dirty]}));if(!r)return;if(r.reload){location.reload();return}if(!r.denied)showFile(r);$('fm').textContent=r.denied?'這個資料夾不能寫入，存放位置沒有變更。':'存放位置已更新，原本位置的檔案還留著。'}catch{$('fm').textContent='沒有更改成功，請再試一次。'}};if(window.desktop.choose){$('fc').hidden=false;$('fc').onclick=mv(window.desktop.choose);$('fr').onclick=mv(window.desktop.reset)}}
 // 版本號：每次更新網頁都要改，CHANGELOG.md 也要一起改，格式是 年.月.日.當天第幾版；桌面版另外顯示 EXE 的版本
-const VER='2026.12.29.6';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
+const VER='2026.12.29.7';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
 // 桌面版 1.3.2 起可以自己按檢查更新，抓到新版就直接換上
 if(window.desktop?.check){$('uc').hidden=false;$('uc').onclick=async()=>{$('uc').disabled=true;$('um').textContent='檢查中';let r;try{r=await window.desktop.check()}catch{}if(r==='new'){$('um').textContent='找到新版本，正在更新';location.reload();return}$('um').textContent=r==='same'?'已經是最新版本。':r==='bad'?'新版本無法啟動，先使用目前的版本。':'連不上網站，請檢查網路後再試一次。';$('uc').disabled=false}}
 window.desktop?.onUpdate?.(()=>{$('up').hidden=false});$('ub').onclick=()=>location.reload();

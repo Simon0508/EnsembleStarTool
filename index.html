@@ -97,13 +97,13 @@ footer{border-top:2px solid var(--line);padding-block:20px 40px;margin-top:8px}
 </style>
 <style>
 #ml{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
-.mc{border:1.5px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:6px;align-content:start}.mc.w{border-color:var(--rose);box-shadow:inset 0 0 0 1px var(--rose);max-width:none;margin:0}.mc h3{font-size:18px;font-weight:900}.mc .st5{background:var(--sun);color:#2b1018}.mc i{font-style:normal;font-weight:900;border-radius:4px;padding:0 8px;background:var(--sky);margin-right:8px;font-size:15px}
+.mc{border:1.5px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:6px;align-content:start}.mc.w{border-color:var(--rose);box-shadow:inset 0 0 0 1px var(--rose);max-width:none;margin:0}.mc h3{font-size:18px;font-weight:900;line-height:1.3}.mc mark{background:var(--sun);color:#2b1018;border-radius:3px;padding:0 4px}.mc .pic{padding:4px 0 4px 12px}.mc .st5{background:var(--sun);color:#2b1018}.mc i{font-style:normal;font-weight:900;border-radius:4px;padding:0 8px;background:var(--sky);margin-right:8px;font-size:15px}
 .mr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}.mc p{line-height:1.45}.mc .co{font-weight:700}
 #msum{margin:4px 0 20px;padding:18px 22px}@media(min-width:900px){#mo dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px}}#mk{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;margin-bottom:14px}#mk label{display:flex;gap:10px;align-items:center;font-size:16px;font-weight:700;min-height:44px;cursor:pointer}#mk input{width:24px;height:24px;min-height:0;accent-color:var(--rose)}
 </style>
-<section id="v-coins" hidden><h2>回憶幣商店卡片搜尋</h2><p class="s" style="margin:6px 0 18px">活動卡大約在活動開始一年後加入回憶幣商店，能不能兌換是依這個規則推估的，請以遊戲內商店為準。卡片名單整理自<a href="https://forum.gamer.com.tw/C.php?bsn=37584&snA=269">巴哈姆特 吐司去冰不要烤 的排程</a>，枚數參考<a href="https://gamerch.com/ensemble-star-music/258171">日服攻略 wiki</a>。</p>
+<section id="v-coins" hidden><h2>回憶幣商店卡片搜尋</h2><p class="s" style="margin:6px 0 18px">活動卡大約在活動開始一年後加入回憶幣商店，能不能兌換是依這個規則推估的，請以遊戲內商店為準。卡片名單整理自<a href="https://forum.gamer.com.tw/C.php?bsn=37584&snA=269">巴哈姆特 吐司去冰不要烤 的排程</a>。「看卡圖」會開啟灰機 wiki，圖片由該網站提供。枚數參考<a href="https://gamerch.com/ensemble-star-music/258171">日服攻略 wiki</a>。</p>
 <div class="bar"><label>搜尋卡名、偶像或活動<input id="mq" type="search" placeholder="例如 漣 純、樂園、萬聖節"></label><label>團體<select id="mu"></select></label><label>偶像<select id="mi2"></select></label><label>狀態<select id="ms"><option value="1">現在可兌換</option><option value="2">之後才上架</option><option value="">全部</option></select></label><label>排序<select id="mz"><option value="n">最新的活動在前</option><option value="o">最舊的活動在前</option></select></label></div>
-<div id="mk"><label><input type="checkbox" id="m5" checked>★5</label><label><input type="checkbox" id="m4" checked>★4</label><label><input type="checkbox" id="m3" checked>★3</label><label><input type="checkbox" id="mf">只看我的推</label><label><input type="checkbox" id="mw">只看想換的</label></div>
+<div id="mk"><label><input type="checkbox" id="m5" checked>★5</label><label><input type="checkbox" id="m4" checked>★4</label><label><input type="checkbox" id="m3" checked>★3</label><label><input type="checkbox" id="mf">只看我的推</label><label><input type="checkbox" id="mw">只看想換的</label><button type="button" id="mx" hidden>清除篩選</button></div>
 <div class="out" id="msum"><div class="f"><label>現有回憶幣<input id="mcoin" type="number" min="0" inputmode="numeric"></label><label>平均每場活動拿幾枚<input id="mper" type="number" min="0" inputmode="numeric"></label></div><div id="mo" aria-live="polite"></div></div>
 <p class="s" id="mn" role="status" style="margin-bottom:12px"></p><div id="ml"></div><button type="button" id="mm2" style="width:100%;margin-top:14px" hidden></button></section>
 <section id="v-daily" hidden><h2>每日、每週與每月清單</h2><div class="bar" style="max-width:420px"><label>每天幾點重置（0 是半夜 12 點）<input id="rh" data-k="rh" type="number" min="0" max="23"></label><label>每週星期幾重置<select id="rw" data-k="rw"><option value="1">星期一</option><option value="2">星期二</option><option value="3">星期三</option><option value="4">星期四</option><option value="5">星期五</option><option value="6">星期六</option><option value="0">星期日</option></select></label></div>
@@ -172,7 +172,8 @@ function sched(){const t=tw(),all=rows(),fv=S.list.fav;
  const g=all.filter(r=>!isE(r.t));if(DATA.length&&!g.some(r=>r.id===S.cfg.tg))S.cfg.tg=(g.find(r=>r.a>t)||g[0]||{}).id||'';
  $('tg').innerHTML=g.map(r=>`<option value="${esc(r.id)}">${md(r.a)} 至 ${md(r.b)}　${esc(who(r))}　${esc(tt(r))}</option>`).join('');$('tg').value=S.cfg.tg}
 const dl=a=>'<dl>'+a.map(([x,y])=>`<div><dt>${x}</dt><dd>${y}</dd></div>`).join('')+'</dl>';
-const pic=r=>r.w?`<a class="pic" href="https://ensemblestars.huijiwiki.com/wiki/${encodeURIComponent(r.w.replace(/ /g,'_'))}" target="_blank" rel="noopener noreferrer" aria-label="在灰機 wiki 看${esc(who(r))}的卡圖">看卡圖</a>`:'';
+const wiki=(t,n)=>t?`<a class="pic" href="https://ensemblestars.huijiwiki.com/wiki/${encodeURIComponent(t.replace(/ /g,'_'))}" target="_blank" rel="noopener noreferrer" aria-label="在灰機 wiki 看${esc(n)}的卡圖">看卡圖</a>`:'';
+const pic=r=>wiki(r.w,who(r));
 const sv=n=>n?'★'+n:'自訂';
 function oshi(){const t=tw(),fv=S.list.fav,all=rows(),my=all.map(r=>({r,h:hits(r)})).filter(x=>x.h.length),end=all.length?md(Math.max(...all.map(r=>r.b))):'';
  Q('#st input').forEach(e=>e.checked=S.list.stars.includes(+e.value));const n=my.find(x=>x.r.a>=t)||my[0];$('nx').hidden=!n;$('plan').hidden=!fv.length;
@@ -217,168 +218,173 @@ function todo(){const t=tw(),live=rows().filter(r=>r.a<=t).map(r=>r.t);for(const
  e.querySelector('.its').innerHTML=it.map(x=>`<div class="k"><label><input type="checkbox" id="c-${esc(x.id)}" data-c="${esc(x.id)}" ${ok(x)?'checked':''}><span>${esc(x.t)}${when(x)?`<small${wait(x)?' class="wt"':''}>${esc(when(x))}</small>`:''}</span></label><button data-r="${esc(x.id)}" aria-label="刪除 ${esc(x.t)}">刪</button></div>`).join('')||'<p class="s" style="padding:14px 0">還沒有項目</p>';if(f&&f.startsWith('c-'))$(f)?.focus()}}
 function fill(){if(DATA.length&&(!S.cfg.end||dn(S.cfg.end)<tw())){const l=rows(),e=l.find(r=>/箱活|洗牌/.test(r.t))||l.find(r=>isE(r.t));if(e)S.cfg.end=iso(e.b)}Q('[data-k]').forEach(e=>{if(e.tagName!=='DIV'&&e!==document.activeElement)e.value=S.cfg[e.dataset.k]})}
 // ---- 回憶幣商店 ----
-// 每行一場活動：台服開始日|活動名稱|星級+卡名@偶像編號
-const MEMO=`210212|新星團★閃耀的BIGBANG!|5新星的舞臺@0,4新星的立場@3,3新星的士氣@1,3新星的方案@2
-210227|SHUFFLE×戀愛的√是AtoZ|5困惑AtoZ@30,4美味AtoZ@28,4圖謀AtoZ@46
-210313|心靈交錯/汽車展覽會|5正義的汽車展覽會@14,5前進的汽車展覽會@8,4奉獻的汽車展覽會@16,4幽微的汽車展覽會@10,3守望的汽車展覽會@12,3心意與汽車展覽會@13,3主動的汽車展覽會@15,3氣勢的汽車展覽會@9,3祈願與汽車展覽會@11
-210327|春雷×謳歌的暴風雨|5歡聲笑語的春日風暴@5,4平靜愜意的春日一天@4,3悠緩舒適的春天@6,3晴朗透徹的春天@7
-210410|傾軋◆內部樂園征服戰爭|5太陽的陰霾@18,4不同的一面@17,3照看與追隨@20,3掌握與意料之外@19
-210424|恭候光臨/午夜俱樂部|5迷惘與午夜遊戲@24,5大人的午夜遊戲@25,4小孩的午夜遊戲@23,4真相與午夜遊戲@26,3意願與午夜遊戲@27,3硬來的午夜遊戲@28,3午夜遊戲匯合@20,3午夜遊戲監護人@22
-210508|再啟程＊展現成長蹦跳擊掌！|5愛心兔子@33,4愛心朋友@35,3愛心力量@36,3愛心歌曲@34
-210522|溫故知新/繼承的御前比武|5挑戰的比武@37,5繼承的比武@29,4爭鬥的比武@38,4較量的比武@32,3陪同的比武@30,3角力的比武@31,3劍技的比武@39,3委托的比武@49
-210605|新秀登場！覺醒時分的暗夜行路|5綠色眼眸的制裁者@49,4紫色眼眸的制裁者@27,3天假其便的承接者@39,3被盯上的作曲家@42
-210619|踏向前方／心鄰之扉|5邁進的前方，幸福之路@47,5踏向的前方，世界的未知@42,4獲知未知的前方@48,4堅持前進的道路@43,3指示路途的道標@46,3重新解讀道路@44,3穩健的路程@45,3選擇的道路@41
-210703|降臨！開始編織的永無之島|5走向永恆的藝術@21,4漫長遙遠的藝術@22,3娛樂的藝術@5,3自由的藝術@17
-210717|陽炎◆夏日餘影與熾熱極限|5熾熱夏日與記憶@28,4熾熱夏日與意圖@25,3熾熱的研究@26,3熾熱的調侃@27
-210731|銀幕死鬥的/桃源鄉偶像拳|5桃源鄉的經歷@2,5偶像心中的激情@7,4炮灰的情感@1,4女主角的體驗@6,3高手的工作@0,3兒時玩伴的糾葛@3,3幕後黑手的計畫@4,3師父的期待@5
-210814|傾羨♦小小雛翼的飛羽輕觸|5在觸手可及的距離@9,4飛翼擔負的重任@11,3自我成長@8,3挑戰不擅長之事@10
-210828|Howl！燃燒靈魂的不夜城|5獨狼搖滾@31,4驚濤搖滾@30,3老練搖滾@29,3同胞搖滾@32
-210911|綜藝節目與雙人組/搗蛋鬼時間！|5忍耐異乎尋常時間@19,5天然性格奮鬥時間@34,4難以回答問題時間@20,4自成一派開心時間@36,3全面分析時間@17,3我行我素時間@18,3順利推進時間@35,3命中註定時間@33
-210925|SHUFFLE×夜之帷帳與午夜執事|5六點的馬丁@43,4三點的米迪@26,4時鐘@33
-211009|SHUFFLE×白雪精靈的MerryXmas|5桃色結晶@6,4宙色結晶@48
-211023|變身！星星相系的彗星秀|5流星與紅色的決心@12,4流星與大家@13,4流星與自己的心聲@15,3流星與最初的顏色@14,3流星與能做到的事@16
-211106|跨越！交相共鳴的雙子爭峰|5雙峰相連之頂點@23,4雙峰相疊之頂端@24,3二人應對@8,3二人商討@30
-211120|秘寶揭密／古董奇譚|5圓滿達成奇譚@22,5結伴同行奇譚@27,4揭露奇譚@21,4隱匿奇譚@49,3家族奇譚@1,3歷史奇譚@17
-211204|出戰！盡顯傲骨天下布武|5迷茫中邁出的一步@38,4心靈重合邁進的腳步@39,3辨明前進的步幅@37,3吐露心聲@42
-211218|白晝夢＊淺眠的安樂夢鄉|5做個幸福的夢@44,4向著未來的夢@41,4和睦相處的夢@45,3欣喜愉悅的夢@42,3無限可能的夢@43
-220101|投影★映照心靈的幻燈機|5幻象的彼岸@48,4點亮理想@46,3結構與協調@47,3面容的話語@0
-220115|巧克力♥甜風輕拂春之祭典|5春日氣息@4,4春日祭典@7,3春日與不變@5,3春日與期待@6
-220129|「SS」篇／1st Stage 衛星|5衛星的北極星@1,5衛星的變革星@11,4衛星的恒星@0,4衛星的新星@8,3剖析衛星@2,3適應衛星@3,3指令衛星@9,3擔心衛星@10
-220212|Wander！黑兔先生夢遊暗境|5純白世界的黑兔@36,4驚慌失措的黑兔@34,3嚴厲斥責的黑兔@35,3默默守望的黑兔@33
-220226|攻克！連結迷宮的阿里阿德涅之線|5連結的阿里阿德涅@26,4米諾陶洛斯的考驗@28,3金色寶箱@25,3攻克迷宮@27
-220312|「SS」篇／2nd Stage 潛水艇|5潛水艇與神明@13,5潛水艇與職責@39,4潛水艇與距離@12,4潛水艇與海難@38,3水灣曲折的潛水艇@14,3滯留不前的潛水艇@15,3試探深淺的潛水艇@16,3接受命令的潛水艇@37
-220326|SHUFFLE×Ring♪邀約的鐘聲|5祈願的捧花@15,4微笑的捧花@37,4喜悅的捧花@42
-220409|「SS」篇／3rd Stage 機密任務|5零號之地與機密@17,5道義人情與機密@49,4提案機密@18,4匯合機密@27,3善惡機密@19,3輔佐機密@20
-220423|芳香＊隱秘的馥鬱芬芳|5清雅芳香@45,4鮮明芳香@43,4優美芳香@44,3明澈芳香@42,3清新芳香@41
-220507|「SS」篇／4th Stage 新世界|5新世界的未來@21,5新世界的神明@46,4新世界與抵觸@22,4新世界與操作@47,3觀察新世界@48,3亡靈新世界@59,3幻影新世界@58
-220521|「SS」篇／5th Stage 沙漠暴風|5協力的沙漠暴風@23,5條件的沙漠暴風@30,4遠程的沙漠暴風@24,4限制的沙漠暴風@29,3鬱憤的沙漠暴風@31,3關照的沙漠暴風@32
-220604|SHUFFLE×月光鏡面球|5月都回憶@18,4月都時光@1,4月都時刻@13
-220618|「SS」篇／6th Stage 聖域|5隱匿的聖域@5,5飛躍的聖域@35,4困惑的聖域@6,4遠程的聖域@33,3實現的聖域@4,3主持的聖域@7,3減速的聖域@36,3樸實的聖域@34
-220702|振翅◆衝破雲霧的堅實舞臺|5沖向雲霧彼端@20,4觀察雲霧動向@19,3雲霧與預感@17,3雲霧與不安@18
-220716|「SS」篇／7th Stage 生死一線|5因緣與矛盾的生死一線@27,5立場與苦惱的生死一線@41,4關鍵時刻的生死一線@25,4一鼓作氣的生死一線@42,3試探的生死一線@26,3進餐生死一線@28,3天秤生死一線@43,3謀劃生死一線@44,3團結生死一線@45
-220730|悠久之鬼◆猩紅萬聖節|5鮮血之月@37,4月之血潮@39,3紅血與月@38,3月之力@3
-220813|深層＊潛藏於心的Beast|5野獸與外交官@32,4野獸與藝術家@31,3野獸與醫生@29,3野獸與男公關@30
-220827|危機！？快刀斬亂麻！忍者團|5忍法・現代化@16,4忍法・穩進主義@14,4忍法・隨意風格@15,3英雄忍法@12,3宣傳忍法@13
-220910|SHUFFLE×靜寂的黑雪|5悠久之死神@44,4凍結之死神@10,4半死神少年@27
-220924|「SS」篇／Final Stage「SS」|5歌唱黎明之紅@4,5穿破烏雲之紅@6,4晴空萬里之紅@5,4溝通橋樑之紅@7,5歌唱破曉之白@17,5照亮黑暗之白@18,4新芽初探之白@19,4波及周圍之白@20
-221008|Focus×取景框中的戀色四季|5回顧四季@3,4收入取景框的四季@2,3四季與職責@1,3四季與夥伴@0
-221022|航海◆擺渡心靈的幻影飛艇|5希望的幻影飛艇@10,4夢想的幻影飛艇@9,3目標與幻影飛艇@8,3歌曲與幻影飛艇@11
-221105|巧克力♥用心點綴的Love Letter|5吐露真心的情書@24,4毫無掩飾的情書@23,3插話情書@25,3引導情書@29
-221119|Shine▲多面體的三束光芒|5注目克拉@47,4得意克拉@48,3誘導克拉@46,3激發克拉@49
-221203|萌芽＊時光荏苒的艾爾米塔什|5沉寂封鎖的標本盒@22,4喚醒靈魂的標本盒@21,3人偶與餐食@34,3人偶的暗示@43
-221217|初綻＊轉瞬即逝的春日良宵|5櫻色之夜@27,4春風之夜@49,3夜之宴@28,3夜之歌@23
-221231|SHUFFLE×Easter to you☆|5活潑的兔子@5,4毛茸茸的兔子@8,4微笑的兔子@16
-230114|追憶＊變彩奏響的助奏樂章|5高舉光彩的碎片@11,5尋求光彩的碎片@26,4全新光彩的碎片@18,4相遇光彩的碎片@20,3延續與光彩的碎片@17,3機會與光彩的碎片@19
-230128|Attack！孤軍奮戰的VS GAME|5遊戲與真實@2,4遊戲與現實@1,3遊戲觀戰@0,3遊戲聲援@3
-230211|祝辭*指尖奏響的新娘之光|5祝福的新娘@30,4溫暖的新娘@32,3協助的新娘@29,3變化的新娘@31
-230225|光明◆仰望天空的三光鳥|5朝新目標努力的新星@39,4感同身受守望的月亮@37,3給予支持鼓勵的太陽@38,3領先飛行的小鳥@33
-230311|分立夢之咲/架起希望的七夕祭|5七夕與仰望的天空@32,5七夕與祈禱的天空@45,4於七夕呐喊之歌@31,4享受七夕的夜晚@44,3七夕與企劃書@3,3七夕與超自然@22,3七夕與心願@36,3七夕與勢力@41
-230325|船上之旅！與大海相遇的遊輪|5相遇的遊輪@46,4隨機應變的遊輪@47,3魔法的遊輪@48,3蝴蝶與遊輪@21
-230408|夏風！于異國閃耀的燦爛陽光|5異國的燦爛陽光@42,4休假的燦爛陽光@41,4勝負的燦爛陽光@43,3抵抗燦爛陽光@44,3挑戰燦爛陽光@45
-230422|激戰夢之咲/彰顯存在的體育祭！|5產生困惑的體育祭@9,5積極樂觀的體育祭@35,4部署計畫的體育祭@2,4展示特技的體育祭@48,3興奮的體育祭@0,3第一次體育祭@8,3人數眾多的體育祭@10,3有利的體育祭@24
-230506|SHUFFLE×烈火舞鬥祭|5宿於拳中之炎@38,4鬥魂之炎@14,4勇壯之炎@32
-230520|Fantasy♠撲克士兵夢游暗境|5決心之牌@8,4凝視之牌@10,3共鳴之牌@9,3回顧之牌@11
-230603|流浪夢之咲／前往異國的修學旅行|5大地與大陸@15,5大地與太陽@36,4大地與旅途@14,4大地與異國@34,3殘酷的大地@6,3分歧的大地@23,3變化的大地@35,3自由的大地@48
-230617|朦朧幻影＊鬼魅萬聖節|5鬼魅的現象@7,4鬼魅的體驗@6,3為鬼魅傾注心血@4,3觀察鬼魅@5
-230701|惡作劇之心◆蜘蛛萬聖節|5恐慌蜘蛛@27,4甘露蜘蛛@28,3惡作劇蜘蛛@25,3交遊蜘蛛@26
-230715|SHUFFLE×小憩一杯與咖啡館|5親近的BLEND@47,4小憩的BLEND@31,4新鮮的BLEND@41
-230729|誓願夢之咲／最後的七大不可思議與星曜祭|5羈絆的星曜祭@16,5神秘的星曜祭@10,4共鳴與星曜祭@39,4魔法與星曜祭@46,3對等的星曜祭@7,3鼓舞的星曜祭@14,3華麗的星曜祭@22,3聲援星曜祭@45
-230812|SHUFFLE×未知的平安夜與無限潛力！|5以火引燃幹勁@25,4感性之火@7,4激動之火@0
-230826|Vision＊描繪新景色的NEW COLOR|5全新色彩的景色@49,4點綴回憶的景色@45,3施加魔法的景色@46,3引發奇跡的景色@47
-230909|職場人士☆人生道路全新啟程GO！|5朝未來的自己啟程！@34,4探尋可能性的啟程@33,3朝社會啟程@35,3朝職場啟程@36
-230923|彩星！包容一切的the Universe|5鬥爭無限@14,4奔走無限@16,4共鬥無限@12,3愚弄無限@15,3回想無限@13
-231007|巧克力◆特別的一顆Rouge&Ruby|5鎖定目標的一顆@19,4互相溝通的一顆@20,3暗含希冀的一顆@17,3懷抱愛意的一顆@18
-231021|獨創◆先行之機械回廊|5機械回廊的造物主@22,4機械回廊的破壞者@21,3機械回廊的魔力@2,3機械回廊的夢境@48
-231104|波瀾壯闊的夢之前方／與你並肩的畢業典禮|5夢之前方的熱情@1,5夢之前方的光彩@0,4夢之前方的情報@2,4夢之前方的信賴@3,3夢之前方的強大@32,3夢之前方的活法@39,3夢之前方的幸福@44,3夢之前方的魔法@46
-231118|感謝之儀！湧落往復的Big Ocean|5挑戰Big Ocean@23,4超越Big Ocean@24,3前進Big Ocean@14,3投身Big Ocean@31
-231202|Origin★歌唱星空的Altered|5願望的原點@29,5故事的原點@4,4變化的原點@13,4創造的原點@21,4掌握的原點@17
-231216|一滴＊選出特別的Mad Party夢遊暗境|5美夢成真的Mad Party@43,4在旁守望的Mad Party@42,4活躍積極的Mad Party@44,3統率全域的Mad Party@41,3增色添彩的Mad Party@45
-231230|新郎修行？／婚禮進行曲！|5熱血沸騰的新郎修行@12,5決心堅定的新郎修行@20,4溫文爾雅的新郎修行@11,4歡欣雀躍的新郎修行@17,3體貼周到的新郎修行@7,3輕鬆愉快的新郎修行@2,3天馬行空的新郎修行@21
-240113|大富翁之旅！BGM是NUMBER EIGHT！|5承載夢想的NUMBER@25,4強人所難的NUMBER@26,3旅途夥伴的NUMBER@27,3盡情享受的NUMBER@28
-240127|無限大★我們的可能性平行世界|5正牌的可能性@35,4最棒的可能性@36,3發言的可能性@33,3前進的可能性@34
-240210|喜愛之物☆滿當當的熱帶天堂|5悠星天堂@15,4個性天堂@16,4新生天堂@13,3達成天堂@14,3繁盛天堂@12
-240224|美食對決／漂流？無人荒島|5探索無人荒島@28,5獲得無人荒島@33,4對抗無人荒島@3,4才略無人荒島@29,3冒險無人荒島@0,3誤算無人荒島@23,3強行無人荒島@49
-240309|守護者◆瞳與最終任務|5黎明的守護者@49,4歸路的守護者@27,3企劃的支援者@19,3守護的協助者@41
-240323|蒼海＊閃耀真實的ATLANTIS|5蒼海的王冠@6,4蒼海的小丑@5,3蒼海的支配者@4,3蒼海的照顧者@7
-240406|Remplacer＊解語人偶與存在之理|5解語戀愛物語@21,4解語藝術家@22,3轉變的友情@33,3轉變的職責@38
-240420|解・謎／公寓大逃脱|5月光大逃脫@31,5勝利大逃脫@41,4機智大逃脫@15,4誘惑大逃脫@30,3直覺大逃脫@36,3構思大逃脫@34,3聰明大逃脫@37
-240504|表裡◆Lies和Truth的2×2|5通往表舞臺的後門@24,4表現的作弊招數@23,3表裡相反的表情@17,3幕後意見的表明@19
-240518|夜幕漸明＊森羅萬聖|5永恆森羅萬聖@11,4信條森羅萬聖@8,3敬仰森羅萬聖@9,3恩情森羅萬聖@10
-240601|全力對決／華麗爭鋒之夜|5全力華麗爭鋒之夜@3,5月光華麗爭鋒之夜@44,4實力華麗爭鋒之夜@7,4正經華麗爭鋒之夜@34,3活躍華麗爭鋒之夜@6,3交情華麗爭鋒之夜@22,3流麗華麗爭鋒之夜@45
-240615|分歧點＊憧憬的模樣與FLASHBACK|5看穿一切的道路@29,4毫不動搖的道路@31,3逐漸改變的道路@30,3想要守護的道路@32
-240629|昇華＊天地鳴動的盛大舞臺|5天下無雙的盛大舞臺@37,4與天同闊的盛大舞臺@38,3輝映蒼天的盛大舞臺@39,3愛唱反調之人的共鳴@31
-240713|禮物★為了孩子們準備的Xday！|5執行計畫的Xday@1,4追憶往昔的Xday@0,3發現的Xday@2,3成長的Xday@3
-240727|互相試探的擲點／雙六棋盤戰|5戰略的棋盤@19,5計策的棋盤@46,4博弈的棋盤@25,4命運的棋盤@49,3挑戰的棋盤@24,3突破的棋盤@45,3注視的棋盤@47
-240810|Reverb★橫渡海平線的光耀海星|5成真之夢的星星@13,4高歌之夜的星星@14,4祈願之海的星星@12,3傳達之島的星星@15,3關懷之心的星星@16
-240824|巧克力△雙眸中的糖果屋|5電腦糖果@48,4想像糖果@47,3空間糖果@46,3匿名糖果@34
-240907|想要回應的心意／圓圓的梅花雪花|5春色籠罩的梅花@10,5絢爛盛放的梅花@34,4記憶萌芽的梅花@2,4花蕾綻放的梅花@32,3宣告春天的梅花@1,3花期已至的梅花@9,3悉數綻放的梅花@35
-240921|前往樂園＊無垢心願的ABSOLUTE|5樂園的嚮導@17,4樂園的看守@19,3樂園的理想@18,3樂園的進化@20
-241005|戴冠◆決意的GAMBIT|5金色的王冠@41,4黃昏的王冠@42,4優美的王冠@45,3信念的王冠@43,3世界的王冠@44
-241019|雙頭×作派／DRAGON'S HEAD|5熱血之龍@14,5剛勇之龍@38,4奮戰之龍@4,4拼命之龍@35,3耿直之龍@8,3邁進之龍@31,3躍然之龍@32
-241102|Answer★與星相輝的MATRIX|5追尋目標的星星@8,5引導前路的星星@25,4保持本色的星星@10,4坦露心聲的星星@28
-241116|SHUFFLE×低語EVIL TELEPHONE|5黎明EVIL@46,4強者EVIL@23,4引誘EVIL@34
-241130|資格挑戰會 VS PRINCESS -First piece-|5翩然起舞的舞會@3,5音色妝點的舞會@42,4開啟冒險的舞會@50,4如夢似幻的舞會@53,3輝煌耀眼的舞會@0,3美妙動人的舞會@41
-241214|羅曼史★寄情於歌SWING NIGHT|5攜手之NIGHT@32,4救贖之NIGHT@29,3策略之NIGHT@30,3隨性之NIGHT@31
-241228|心靈之音＊牽繫二人的天音色|5牽繫二人的心意@23,4牽繫二人的音色@24,3牽繫二人的角色@21,3牽繫二人的樂器@26
-250111|資格挑戰會 VS GOURMET -Second piece-|5熱情洋溢的美食街@12,5發展階段的美食街@36,4可口時期的美食街@18,4新鮮清爽的美食街@52,3樂在其中的美食街@10,3發揮本事的美食街@44
-250125|夏日香氣！黃色的盛夏絢光|5愛意絢光@9,4青雲絢光@8,3旋律絢光@10,3探訪絢光@11
-250208|SHUFFLE×永恆的迷途者敘事曲|5深奧的迷途者@7,4傳承的迷途者@29,4戒律的迷途者@49
-250222|資格挑戰會 VS AUDIENCE -Third piece-|5振奮的雙雞塔@5,5高歌的雙雞塔@43,4練達的雙雞塔@8,4強烈的雙雞塔@40,3機緣的雙雞塔@37,3思忖的雙雞塔@33
-250308|夜遊★幻歌泡影瞬祭禮|5泡影的眩惑@26,4泡影的關係@27,3泡影的騷動@25,3泡影的慶典@28
-250322|疾馳◆逐獵・柴郡貓夢遊荒境|5狂野・勇氣@14,4狂野・道路@16,4狂野・指導@13,3狂野・移動@15,3狂野・駕駛@12
-250405|資格挑戰會 VS GLADIATOR -Fourth piece-|5決斷的鬥技場@20,5本心的鬥技場@48,4呼應的鬥技場@23,4無心的鬥技場@51,3爆發的鬥技場@19,3聯同的鬥技場@24
-250503|forgotten＊尚未讀完的童話故事|5寓言童話故事@4,4夢想童話故事@6,3空想童話故事@5,3構想童話故事@7
-250517|遠吠之森★狼人萬聖節|5狼人的真心@49,4狼人的對立@39,3狼人的擔心@12,3狼人的動向@30
-250531|Build！滿載理想的FREEDOM！|5FREEDOM的頂點@2,4FREEDOM的光輝@0,3FREEDOM的智慧@1,3FREEDOM的攻略@3
-250614|消融心結＊回憶的白雪公主|5童話・白@53,4挑戰・白@50,3邏輯・白@51,3抒情・白@52
-250628|OVER★蹦跳飛越HRCN!|5挑戰HARD ROCK@33,4滿足HARD ROCK@36,3協助HARD ROCK@35,3緊張HARD ROCK@34
-250712|浮雲＊照耀翔裝的華月傳|5革命的華月傳@37,4決心的華月傳@38,3較量的華月傳@39,3跳躍的華月傳@40
-250726|進化時刻！向宇宙進發繁星轟鳴|5懷夢的轟鳴@22,4拾星的轟鳴@21,3監守的轟鳴@17,3幫助的轟鳴@20
-250809|試戀◆循序漸舞LOVE COLLECTOR|5LOVE COLLECTOR@45,4誠實的LOVE@41,4甜蜜的LOVE@44,3奔放的LOVE@42,3不變的LOVE@43
-250823|繽紛★輝映世界的群星|5往太陽全力飛翔之星@12,4朝夢想道路前進之星@43
-250906|實現＊第2次許下的Wish|5心願實現的瞬間@47,4心願揭示的緣分@46,3心願指引的未來@48,3心願的幕後一面@4
-250920|SHUFFLE×墮天使的晚宴|5墮天使的擺佈@16,4墮天使的自由@35
-251004|Slither◆銜尾蛇與地底巢穴|5無限的欲望@19,4完滿的未來@17,3永續的祈禱@18,3再生的圓環@20
-251101|【MEGA STREAM】篇／PREQUEL：METAMORPHOSE|5四天王的魅力@6,5四天王的未來@29,4四天王的博弈@25,4四天王的自信@49,3強者的應援@5,3新人的應援@51
-251115|感謝慶典★與你相遇的HAPPY ANNIVERSARY|5一往無前的紀念日@1,4彼此分享的紀念日@3,3掀起波瀾的紀念日@0,3傳達心意的紀念日@2
-251129|【MEGA STREAM】篇／STREAM1：Sailing Ceremony|5閃耀的啟航儀式@0,5命運的啟航儀式@50,4推進的啟航儀式@12,4隆重的啟航儀式@37,3合謀的啟航儀式@30,3改善的啟航儀式@33
-251213|感謝慶典＊紡織緣分的World Switching|5相連接的次元與世界@46,4引領而出的空想世界@48,3思念而生的牽絆世界@47,3千變萬化的未知世界@51
-251227|感謝慶典！互許極致的PAIRING|5同款的PAIRING@28,4誓言的PAIRING@26,3期待的PAIRING@25,3想念的PAIRING@27
-260110|感謝慶典★彼此凝視winkWINK|5感謝的WINK@24,4笑容的WINK@23,3協助的wink@30,3代理的wink@43
-260124|感謝慶典！沉眠於幻影的Velvet Ship|5幽靈船的船長@30,4幽靈船的秘密@29,3幽靈船的航線@31,3幽靈船的去向@32
-260207|SHUFFLE×夏戀漣漪|5令人難忘的夏天@13,4清爽宜人的夏天@24,4清涼愜意的夏天@43
-260221|【MEGA STREAM】篇／STREAM2：Athletic Atmos|5PARADOX BUNNY@21,5FEARLESS BUNNY@44,4VIBRANT BUNNY@13,4THRILLED BUNNY@28,3UNITY BUNNY@3,3DEFY BUNNY@22
-260307|感謝慶典！傳達心聲的RaRaRa＊Station|5RaRaRa＊Realization@35,4RaRaRa＊Mission@34,3RaRaRa＊Question@33,3RaRaRa＊Action@36
-260404|感謝慶典♥魔法獨角獸與HEART相會|5獨角獸的笑容@51,4獨角獸的天真@52,3獨角獸的挑戰@50,3獨角獸的相遇@53
-260418|感謝慶典◇破繭成蝶夢遊荒境|5追求自由的蝴蝶@39,4刻印理想的蝴蝶@40,3凜然而生的蝴蝶@37,3飛越荒野的蝴蝶@38
-260502|【MEGA STREAM】篇／STREAM3：Inferno Influence|5高難絕技的表演者@19,5怪物般的表演者@52,4絕妙的表演者@9,4驚豔的表演者@42,3奇技的表演者@7,3驚歎的表演者@53
-260516|感謝慶典＊互訴愛之真理|5無法隱藏的真相@18,4正面回應的真相@20,3傳達的真相@17,3感受的真相@19
-260530|SHUFFLE×熊熊Q援！|5加油加油Q援@33,4即刻奔赴Q援@6,4由此開始Q援@2
-260613|感謝慶典☆點亮心燈OVERFLOW！|5點亮正義之光@12,4點亮努力之光@14,4點亮慈愛之光@15,3點亮希望之光@16,3點亮神秘之光@13
-260627|感謝慶典◇針尖編紡的Rewinds|5熱情的針尖@21,4記憶的針尖@22,3縫補修復的關係@45,3難解難分的關係@47
-260711|【MEGA STREAM】篇／STREAM4：Dynamic Diamond|5Diamond的希望@2,5Diamond的野心@31,4Diamond的決心@10,4Diamond的志氣@43,3Diamond的良機@26,3Diamond的期待@40
-260725|感謝慶典♪相約共奏天上世界的Musica|5心潮澎湃的Musica@7,4響徹雲霄的Musica@5,3盈滿喜悅的Musica@4,3心意交織的Musica@6
-260808|感謝慶典＊寫下心底的字字句句|5想要傳達的字字句句@10,4奉獻的字字句句@11,3相信的字字句句@8,3滿溢的字字句句@9
-260822|【MEGA STREAM】篇／STREAM LAST：Mainstream Megasphere|5盡染世界的牽絆@1,5感受自由的牽絆@25,4實現未來的牽絆@38,4收集可能性的牽絆@45
-260905|感謝慶典☆萬物迴圈Orbit|5往復以至的未來@49,4往復以至的期待@36,3往復以至的希望@47,3往復以至的次序@29
-260919|Chewing◆留下咬痕BUBBLE GUM DANCE|5雀躍的BUBBLE GUM@54,4戰略的BUBBLE GUM@55,3甘甜的BUBBLE GUM@57,3意外的BUBBLE GUM@56`;
+// 每行一場活動：台服開始日|活動名稱|星級+卡名@偶像編號|灰機 wiki 頁面（看卡圖用）
+const MEMO=`210212|新星團★閃耀的BIGBANG!|5新星的舞臺@0,4新星的立場@3,3新星的士氣@1,3新星的方案@2|新星团★闪耀的BIGBANG！
+210227|SHUFFLE×戀愛的√是AtoZ|5困惑AtoZ@30,4美味AtoZ@28,4圖謀AtoZ@46|SHUFFLE×恋爱的√是AtoZ
+210313|心靈交錯/汽車展覽會|5正義的汽車展覽會@14,5前進的汽車展覽會@8,4奉獻的汽車展覽會@16,4幽微的汽車展覽會@10,3守望的汽車展覽會@12,3心意與汽車展覽會@13,3主動的汽車展覽會@15,3氣勢的汽車展覽會@9,3祈願與汽車展覽會@11|心灵交错／汽车展览会
+210327|春雷×謳歌的暴風雨|5歡聲笑語的春日風暴@5,4平靜愜意的春日一天@4,3悠緩舒適的春天@6,3晴朗透徹的春天@7|春雷＊讴歌的暴风雨
+210410|傾軋◆內部樂園征服戰爭|5太陽的陰霾@18,4不同的一面@17,3照看與追隨@20,3掌握與意料之外@19|倾轧◆内部乐园征服战争
+210424|恭候光臨/午夜俱樂部|5迷惘與午夜遊戲@24,5大人的午夜遊戲@25,4小孩的午夜遊戲@23,4真相與午夜遊戲@26,3意願與午夜遊戲@27,3硬來的午夜遊戲@28,3午夜遊戲匯合@20,3午夜遊戲監護人@22|恭候光临／午夜俱乐部
+210508|再啟程＊展現成長蹦跳擊掌！|5愛心兔子@33,4愛心朋友@35,3愛心力量@36,3愛心歌曲@34|再启程＊展现成长蹦跳击掌！
+210522|溫故知新/繼承的御前比武|5挑戰的比武@37,5繼承的比武@29,4爭鬥的比武@38,4較量的比武@32,3陪同的比武@30,3角力的比武@31,3劍技的比武@39,3委托的比武@49|温故知新／继承的御前比武
+210605|新秀登場！覺醒時分的暗夜行路|5綠色眼眸的制裁者@49,4紫色眼眸的制裁者@27,3天假其便的承接者@39,3被盯上的作曲家@42|新秀登场！觉醒时分的暗夜行路
+210619|踏向前方／心鄰之扉|5邁進的前方，幸福之路@47,5踏向的前方，世界的未知@42,4獲知未知的前方@48,4堅持前進的道路@43,3指示路途的道標@46,3重新解讀道路@44,3穩健的路程@45,3選擇的道路@41|踏向前方／心邻之扉
+210703|降臨！開始編織的永無之島|5走向永恆的藝術@21,4漫長遙遠的藝術@22,3娛樂的藝術@5,3自由的藝術@17|降临！开始编织的永无之岛
+210717|陽炎◆夏日餘影與熾熱極限|5熾熱夏日與記憶@28,4熾熱夏日與意圖@25,3熾熱的研究@26,3熾熱的調侃@27|阳炎◆夏日余影与炽热极限
+210731|銀幕死鬥的/桃源鄉偶像拳|5桃源鄉的經歷@2,5偶像心中的激情@7,4炮灰的情感@1,4女主角的體驗@6,3高手的工作@0,3兒時玩伴的糾葛@3,3幕後黑手的計畫@4,3師父的期待@5|银幕死斗的／桃源乡偶像拳
+210814|傾羨♦小小雛翼的飛羽輕觸|5在觸手可及的距離@9,4飛翼擔負的重任@11,3自我成長@8,3挑戰不擅長之事@10|倾羡♦小小雏翼的飞羽轻触
+210828|Howl！燃燒靈魂的不夜城|5獨狼搖滾@31,4驚濤搖滾@30,3老練搖滾@29,3同胞搖滾@32|Howl！燃烧灵魂的不夜城
+210911|綜藝節目與雙人組/搗蛋鬼時間！|5忍耐異乎尋常時間@19,5天然性格奮鬥時間@34,4難以回答問題時間@20,4自成一派開心時間@36,3全面分析時間@17,3我行我素時間@18,3順利推進時間@35,3命中註定時間@33|综艺节目与双人组／捣蛋鬼时间！
+210925|SHUFFLE×夜之帷帳與午夜執事|5六點的馬丁@43,4三點的米迪@26,4時鐘@33|SHUFFLE×夜之帷帐与午夜执事
+211009|SHUFFLE×白雪精靈的MerryXmas|5桃色結晶@6,4宙色結晶@48|SHUFFLE×白雪精灵的MerryXmas
+211023|變身！星星相系的彗星秀|5流星與紅色的決心@12,4流星與大家@13,4流星與自己的心聲@15,3流星與最初的顏色@14,3流星與能做到的事@16|变身！星星相系的彗星秀
+211106|跨越！交相共鳴的雙子爭峰|5雙峰相連之頂點@23,4雙峰相疊之頂端@24,3二人應對@8,3二人商討@30|跨越！交相共鸣的双子争峰
+211120|秘寶揭密／古董奇譚|5圓滿達成奇譚@22,5結伴同行奇譚@27,4揭露奇譚@21,4隱匿奇譚@49,3家族奇譚@1,3歷史奇譚@17|秘宝揭密／古董奇谭
+211204|出戰！盡顯傲骨天下布武|5迷茫中邁出的一步@38,4心靈重合邁進的腳步@39,3辨明前進的步幅@37,3吐露心聲@42|出战！尽显傲骨天下布武
+211218|白晝夢＊淺眠的安樂夢鄉|5做個幸福的夢@44,4向著未來的夢@41,4和睦相處的夢@45,3欣喜愉悅的夢@42,3無限可能的夢@43|白昼梦＊浅眠的安乐梦乡
+220101|投影★映照心靈的幻燈機|5幻象的彼岸@48,4點亮理想@46,3結構與協調@47,3面容的話語@0|投影★映照心灵的幻灯机
+220115|巧克力♥甜風輕拂春之祭典|5春日氣息@4,4春日祭典@7,3春日與不變@5,3春日與期待@6|巧克力♥甜风轻拂春之祭典
+220129|「SS」篇／1st Stage 衛星|5衛星的北極星@1,5衛星的變革星@11,4衛星的恒星@0,4衛星的新星@8,3剖析衛星@2,3適應衛星@3,3指令衛星@9,3擔心衛星@10|「SS」篇／1st Stage卫星
+220212|Wander！黑兔先生夢遊暗境|5純白世界的黑兔@36,4驚慌失措的黑兔@34,3嚴厲斥責的黑兔@35,3默默守望的黑兔@33|Wander！黑兔先生梦游暗境
+220226|攻克！連結迷宮的阿里阿德涅之線|5連結的阿里阿德涅@26,4米諾陶洛斯的考驗@28,3金色寶箱@25,3攻克迷宮@27|攻克！连结迷宫的阿里阿德涅之线
+220312|「SS」篇／2nd Stage 潛水艇|5潛水艇與神明@13,5潛水艇與職責@39,4潛水艇與距離@12,4潛水艇與海難@38,3水灣曲折的潛水艇@14,3滯留不前的潛水艇@15,3試探深淺的潛水艇@16,3接受命令的潛水艇@37|「SS」篇／2nd Stage潜水艇
+220326|SHUFFLE×Ring♪邀約的鐘聲|5祈願的捧花@15,4微笑的捧花@37,4喜悅的捧花@42|SHUFFLE×Ring♪邀约的钟声
+220409|「SS」篇／3rd Stage 機密任務|5零號之地與機密@17,5道義人情與機密@49,4提案機密@18,4匯合機密@27,3善惡機密@19,3輔佐機密@20|「SS」篇／3rd Stage机密任务
+220423|芳香＊隱秘的馥鬱芬芳|5清雅芳香@45,4鮮明芳香@43,4優美芳香@44,3明澈芳香@42,3清新芳香@41|芳香＊隐秘的馥郁芬芳
+220507|「SS」篇／4th Stage 新世界|5新世界的未來@21,5新世界的神明@46,4新世界與抵觸@22,4新世界與操作@47,3觀察新世界@48,3亡靈新世界@59,3幻影新世界@58|「SS」篇／4th Stage新世界
+220521|「SS」篇／5th Stage 沙漠暴風|5協力的沙漠暴風@23,5條件的沙漠暴風@30,4遠程的沙漠暴風@24,4限制的沙漠暴風@29,3鬱憤的沙漠暴風@31,3關照的沙漠暴風@32|「SS」篇／5th Stage沙漠暴风
+220604|SHUFFLE×月光鏡面球|5月都回憶@18,4月都時光@1,4月都時刻@13|SHUFFLE×月光镜面球
+220618|「SS」篇／6th Stage 聖域|5隱匿的聖域@5,5飛躍的聖域@35,4困惑的聖域@6,4遠程的聖域@33,3實現的聖域@4,3主持的聖域@7,3減速的聖域@36,3樸實的聖域@34|「SS」篇／6th Stage圣域
+220702|振翅◆衝破雲霧的堅實舞臺|5沖向雲霧彼端@20,4觀察雲霧動向@19,3雲霧與預感@17,3雲霧與不安@18|振翅◆冲破云雾的坚实舞台
+220716|「SS」篇／7th Stage 生死一線|5因緣與矛盾的生死一線@27,5立場與苦惱的生死一線@41,4關鍵時刻的生死一線@25,4一鼓作氣的生死一線@42,3試探的生死一線@26,3進餐生死一線@28,3天秤生死一線@43,3謀劃生死一線@44,3團結生死一線@45|「SS」篇／7th Stage生死一线
+220730|悠久之鬼◆猩紅萬聖節|5鮮血之月@37,4月之血潮@39,3紅血與月@38,3月之力@3|悠久之鬼◆猩红万圣节
+220813|深層＊潛藏於心的Beast|5野獸與外交官@32,4野獸與藝術家@31,3野獸與醫生@29,3野獸與男公關@30|深层＊潜藏于心的Beast
+220827|危機！？快刀斬亂麻！忍者團|5忍法・現代化@16,4忍法・穩進主義@14,4忍法・隨意風格@15,3英雄忍法@12,3宣傳忍法@13|危机！？快刀斩乱麻！忍者团
+220910|SHUFFLE×靜寂的黑雪|5悠久之死神@44,4凍結之死神@10,4半死神少年@27|SHUFFLE×静寂的黑雪
+220924|「SS」篇／Final Stage「SS」|5歌唱黎明之紅@4,5穿破烏雲之紅@6,4晴空萬里之紅@5,4溝通橋樑之紅@7,5歌唱破曉之白@17,5照亮黑暗之白@18,4新芽初探之白@19,4波及周圍之白@20|「SS」篇／Final Stage「SS」
+221008|Focus×取景框中的戀色四季|5回顧四季@3,4收入取景框的四季@2,3四季與職責@1,3四季與夥伴@0|Focus×取景框中的恋色四季
+221022|航海◆擺渡心靈的幻影飛艇|5希望的幻影飛艇@10,4夢想的幻影飛艇@9,3目標與幻影飛艇@8,3歌曲與幻影飛艇@11|航海◆摆渡心灵的幻影飞艇
+221105|巧克力♥用心點綴的Love Letter|5吐露真心的情書@24,4毫無掩飾的情書@23,3插話情書@25,3引導情書@29|巧克力♥用心点缀的Love Letter
+221119|Shine▲多面體的三束光芒|5注目克拉@47,4得意克拉@48,3誘導克拉@46,3激發克拉@49|Shine▲多面体的三束光芒
+221203|萌芽＊時光荏苒的艾爾米塔什|5沉寂封鎖的標本盒@22,4喚醒靈魂的標本盒@21,3人偶與餐食@34,3人偶的暗示@43|萌芽＊时光荏苒的艾尔米塔什
+221217|初綻＊轉瞬即逝的春日良宵|5櫻色之夜@27,4春風之夜@49,3夜之宴@28,3夜之歌@23|初绽＊转瞬即逝的春日良宵
+221231|SHUFFLE×Easter to you☆|5活潑的兔子@5,4毛茸茸的兔子@8,4微笑的兔子@16|SHUFFLE×Easter to you☆
+230114|追憶＊變彩奏響的助奏樂章|5高舉光彩的碎片@11,5尋求光彩的碎片@26,4全新光彩的碎片@18,4相遇光彩的碎片@20,3延續與光彩的碎片@17,3機會與光彩的碎片@19|追忆＊变彩奏响的助奏乐章
+230128|Attack！孤軍奮戰的VS GAME|5遊戲與真實@2,4遊戲與現實@1,3遊戲觀戰@0,3遊戲聲援@3|Attack！孤军奋战的VS GAME
+230211|祝辭*指尖奏響的新娘之光|5祝福的新娘@30,4溫暖的新娘@32,3協助的新娘@29,3變化的新娘@31|祝辞*指尖奏响的新娘之光
+230225|光明◆仰望天空的三光鳥|5朝新目標努力的新星@39,4感同身受守望的月亮@37,3給予支持鼓勵的太陽@38,3領先飛行的小鳥@33|光明◆仰望天空的三光鸟
+230311|分立夢之咲/架起希望的七夕祭|5七夕與仰望的天空@32,5七夕與祈禱的天空@45,4於七夕呐喊之歌@31,4享受七夕的夜晚@44,3七夕與企劃書@3,3七夕與超自然@22,3七夕與心願@36,3七夕與勢力@41|分立梦之咲／架起希望的七夕祭
+230325|船上之旅！與大海相遇的遊輪|5相遇的遊輪@46,4隨機應變的遊輪@47,3魔法的遊輪@48,3蝴蝶與遊輪@21|船上之旅！与大海相遇的游轮
+230408|夏風！于異國閃耀的燦爛陽光|5異國的燦爛陽光@42,4休假的燦爛陽光@41,4勝負的燦爛陽光@43,3抵抗燦爛陽光@44,3挑戰燦爛陽光@45|夏风！于异国闪耀的灿烂阳光
+230422|激戰夢之咲/彰顯存在的體育祭！|5產生困惑的體育祭@9,5積極樂觀的體育祭@35,4部署計畫的體育祭@2,4展示特技的體育祭@48,3興奮的體育祭@0,3第一次體育祭@8,3人數眾多的體育祭@10,3有利的體育祭@24|激战梦之咲／彰显存在的体育祭！
+230506|SHUFFLE×烈火舞鬥祭|5宿於拳中之炎@38,4鬥魂之炎@14,4勇壯之炎@32|SHUFFLE×烈火舞斗祭
+230520|Fantasy♠撲克士兵夢游暗境|5決心之牌@8,4凝視之牌@10,3共鳴之牌@9,3回顧之牌@11|Fantasy♠扑克士兵梦游暗境
+230603|流浪夢之咲／前往異國的修學旅行|5大地與大陸@15,5大地與太陽@36,4大地與旅途@14,4大地與異國@34,3殘酷的大地@6,3分歧的大地@23,3變化的大地@35,3自由的大地@48|流浪梦之咲／前往异国的修学旅行！
+230617|朦朧幻影＊鬼魅萬聖節|5鬼魅的現象@7,4鬼魅的體驗@6,3為鬼魅傾注心血@4,3觀察鬼魅@5|朦胧幻影＊鬼魅万圣节
+230701|惡作劇之心◆蜘蛛萬聖節|5恐慌蜘蛛@27,4甘露蜘蛛@28,3惡作劇蜘蛛@25,3交遊蜘蛛@26|恶作剧之心◆蜘蛛万圣节
+230715|SHUFFLE×小憩一杯與咖啡館|5親近的BLEND@47,4小憩的BLEND@31,4新鮮的BLEND@41|SHUFFLE×小憩一杯与咖啡馆
+230729|誓願夢之咲／最後的七大不可思議與星曜祭|5羈絆的星曜祭@16,5神秘的星曜祭@10,4共鳴與星曜祭@39,4魔法與星曜祭@46,3對等的星曜祭@7,3鼓舞的星曜祭@14,3華麗的星曜祭@22,3聲援星曜祭@45|誓愿梦之咲／最后的七大不可思议与星曜祭
+230812|SHUFFLE×未知的平安夜與無限潛力！|5以火引燃幹勁@25,4感性之火@7,4激動之火@0|SHUFFLE×未知的平安夜与无限潜力！
+230826|Vision＊描繪新景色的NEW COLOR|5全新色彩的景色@49,4點綴回憶的景色@45,3施加魔法的景色@46,3引發奇跡的景色@47|Vision＊描绘新景色的NEW COLOR
+230909|職場人士☆人生道路全新啟程GO！|5朝未來的自己啟程！@34,4探尋可能性的啟程@33,3朝社會啟程@35,3朝職場啟程@36|职场人士☆人生道路全新启程GO！
+230923|彩星！包容一切的the Universe|5鬥爭無限@14,4奔走無限@16,4共鬥無限@12,3愚弄無限@15,3回想無限@13|彩星！包容一切的the Universe
+231007|巧克力◆特別的一顆Rouge&Ruby|5鎖定目標的一顆@19,4互相溝通的一顆@20,3暗含希冀的一顆@17,3懷抱愛意的一顆@18|巧克力◆特别的一颗Rouge&Ruby
+231021|獨創◆先行之機械回廊|5機械回廊的造物主@22,4機械回廊的破壞者@21,3機械回廊的魔力@2,3機械回廊的夢境@48|独创◆先行之机械回廊
+231104|波瀾壯闊的夢之前方／與你並肩的畢業典禮|5夢之前方的熱情@1,5夢之前方的光彩@0,4夢之前方的情報@2,4夢之前方的信賴@3,3夢之前方的強大@32,3夢之前方的活法@39,3夢之前方的幸福@44,3夢之前方的魔法@46|波澜壮阔的梦之前方／与你并肩的毕业典礼
+231118|感謝之儀！湧落往復的Big Ocean|5挑戰Big Ocean@23,4超越Big Ocean@24,3前進Big Ocean@14,3投身Big Ocean@31|感谢之仪！涌落往复的Big Ocean
+231202|Origin★歌唱星空的Altered|5願望的原點@29,5故事的原點@4,4變化的原點@13,4創造的原點@21,4掌握的原點@17|Origin★歌唱星空的Altered
+231216|一滴＊選出特別的Mad Party夢遊暗境|5美夢成真的Mad Party@43,4在旁守望的Mad Party@42,4活躍積極的Mad Party@44,3統率全域的Mad Party@41,3增色添彩的Mad Party@45|一滴＊选出特别的Mad Party梦游暗境
+231230|新郎修行？／婚禮進行曲！|5熱血沸騰的新郎修行@12,5決心堅定的新郎修行@20,4溫文爾雅的新郎修行@11,4歡欣雀躍的新郎修行@17,3體貼周到的新郎修行@7,3輕鬆愉快的新郎修行@2,3天馬行空的新郎修行@21|新郎修行？／婚礼进行曲！
+240113|大富翁之旅！BGM是NUMBER EIGHT！|5承載夢想的NUMBER@25,4強人所難的NUMBER@26,3旅途夥伴的NUMBER@27,3盡情享受的NUMBER@28|大富翁之旅！BGM是NUMBER EIGHT
+240127|無限大★我們的可能性平行世界|5正牌的可能性@35,4最棒的可能性@36,3發言的可能性@33,3前進的可能性@34|无限大★我们的可能性平行世界
+240210|喜愛之物☆滿當當的熱帶天堂|5悠星天堂@15,4個性天堂@16,4新生天堂@13,3達成天堂@14,3繁盛天堂@12|喜爱之物☆满当当的热带天堂
+240224|美食對決／漂流？無人荒島|5探索無人荒島@28,5獲得無人荒島@33,4對抗無人荒島@3,4才略無人荒島@29,3冒險無人荒島@0,3誤算無人荒島@23,3強行無人荒島@49|美食对决／漂流？无人荒岛
+240309|守護者◆瞳與最終任務|5黎明的守護者@49,4歸路的守護者@27,3企劃的支援者@19,3守護的協助者@41|守护者◆瞳与最终任务
+240323|蒼海＊閃耀真實的ATLANTIS|5蒼海的王冠@6,4蒼海的小丑@5,3蒼海的支配者@4,3蒼海的照顧者@7|苍海＊闪耀真实的ATLANTIS
+240406|Remplacer＊解語人偶與存在之理|5解語戀愛物語@21,4解語藝術家@22,3轉變的友情@33,3轉變的職責@38|Remplacer＊解语人偶与存在之理
+240420|解・謎／公寓大逃脱|5月光大逃脫@31,5勝利大逃脫@41,4機智大逃脫@15,4誘惑大逃脫@30,3直覺大逃脫@36,3構思大逃脫@34,3聰明大逃脫@37|解・谜／公寓大逃脱
+240504|表裡◆Lies和Truth的2×2|5通往表舞臺的後門@24,4表現的作弊招數@23,3表裡相反的表情@17,3幕後意見的表明@19|表里◆Lies和Truth的2×2
+240518|夜幕漸明＊森羅萬聖|5永恆森羅萬聖@11,4信條森羅萬聖@8,3敬仰森羅萬聖@9,3恩情森羅萬聖@10|夜幕渐明＊森罗万圣
+240601|全力對決／華麗爭鋒之夜|5全力華麗爭鋒之夜@3,5月光華麗爭鋒之夜@44,4實力華麗爭鋒之夜@7,4正經華麗爭鋒之夜@34,3活躍華麗爭鋒之夜@6,3交情華麗爭鋒之夜@22,3流麗華麗爭鋒之夜@45|全力对决／华丽争锋之夜
+240615|分歧點＊憧憬的模樣與FLASHBACK|5看穿一切的道路@29,4毫不動搖的道路@31,3逐漸改變的道路@30,3想要守護的道路@32|分歧点＊憧憬的模样与FLASHBACK
+240629|昇華＊天地鳴動的盛大舞臺|5天下無雙的盛大舞臺@37,4與天同闊的盛大舞臺@38,3輝映蒼天的盛大舞臺@39,3愛唱反調之人的共鳴@31|升华＊天地鸣动的盛大舞台
+240713|禮物★為了孩子們準備的Xday！|5執行計畫的Xday@1,4追憶往昔的Xday@0,3發現的Xday@2,3成長的Xday@3|礼物★为了孩子们准备的Xday！
+240727|互相試探的擲點／雙六棋盤戰|5戰略的棋盤@19,5計策的棋盤@46,4博弈的棋盤@25,4命運的棋盤@49,3挑戰的棋盤@24,3突破的棋盤@45,3注視的棋盤@47|互相试探的掷点／双六棋盘战
+240810|Reverb★橫渡海平線的光耀海星|5成真之夢的星星@13,4高歌之夜的星星@14,4祈願之海的星星@12,3傳達之島的星星@15,3關懷之心的星星@16|Reverb★横渡海平线的光耀海星
+240824|巧克力△雙眸中的糖果屋|5電腦糖果@48,4想像糖果@47,3空間糖果@46,3匿名糖果@34|巧克力△双眸中的糖果屋
+240907|想要回應的心意／圓圓的梅花雪花|5春色籠罩的梅花@10,5絢爛盛放的梅花@34,4記憶萌芽的梅花@2,4花蕾綻放的梅花@32,3宣告春天的梅花@1,3花期已至的梅花@9,3悉數綻放的梅花@35|想要回应的心意／圆圆的梅花雪花
+240921|前往樂園＊無垢心願的ABSOLUTE|5樂園的嚮導@17,4樂園的看守@19,3樂園的理想@18,3樂園的進化@20|前往乐园＊无垢心愿的ABSOLUTE
+241005|戴冠◆決意的GAMBIT|5金色的王冠@41,4黃昏的王冠@42,4優美的王冠@45,3信念的王冠@43,3世界的王冠@44|戴冠◆决意的GAMBIT
+241019|雙頭×作派／DRAGON'S HEAD|5熱血之龍@14,5剛勇之龍@38,4奮戰之龍@4,4拼命之龍@35,3耿直之龍@8,3邁進之龍@31,3躍然之龍@32|双头×作派／DRAGON'S HEAD
+241102|Answer★與星相輝的MATRIX|5追尋目標的星星@8,5引導前路的星星@25,4保持本色的星星@10,4坦露心聲的星星@28|Answer★与星相辉的MATRIX
+241116|SHUFFLE×低語EVIL TELEPHONE|5黎明EVIL@46,4強者EVIL@23,4引誘EVIL@34|SHUFFLE×呢喃EVIL TELEPHONE
+241130|資格挑戰會 VS PRINCESS -First piece-|5翩然起舞的舞會@3,5音色妝點的舞會@42,4開啟冒險的舞會@50,4如夢似幻的舞會@53,3輝煌耀眼的舞會@0,3美妙動人的舞會@41|资格挑战会 VS PRINCESS -First piece-
+241214|羅曼史★寄情於歌SWING NIGHT|5攜手之NIGHT@32,4救贖之NIGHT@29,3策略之NIGHT@30,3隨性之NIGHT@31|罗曼史★寄情于歌SWING NIGHT
+241228|心靈之音＊牽繫二人的天音色|5牽繫二人的心意@23,4牽繫二人的音色@24,3牽繫二人的角色@21,3牽繫二人的樂器@26|心灵之音＊牵系二人的天音色
+250111|資格挑戰會 VS GOURMET -Second piece-|5熱情洋溢的美食街@12,5發展階段的美食街@36,4可口時期的美食街@18,4新鮮清爽的美食街@52,3樂在其中的美食街@10,3發揮本事的美食街@44|资格挑战会 VS GOURMET -Second piece-
+250125|夏日香氣！黃色的盛夏絢光|5愛意絢光@9,4青雲絢光@8,3旋律絢光@10,3探訪絢光@11|夏日香气！黄色的盛夏绚光
+250208|SHUFFLE×永恆的迷途者敘事曲|5深奧的迷途者@7,4傳承的迷途者@29,4戒律的迷途者@49|SHUFFLE×永恒的迷途者叙事曲
+250222|資格挑戰會 VS AUDIENCE -Third piece-|5振奮的雙雞塔@5,5高歌的雙雞塔@43,4練達的雙雞塔@8,4強烈的雙雞塔@40,3機緣的雙雞塔@37,3思忖的雙雞塔@33|资格挑战会 VS AUDIENCE -Third piece-
+250308|夜遊★幻歌泡影瞬祭禮|5泡影的眩惑@26,4泡影的關係@27,3泡影的騷動@25,3泡影的慶典@28|夜游★幻歌泡影瞬祭礼
+250322|疾馳◆逐獵・柴郡貓夢遊荒境|5狂野・勇氣@14,4狂野・道路@16,4狂野・指導@13,3狂野・移動@15,3狂野・駕駛@12|疾驰◆逐猎・柴郡猫梦游荒境
+250405|資格挑戰會 VS GLADIATOR -Fourth piece-|5決斷的鬥技場@20,5本心的鬥技場@48,4呼應的鬥技場@23,4無心的鬥技場@51,3爆發的鬥技場@19,3聯同的鬥技場@24|资格挑战会 VS GLADIATOR -Fourth piece-
+250503|forgotten＊尚未讀完的童話故事|5寓言童話故事@4,4夢想童話故事@6,3空想童話故事@5,3構想童話故事@7|Forgotten＊尚未读完的童话故事
+250517|遠吠之森★狼人萬聖節|5狼人的真心@49,4狼人的對立@39,3狼人的擔心@12,3狼人的動向@30|远吠之森★狼人万圣节
+250531|Build！滿載理想的FREEDOM！|5FREEDOM的頂點@2,4FREEDOM的光輝@0,3FREEDOM的智慧@1,3FREEDOM的攻略@3|Build！满载理想的FREEDOM！
+250614|消融心結＊回憶的白雪公主|5童話・白@53,4挑戰・白@50,3邏輯・白@51,3抒情・白@52|消融心结＊回忆的白雪公主
+250628|OVER★蹦跳飛越HRCN!|5挑戰HARD ROCK@33,4滿足HARD ROCK@36,3協助HARD ROCK@35,3緊張HARD ROCK@34|OVER★蹦跳飞越HRCN!
+250712|浮雲＊照耀翔裝的華月傳|5革命的華月傳@37,4決心的華月傳@38,3較量的華月傳@39,3跳躍的華月傳@40|浮云＊照耀翔装的华月传
+250726|進化時刻！向宇宙進發繁星轟鳴|5懷夢的轟鳴@22,4拾星的轟鳴@21,3監守的轟鳴@17,3幫助的轟鳴@20|进化时刻！向宇宙进发繁星轰鸣
+250809|試戀◆循序漸舞LOVE COLLECTOR|5LOVE COLLECTOR@45,4誠實的LOVE@41,4甜蜜的LOVE@44,3奔放的LOVE@42,3不變的LOVE@43|试恋◆循序渐舞LOVE COLLECTOR
+250823|繽紛★輝映世界的群星|5往太陽全力飛翔之星@12,4朝夢想道路前進之星@43|缤纷★辉映世界的群星
+250906|實現＊第2次許下的Wish|5心願實現的瞬間@47,4心願揭示的緣分@46,3心願指引的未來@48,3心願的幕後一面@4|实现＊第2次许下的Wish
+250920|SHUFFLE×墮天使的晚宴|5墮天使的擺佈@16,4墮天使的自由@35|SHUFFLE×堕天使的晚宴
+251004|Slither◆銜尾蛇與地底巢穴|5無限的欲望@19,4完滿的未來@17,3永續的祈禱@18,3再生的圓環@20|Slither◆衔尾蛇与地底巢穴
+251101|【MEGA STREAM】篇／PREQUEL：METAMORPHOSE|5四天王的魅力@6,5四天王的未來@29,4四天王的博弈@25,4四天王的自信@49,3強者的應援@5,3新人的應援@51|【MEGA STREAM】篇／PREQUEL：METAMORPHOSE
+251115|感謝慶典★與你相遇的HAPPY ANNIVERSARY|5一往無前的紀念日@1,4彼此分享的紀念日@3,3掀起波瀾的紀念日@0,3傳達心意的紀念日@2|感谢庆典★与你相遇的HAPPY ANNIVERSARY
+251129|【MEGA STREAM】篇／STREAM1：Sailing Ceremony|5閃耀的啟航儀式@0,5命運的啟航儀式@50,4推進的啟航儀式@12,4隆重的啟航儀式@37,3合謀的啟航儀式@30,3改善的啟航儀式@33|【MEGA STREAM】篇／STREAM1：Sailing Ceremony
+251213|感謝慶典＊紡織緣分的World Switching|5相連接的次元與世界@46,4引領而出的空想世界@48,3思念而生的牽絆世界@47,3千變萬化的未知世界@51|感谢庆典＊纺织缘分的World Switching
+251227|感謝慶典！互許極致的PAIRING|5同款的PAIRING@28,4誓言的PAIRING@26,3期待的PAIRING@25,3想念的PAIRING@27|感谢庆典！互许极致的PAIRING
+260110|感謝慶典★彼此凝視winkWINK|5感謝的WINK@24,4笑容的WINK@23,3協助的wink@30,3代理的wink@43|感谢庆典★彼此凝视winkWINK
+260124|感謝慶典！沉眠於幻影的Velvet Ship|5幽靈船的船長@30,4幽靈船的秘密@29,3幽靈船的航線@31,3幽靈船的去向@32|感谢庆典！沉眠于幻影的Velvet Ship
+260207|SHUFFLE×夏戀漣漪|5令人難忘的夏天@13,4清爽宜人的夏天@24,4清涼愜意的夏天@43|SHUFFLE×夏恋涟漪
+260221|【MEGA STREAM】篇／STREAM2：Athletic Atmos|5PARADOX BUNNY@21,5FEARLESS BUNNY@44,4VIBRANT BUNNY@13,4THRILLED BUNNY@28,3UNITY BUNNY@3,3DEFY BUNNY@22|【MEGA STREAM】篇／STREAM2：Athletic Atmos
+260307|感謝慶典！傳達心聲的RaRaRa＊Station|5RaRaRa＊Realization@35,4RaRaRa＊Mission@34,3RaRaRa＊Question@33,3RaRaRa＊Action@36|感谢庆典！传达心声的RaRaRa＊Station
+260404|感謝慶典♥魔法獨角獸與HEART相會|5獨角獸的笑容@51,4獨角獸的天真@52,3獨角獸的挑戰@50,3獨角獸的相遇@53|感谢庆典♥魔法独角兽与HEART相会
+260418|感謝慶典◇破繭成蝶夢遊荒境|5追求自由的蝴蝶@39,4刻印理想的蝴蝶@40,3凜然而生的蝴蝶@37,3飛越荒野的蝴蝶@38|感谢庆典◇破茧成蝶梦游荒境
+260502|【MEGA STREAM】篇／STREAM3：Inferno Influence|5高難絕技的表演者@19,5怪物般的表演者@52,4絕妙的表演者@9,4驚豔的表演者@42,3奇技的表演者@7,3驚歎的表演者@53|【MEGA STREAM】篇／STREAM3：Inferno Influence
+260516|感謝慶典＊互訴愛之真理|5無法隱藏的真相@18,4正面回應的真相@20,3傳達的真相@17,3感受的真相@19|感谢庆典＊互诉爱之真理
+260530|SHUFFLE×熊熊Q援！|5加油加油Q援@33,4即刻奔赴Q援@6,4由此開始Q援@2|SHUFFLE×熊熊Q援！
+260613|感謝慶典☆點亮心燈OVERFLOW！|5點亮正義之光@12,4點亮努力之光@14,4點亮慈愛之光@15,3點亮希望之光@16,3點亮神秘之光@13|感谢庆典☆点亮心灯OVERFLOW！
+260627|感謝慶典◇針尖編紡的Rewinds|5熱情的針尖@21,4記憶的針尖@22,3縫補修復的關係@45,3難解難分的關係@47|感谢庆典◇针尖编纺的Rewinds
+260711|【MEGA STREAM】篇／STREAM4：Dynamic Diamond|5Diamond的希望@2,5Diamond的野心@31,4Diamond的決心@10,4Diamond的志氣@43,3Diamond的良機@26,3Diamond的期待@40|【MEGA STREAM】篇／STREAM4：Dynamic Diamond
+260725|感謝慶典♪相約共奏天上世界的Musica|5心潮澎湃的Musica@7,4響徹雲霄的Musica@5,3盈滿喜悅的Musica@4,3心意交織的Musica@6|感谢庆典♪相约共奏天上世界的Musica
+260808|感謝慶典＊寫下心底的字字句句|5想要傳達的字字句句@10,4奉獻的字字句句@11,3相信的字字句句@8,3滿溢的字字句句@9|感谢庆典＊写下心底的字字句句
+260822|【MEGA STREAM】篇／STREAM LAST：Mainstream Megasphere|5盡染世界的牽絆@1,5感受自由的牽絆@25,4實現未來的牽絆@38,4收集可能性的牽絆@45|【MEGA STREAM】篇／STREAM LAST：Mainstream Megasphere
+260905|感謝慶典☆萬物迴圈Orbit|5往復以至的未來@49,4往復以至的期待@36,3往復以至的希望@47,3往復以至的次序@29|感谢庆典☆万物循环Orbit
+260919|Chewing◆留下咬痕BUBBLE GUM DANCE|5雀躍的BUBBLE GUM@54,4戰略的BUBBLE GUM@55,3甘甜的BUBBLE GUM@57,3意外的BUBBLE GUM@56|`;
 const WHO=[...IDOLS,'椚 章臣','佐賀美 陣'],COST={3:[1,5,10,15,20],4:[10,30,40,50,70],5:[30,70,80,90,120]};
-const CARDS=MEMO.split('\n').flatMap(l=>{const[d,ev,c]=l.split('|'),a=dn('20'+d.slice(0,2)+'-'+d.slice(2,4)+'-'+d.slice(4));return c.split(',').map((x,i)=>{const[t,w]=x.slice(1).split('@');return{id:d+'-'+i,s:+x[0],t,w:WHO[w],ev,a,on:a+365,q:(t+WHO[w]+ev).replace(/\s/g,'').toLowerCase()}})});
+const CARDS=MEMO.split('\n').flatMap(l=>{const[d,ev,c,wk]=l.split('|'),a=dn('20'+d.slice(0,2)+'-'+d.slice(2,4)+'-'+d.slice(4));return c.split(',').map((x,i)=>{const[t,w]=x.slice(1).split('@');return{id:d+'-'+i,s:+x[0],t,w:WHO[w],ev,wk,a,on:a+365,q:(t+WHO[w]+ev).replace(/\s/g,'').toLowerCase()}})});
 const mine2=id=>{const x=S.memo.cards[id]||{};return{have:Math.min(5,+x.have||0),to:Math.min(5,+x.to||0)}};
 const price=(s,a,b)=>COST[s].slice(a,b).reduce((x,y)=>x+y,0);
 const ymd=n=>{const d=new Date(n*DAY);return d.getUTCFullYear()+'/'+(d.getUTCMonth()+1)+'/'+d.getUTCDate()};
 let mall=false;
-function coins(){const t=tw(),u=$('mu');if(!u.options.length)u.innerHTML='<option value="">全部團體</option>'+UNITS.map(x=>`<option>${esc(x[0])}</option>`).join('');
- const g=UNITS.find(x=>x[0]===u.value),sel=$('mi2'),was=sel.value,l=g?g[1]:IDOLS;sel.innerHTML='<option value="">全部偶像</option>'+l.map(n=>`<option>${esc(n)}</option>`).join('');if(l.includes(was))sel.value=was;
+function coins(){const t=tw(),u=$('mu'),sel=$('mi2');
  for(const[i,k]of[['mcoin','coin'],['mper','per']])if(document.activeElement!==$(i))$(i).value=S.memo[k];
  const q=$('mq').value.replace(/\s/g,'').toLowerCase(),st=[5,4,3].filter(n=>$('m'+n).checked),v=$('ms').value,want=x=>mine2(x.id).to>mine2(x.id).have;
- let r=CARDS.filter(x=>(!q||x.q.includes(q))&&st.includes(x.s)&&(!sel.value||x.w===sel.value)&&(!g||g[1].includes(x.w))&&(!v||(v==='1')===(x.on<=t))&&(!$('mf').checked||S.list.fav.includes(x.w))&&(!$('mw').checked||want(x)));
+ // 先套用其他條件，再算每個團體和偶像各有幾張，沒有卡的選項不能選
+ const base=CARDS.filter(x=>(!q||x.q.includes(q))&&st.includes(x.s)&&(!v||(v==='1')===(x.on<=t))&&(!$('mf').checked||S.list.fav.includes(x.w))&&(!$('mw').checked||want(x))),cnt={};for(const x of base)cnt[x.w]=(cnt[x.w]||0)+1;
+ const uv=u.value,iv=sel.value,num=l=>l.reduce((a,n)=>a+(cnt[n]||0),0),o=(val,txt,n,cur)=>`<option value="${esc(val)}"${n||val===cur?'':' disabled'}${val===cur?' selected':''}>${esc(txt)}（${n}）</option>`;
+ u.innerHTML=`<option value="">全部團體（${base.length}）</option>`+UNITS.map(x=>o(x[0],x[0],num(x[1]),uv)).join('');
+ const g=UNITS.find(x=>x[0]===uv);
+ sel.innerHTML=`<option value="">${g?'全團':'全部偶像'}（${g?num(g[1]):base.length}）</option>`+(g?g[1].map(n=>o(n,n,cnt[n]||0,iv)).join(''):UNITS.map(x=>`<optgroup label="${esc(x[0])}">${x[1].map(n=>o(n,n,cnt[n]||0,iv)).join('')}</optgroup>`).join(''));
+ let r=base.filter(x=>(!sel.value||x.w===sel.value)&&(!g||g[1].includes(x.w)));$('mx').hidden=!(q||uv||iv||v!=='1'||st.length<3||$('mf').checked||$('mw').checked);
  if($('mz').value==='n')r=r.map((x,i)=>[x,i]).sort((a,b)=>b[0].a-a[0].a||a[1]-b[1]).map(x=>x[0]);
  $('mn').textContent=$('mf').checked&&!S.list.fav.length?'還沒有推，請先到「我的推」加入偶像。':`找到 ${r.length} 張卡`;
  const n=mall?r.length:Math.min(30,r.length);$('mm2').hidden=n===r.length;$('mm2').textContent=`顯示後面 ${r.length-n} 張`;
  const opt=(a,b,c,f)=>{let h='';for(let i=a;i<=b;i++)h+=`<option value="${i}"${i===c?' selected':''}>${f(i)}</option>`;return h};
  const af=document.activeElement?.id;
- $('ml').innerHTML=r.slice(0,n).map(x=>{const m=mine2(x.id),w=m.to>m.have,ok=x.on<=t,near=Math.abs(x.on-t)<=30,col=x.ev.startsWith('繽紛★');return`<div class="mc${w?' w':''}"><h3><i class="st${x.s}">★${x.s}</i>${hl(x.w)}</h3><p><b>${esc(x.t)}</b><br><span class="s">${esc(x.ev)}（${ymd(x.a)}）</span></p><p class="s">${col?'連動活動的卡，可能不會進商店':ok?near?'應該剛上架，請到商店確認':'現在可兌換':`約 ${ymd(x.on)} 上架`}</p><div class="mr"><label>現有幾張<select id="h-${x.id}" data-mh="${x.id}">${opt(0,5,m.have,i=>i+' 張')}</select></label><label>想換到幾張<select id="t-${x.id}" data-mt="${x.id}"${m.have>4?' disabled':''}>${m.have>4?'<option>已滿 5 張</option>':opt(m.have,5,Math.max(m.to,m.have),i=>i===m.have?'不換':i+' 張')}</select></label></div><p class="co">${m.have>4?'已經滿 5 張':w?`需要 ${price(x.s,m.have,m.to)} 枚`:`再換 1 張要 ${COST[x.s][m.have]} 枚，換到 5 張共 ${price(x.s,m.have,5)} 枚`}</p></div>`}).join('');
+ $('ml').innerHTML=r.slice(0,n).map(x=>{const m=mine2(x.id),w=m.to>m.have,ok=x.on<=t,near=Math.abs(x.on-t)<=30,col=x.ev.startsWith('繽紛★');return`<div class="mc${w?' w':''}"><h3><i class="st${x.s}">★${x.s}</i>${hl(x.w)}<span style="float:right">${wiki(x.wk,x.w)}</span></h3><p><b>${esc(x.t)}</b><br><span class="s">${esc(x.ev)}（${ymd(x.a)}）</span></p><p class="s">${col?'連動活動的卡，可能不會進商店':ok?near?'應該剛上架，請到商店確認':'現在可兌換':`約 ${ymd(x.on)} 上架`}</p><div class="mr"><label>現有幾張<select id="h-${x.id}" data-mh="${x.id}">${opt(0,5,m.have,i=>i+' 張')}</select></label><label>想換到幾張<select id="t-${x.id}" data-mt="${x.id}"${m.have>4?' disabled':''}>${m.have>4?'<option>已滿 5 張</option>':opt(m.have,5,Math.max(m.to,m.have),i=>i===m.have?'不換':i+' 張')}</select></label></div><p class="co">${m.have>4?'已經滿 5 張':w?`需要 ${price(x.s,m.have,m.to)} 枚`:`再換 1 張要 ${COST[x.s][m.have]} 枚，換到 5 張共 ${price(x.s,m.have,5)} 枚`}</p></div>`}).join('');
  if(af&&/^[ht]-/.test(af))$(af)?.focus();
  const W=CARDS.filter(want),need=W.reduce((s,x)=>s+price(x.s,mine2(x.id).have,mine2(x.id).to),0),now=W.filter(x=>x.on<=t).reduce((s,x)=>s+price(x.s,mine2(x.id).have,mine2(x.id).to),0),coin=Math.max(0,+S.memo.coin||0),per=Math.max(0,+S.memo.per||0),miss=Math.max(0,need-coin);
  $('mo').innerHTML=W.length?dl([['想換的卡',W.length+' 種'],['總共需要',nf(need)+' 枚'],...(now<need?[['其中現在就能換的',nf(now)+' 枚']]:[]),[miss?'還差':'換完還剩',nf(miss||coin-need)+' 枚'],...(miss?[['大約還要',per?`${nf(Math.ceil(miss/per))} 場活動`:'請填每場活動拿幾枚']]:[])]):'<p style="margin-top:14px">在下面的卡片選「想換到幾張」，這裡會算出總共要幾枚、還差多少。</p>'}
@@ -412,10 +418,14 @@ document.addEventListener('input',e=>{const k=e.target.dataset?.k;if(!k)return;c
 $('pabd').onchange=e=>{S.cfg.pabd=e.target.checked?tw():0;save('cfg');pts()};
 $('stn').onchange=e=>{const n=+e.target.value,x=star();S.cfg.stn=n;S.cfg.std=tw(12);if(x){if(n===3)S.todo.done.d3=per(x);else delete S.todo.done.d3;save('todo');todo()}save('cfg');pts()};
 $('psld').onchange=e=>{const x=solo();if(!x)return;if(e.target.checked)S.todo.done.d1=per(x);else delete S.todo.done.d1;save('todo');todo();pts()};
-for(const i of['mu','mi2','ms','mz','m5','m4','m3','mf','mw'])$(i).onchange=()=>{mall=false;coins()};
+for(const i of['ms','mz','m5','m4','m3','mf','mw'])$(i).onchange=()=>{mall=false;coins()};
+// 換團體就清掉偶像；直接選偶像會自動帶出團體
+$('mu').onchange=()=>{$('mi2').value='';mall=false;coins()};
+$('mi2').onchange=()=>{const n=$('mi2').value,g=UNITS.find(x=>x[1].includes(n));if(n&&g){$('mu').value=g[0]}mall=false;coins()};
+$('mx').onclick=()=>{for(const i of['mq','mu','mi2'])$(i).value='';$('ms').value='1';for(const i of['m5','m4','m3'])$(i).checked=true;$('mf').checked=$('mw').checked=false;mall=false;coins()};
 $('mq').oninput=()=>{mall=false;coins()};$('mm2').onclick=()=>{mall=true;coins()};
 for(const[i,k]of[['mcoin','coin'],['mper','per']])$(i).oninput=e=>{S.memo[k]=Math.max(0,Math.floor(+e.target.value||0));save('memo');coins()};
-$('ml').onchange=e=>{const d=e.target.dataset,id=d.mh||d.mt;if(!id)return;const m=mine2(id);if(d.mh)m.have=+e.target.value;else m.to=+e.target.value;if(m.to<=m.have)m.to=0;const c={...S.memo.cards};if(m.have||m.to)c[id]=m;else delete c[id];S.memo.cards=c;save('memo');coins()};
+$('ml').onchange=e=>{const d=e.target.dataset,id=d.mh||d.mt;if(!id)return;const m=mine2(id);if(d.mh){const more=m.to-m.have;m.have=+e.target.value;if(m.to&&m.to<=m.have&&more>0)m.to=0}else m.to=+e.target.value;if(m.to<=m.have)m.to=0;const c={...S.memo.cards};if(m.have||m.to)c[id]=m;else delete c[id];S.memo.cards=c;save('memo');coins()};
 $('ft').onchange=$('fo').onchange=sched;$('more').onclick=()=>{all_=true;sched()};
 $('unit').onchange=()=>{$('fav').value='';picks()};$('fav').onchange=()=>$('ab').disabled=!$('fav').value;
 $('af').onsubmit=e=>{e.preventDefault();const v=$('fav').value,g=UNITS.find(x=>x[0]===$('unit').value);if(!v)return;S.list.fav=[...new Set([...S.list.fav,...(v==='*'?g[1]:[v])])];save('list');draw();notiSync()};

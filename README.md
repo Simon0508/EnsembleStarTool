@@ -70,6 +70,40 @@
 
 推到 `main` 之後，網頁會由 GitHub Pages 更新，推播服務由 Cloudflare 自動部署。
 
+### 更新流程
+
+```mermaid
+flowchart TD
+    A["修改 index.html 或 schedule.json"] --> B["更新 VER 和 CHANGELOG.md"]
+    B --> C["推到 GitHub 的 main"]
+    C --> D["GitHub Pages 更新網站"]
+    C --> E["Cloudflare 重新部署推播服務"]
+    D --> F["網頁和手機：重新整理就是新版"]
+    D --> G["Windows 版：開啟時、每 30 分鐘或按檢查更新時抓新版"]
+    E --> H["推播使用新的排程"]
+    I["修改 desktop/ 的程式"] --> J["重新打包 EXE"]
+    J --> K["使用者換上新的 EXE"]
+```
+
+### 通知流程
+
+```mermaid
+flowchart TD
+    A["使用者開啟通知"] --> B{"使用哪一種？"}
+    B -->|網頁或手機| C["推播服務把裝置識別碼和設定存進 D1"]
+    C --> D["每分鐘檢查一次"]
+    D --> E{"有該通知的項目？"}
+    E -->|沒有| D
+    E -->|有| F["每分鐘最多送 15 台，送過的不重複"]
+    F --> G["瀏覽器的推播服務"]
+    G --> H["sw.js 顯示通知"]
+    B -->|Windows 版| I["設定存在 EXE 旁邊的 data"]
+    I --> J["程式在背景每 30 秒檢查一次"]
+    J --> K["顯示 Windows 通知"]
+```
+
+### 排程資料
+
 `schedule.json` 每一列的格式：
 
 ```

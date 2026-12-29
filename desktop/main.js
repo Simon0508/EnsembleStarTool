@@ -92,10 +92,8 @@ const pick = list => !noti.mine ? list.map(label) : list.flatMap(r => {
   const h = [3, 4, 5].flatMap(i => noti.stars.includes(8 - i) ? (r[i] || '').split('、').filter(n => noti.fav.includes(n)).map(n => `★${8 - i} ${n}`) : []);
   return h.length ? [`${title(r)} ${h.join('、')}`] : [];
 });
-// 通知用的短名稱
-const short = r => /限定/.test(r[2]) ? r[6].replace(/（.*）$/, '') : title(r);
-// 活動結束的時間（結束日幾點）：公演祭類中午 12 點，打 pt 的活動和特別通告 22 點，登入和歌單類 24 點；卡池和招募不算活動
-const endHour = r => /Live Fes|超育成/.test(r[2]) ? 12 : /活動|箱活|通告/.test(r[2]) ? 22 : /限定/.test(r[2]) ? 24 : 0;
+// 結束前 1 小時要通知的活動：打 pt 的活動、巡演和特別通告，都在結束日 22:00 結束。Live Fes、超育成、登入類活動和卡池不通知
+const lastDay = (r, d) => day(r[1]) === d && /活動|箱活|通告/.test(r[2]) && !/Live Fes|超育成/.test(r[2]);
 function lines(d) {
   return [
     ...(noti.start ? pick(data.filter(r => day(r[0]) === d)).map(x => '今天開始：' + x) : []),
@@ -118,12 +116,10 @@ async function tick() {
     if (ev.length) notify(`今天中午 12 點有新活動開始：${ev.map(r => r[6] || r[2]).join('、')}。SOLO LIVE 要留到 12 點過後再打。`, 'daily');
   }
   // 活動結束前 1 小時，不看個人設定一律提醒
-  const h = Math.floor(m / 60) + 1, ends = () => data.filter(r => day(r[1]) === d && endHour(r) === h);
-  if (noti.on && (noti.elast || 0) < d * 24 + h && [12, 22, 24].includes(h)) {
-    noti.elast = d * 24 + h; saveJson('noti.json', noti);
-    await refresh();
-    const ev = ends();
-    if (ev.length) notify(`活動快結束了，${h === 12 ? '今天中午' : '今晚'} ${h}:00 截止：${ev.map(short).join('、')}`, 'schedule');
+  if (noti.on && noti.elast < d && m >= 1260 && m < 1320) {
+    noti.elast = d; saveJson('noti.json', noti);
+    const ev = (await refresh()).filter(r => lastDay(r, d));
+    if (ev.length) notify(`活動快結束了，今晚 22:00 截止：${ev.map(title).join('、')}`, 'schedule');
   }
   if (!noti.on || noti.last >= d || m < noti.mins) return;
   noti.last = d; saveJson('noti.json', noti);

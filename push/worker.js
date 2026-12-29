@@ -99,22 +99,20 @@ async function soloFirst(env, d, m) {
   return true;
 }
 
-// 通知用的短名稱
-const short = r => /限定/.test(r[2]) ? r[6].replace(/（.*）$/, '') : title(r);
-// 活動結束的時間（結束日幾點）：公演祭類中午 12 點，打 pt 的活動和特別通告 22 點，登入和歌單類 24 點；卡池和招募不算活動
-const endHour = r => /Live Fes|超育成/.test(r[2]) ? 12 : /活動|箱活|通告/.test(r[2]) ? 22 : /限定/.test(r[2]) ? 24 : 0;
+// 結束前 1 小時要通知的活動：打 pt 的活動、巡演和特別通告，都在結束日 22:00 結束。Live Fes、超育成、登入類活動和卡池不通知
+const lastDay = (r, d) => day(r[1]) === d && /活動|箱活|通告/.test(r[2]) && !/Live Fes|超育成/.test(r[2]);
 
 // 全員推播：活動結束前 1 小時，所有開啟通知的裝置都送，不看個人設定。有送出就回傳 true
 async function lastCall(env, d, m) {
-  const h = Math.floor(m / 60) + 1, ev = DATA.filter(r => day(r[1]) === d && endHour(r) === h);
+  const ev = m >= 1260 && m < 1320 ? DATA.filter(r => lastDay(r, d)) : [];
   if (!ev.length) return false;
-  const v = await init(env), id = d * 24 + h; // 同一天可能有兩個結束時間，分開記
-  const { results } = await env.DB.prepare('SELECT * FROM subs WHERE elast < ? LIMIT ?').bind(id, BATCH).all();
+  const v = await init(env);
+  const { results } = await env.DB.prepare('SELECT * FROM subs WHERE elast < ? LIMIT ?').bind(d, BATCH).all();
   if (!results.length) return false;
-  await env.DB.prepare(`UPDATE subs SET elast = ? WHERE endpoint IN (${results.map(() => '?').join()})`).bind(id, ...results.map(r => r.endpoint)).run();
-  const body = `活動快結束了，${h === 12 ? '今天中午' : '今晚'} ${h}:00 截止：${ev.map(short).join('、')}`;
+  await env.DB.prepare(`UPDATE subs SET elast = ? WHERE endpoint IN (${results.map(() => '?').join()})`).bind(d, ...results.map(r => r.endpoint)).run();
+  const body = `活動快結束了，今晚 22:00 截止：${ev.map(title).join('、')}`;
   // 活動結束後就不用再送達
-  const out = await Promise.allSettled(results.map(s => push(env, v, s, { title: '夢幻祭小幫手', tag: 'es2-end-' + id, hash: '#schedule', body }, Math.max(60, (h * 60 - m) * 60))));
+  const out = await Promise.allSettled(results.map(s => push(env, v, s, { title: '夢幻祭小幫手', tag: 'es2-end-' + d, hash: '#schedule', body }, Math.max(60, (1320 - m) * 60))));
   console.log(`last call sent ${out.filter(o => o.value === true).length}/${results.length}`);
   return true;
 }

@@ -3,3 +3,4 @@ node_modules/
 desktop/web/
 desktop/dist/
 desktop/package-lock.json
+*.whl

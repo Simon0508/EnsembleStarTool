@@ -50,3 +50,11 @@ node tools/check.mjs
 ## Windows 版
 
 網頁內容會自動更新，**只有改 `desktop/` 裡的程式才要重新打包 EXE**。改之前先把 `desktop/package.json` 的版本號加一，再依 [README](README.md) 的步驟打包，`CHANGELOG.md` 的 EXE 版本也要一起改。
+
+## 恢復深色模式
+
+深色模式目前不開放，但程式都還在。要恢復時改 `index.html` 三個地方：
+
+1. `:root` 的 `color-scheme:only light` 改回 `color-scheme:light dark`。
+2. 在 `:root{…}` 後面加回 `:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}`。
+3. 拿掉設定裡「深淺色」標題和 `id="lt"` 欄位的 `hidden`。

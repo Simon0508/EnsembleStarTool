@@ -236,14 +236,15 @@ function slist(all=rows()){$('se').hidden=!Number(S.cfg.shift||0)||!!shf();if(!D
  const t=tw(),q=norm($('fq').value),fav=$('fo').checked,on=!!(q||fav||cs.size),
   l=all.filter(r=>(!cs.size||cs.has(cat(r)))&&(!fav||hits(r).length)&&(!q||norm([r.t,r.name,...r.c].join('|')).includes(q))),g=[];
  for(const r of l){const k=r.a<=t?'進行中':ym(r.a);let x=g.find(x=>x.k===k);if(!x)g.push(x={k,l:[]});x.l.push(r)}
- // 平常先畫進行中和接下來兩個月，其他的按了才畫
- const sh=on||all_||g.length<=4?g:g.slice(0,3),rest=l.length-sh.reduce((a,x)=>a+x.l.length,0);
- $('more').hidden=on||g.length<=4;$('more').textContent=rest?`顯示後面 ${rest} 檔`:'收合後面的月份';
+ // 平常先畫 5 行（進行中的一定全畫，後面至少再 2 行），其他的按了才畫
+ const co=innerWidth>=1100?2:1;let lim=Math.max(5,Math.ceil(l.filter(r=>r.a<=t).length/co)+2);
+ const sh=(on||all_?g:g.flatMap(x=>{if(lim<=0)return[];const v=x.l.slice(0,lim*co);lim-=Math.ceil(v.length/co);return[{...x,l:v,n:x.l.length}]})),rest=l.length-sh.reduce((a,x)=>a+x.l.length,0);
+ $('more').hidden=on||!rest&&!all_;$('more').textContent=rest?`顯示後面 ${rest} 檔`:'收起來';
  $('fn').textContent=(on?`找到 ${l.length} 檔`:`共 ${l.length} 檔`)+(q?`：「${$('fq').value.trim()}」`:'')+(cs.size?(q?'，':'：')+CATS.filter(x=>cs.has(x)).join('、'):'')+(fav?'，只看我的推':'')+(shf()?`，推估的已${shf()>0?'延後':'提前'} ${Math.abs(shf())} 天`:'');$('fz').hidden=!on||!l.length;
  const n=cs.size+fav+!!shf();$('fx').textContent='篩選'+(n?` ${n}`:'');
  put($('zc'),CATS.map(c=>`<button type="button" data-cf="${c}" aria-pressed="${cs.has(c)}">${c}</button>`).join(''));
  put($('zm'),'<option value="">月份</option>'+g.map((x,i)=>`<option value="${i}">${x.k}（${x.l.length}）</option>`).join(''));
- put($('list'),sh.map((x,i)=>`<div class="mo" id="mo${i}"><h3>${x.k}<span>${x.l.length} 檔</span></h3><div>${x.l.map(r=>{const live=r.a<=t,end=live&&r.b===t,st=end?`今天${pt22(r)&&' 22:00 '}截止`:live?'進行中':`${r.a-t} 天後開始`;
+ put($('list'),sh.map((x,i)=>`<div class="mo" id="mo${i}"><h3>${x.k}<span>${x.n>x.l.length?`先列 ${x.l.length} 檔，共 ${x.n} 檔`:x.l.length+' 檔'}</span></h3><div>${x.l.map(r=>{const live=r.a<=t,end=live&&r.b===t,st=end?`今天${pt22(r)&&' 22:00 '}截止`:live?'進行中':`${r.a-t} 天後開始`;
   return`<div class="r${live?' on':''}"><div class="d">${wd(r.a)}${r.b>r.a?`<br> <span style="white-space:nowrap">至 ${wd(r.b)}</span>${pt22(r)}`:''}</div><div class="n"><div class="tgs"><span class="tg${end?' e':live?' lv':''}">${st}</span>${r.of?'<svg class="of" viewBox="0 0 24 24" role="img" aria-label="官方已公告"><title>官方已公告</title><use href="#ofi"/></svg>':''}</div><span class="s">${te(tt(r))}</span><br><b>${r.c[0]?'★5 '+hl(r.c[0]):te(r.name||'角色待更新')}</b>${r.c[1]?`<br><span class="s">★4 ${hl(r.c[1])}　★3 ${r.c[2].split('、').map(hl).join('、')}</span>`:''}${r.mv?`<br><span class="s">推估${shf()>0?'延後':'提前'} ${Math.abs(shf())} 天（原 ${md(r.mv)}）</span>`:''}${r.w||isP(r.t)||r.own?`<div class="ac">${pic(r)}${isP(r.t)?`<button data-t="${esc(r.id)}">存鑽試算</button>`:''}${r.own?`<button data-del="${esc(r.id)}">刪除</button>`:''}</div>`:''}</div><b>${live&&!end?`剩 ${r.b-t} 天`:''}</b></div>`}).join('')}</div></div>`).join('')||(fav&&!S.list.fav.length?'<p style="padding:20px 0">還沒有設定我的推。</p><div class="fr"><button type="button" data-fz="oshi" class="main">去設定我的推</button><button type="button" data-fz="all">顯示全部</button></div>':'<p style="padding:20px 0">沒有符合的項目。</p><button type="button" data-fz="all">清除篩選</button>'))}
 // 自己新增的項目結束後就看不到了，隔天就自動清掉，不要一直留在紀錄裡
 const tidy=()=>{const l=S.list.custom.filter(x=>dn(x.b)>=tw());if(l.length!==S.list.custom.length){S.list.custom=l;save('list')}};
@@ -576,7 +577,8 @@ const cost=x=>x.flat?Array(5).fill(COST[x.s][0]):COST[x.s];
 const price=(c,a,b)=>cost(c).slice(a,b).reduce((x,y)=>x+y,0);
 const ymd=n=>iso(n).replace(/-/g,'/');
 Q('#mc5 tbody')[0].innerHTML=[5,4,3].map(n=>`<tr><th scope="row"><i class="st${n}">★${n}</i></th>${COST[n].map(c=>`<td>${c}</td>`).join('')}<td><b>${COST[n].reduce((x,y)=>x+y)}</b></td></tr>`).join('');
-let mall=false;
+// 先畫 5 行，按一次再多 10 行；一行幾張跟著寬度走，算法和 #ml 的欄寬一樣
+let mrow=5;const mcol=()=>{const e=Q('nav .w')[0],c=getComputedStyle(e);return Math.max(1,Math.floor((e.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)+12)/342))};
 function coins(){const t=tw(),u=$('mu'),sel=$('mi2');
  for(const[i,k]of[['mcoin','coin'],['mper','per']])if(document.activeElement!==$(i))$(i).value=S.memo[k];
  const q=$('mq').value.replace(/\s/g,'').toLowerCase(),st=[5,4,3].filter(n=>$('m'+n).checked),v=$('ms').value,kd=$('mkd').value,want=x=>mine2(x.id).to>mine2(x.id).have;
@@ -589,7 +591,7 @@ function coins(){const t=tw(),u=$('mu'),sel=$('mi2');
  let r=base.filter(x=>(!sel.value||x.w===sel.value)&&(!g||g[1].includes(x.w)));$('mx').hidden=!(q||uv||iv||kd||v!=='1'||st.length<3||$('mf').checked||$('mw').checked);
  if($('mz').value==='n')r=r.map((x,i)=>[x,i]).sort((a,b)=>b[0].a-a[0].a||a[1]-b[1]).map(x=>x[0]);
  $('mn').textContent=$('mf').checked&&!S.list.fav.length?'還沒有推，請先到「我的推」加入偶像。':`找到 ${r.length} 張卡`;
- const n=mall?r.length:Math.min(30,r.length);$('mm2').hidden=n===r.length;$('mm2').textContent=`顯示後面 ${r.length-n} 張`;
+ const mc0=mcol(),n=Math.min(mrow*mc0,r.length);$('mm2').hidden=n===r.length;$('mm2').textContent=`再顯示 ${Math.min(10*mc0,r.length-n)} 張（後面還有 ${r.length-n} 張）`;
  const opt=(a,b,c,f)=>{let h='';for(let i=a;i<=b;i++)h+=`<option value="${i}"${i===c?' selected':''}>${f(i)}</option>`;return h};
  const af=document.activeElement?.id;
  $('ml').innerHTML=r.slice(0,n).map(x=>{const m=mine2(x.id),w=m.to>m.have,ok=x.on<=t,near=t-x.on<14,col=x.ev.startsWith('繽紛★');return`<div class="mc${w?' w':''}"><h3><span><i class="st${x.s}">★${x.s}</i>${hl(x.w)}</span>${wiki(x.wk,x.w)}</h3><p><b>${te(x.t)}</b>${ok?'':' <span class="tg">還沒上架</span>'}<br><span class="s">${te(x.ev)}（${ymd(x.a)}）</span></p><p class="s">${col?'連動活動的卡，可能不會進商店':x.k!=='E'?ok?'推估已上架，請以商店為準':`推估 ${ymd(x.on)} 後上架，請以商店為準`:ok?near?'現在可兌換（最近上架）':'現在可兌換':`約 ${ymd(x.on)} 上架`}</p><div class="mr"><label>現有幾張<select id="h-${x.id}" data-mh="${x.id}">${opt(0,5,m.have,i=>i+' 張')}</select></label><label>想換到幾張<select id="t-${x.id}" data-mt="${x.id}"${m.have>4?' disabled':''}>${m.have>4?'<option>已滿 5 張</option>':opt(m.have,5,Math.max(m.to,m.have),i=>i===m.have?'不換':i+' 張')}</select></label></div>${w?`<p class="co">需要 ${price(x,m.have,m.to)} 枚</p>`:x.flat?`<p class="co">每張固定 ${cost(x)[0]} 枚</p>`:''}</div>`}).join('');
@@ -668,13 +670,13 @@ document.addEventListener('input',e=>{const k=e.target.dataset?.k;if(!k)return;c
 $('pabd').onchange=e=>{S.cfg.pabd=e.target.checked?tw():0;save('cfg');pts()};
 $('stn').onchange=e=>{const n=+e.target.value,x=star();S.cfg.stn=n;S.cfg.std=tw(12);if(x){if(n===3)S.todo.done.d3=per(x);else delete S.todo.done.d3;save('todo');todo()}save('cfg');pts()};
 $('psld').onchange=e=>{const x=solo();if(!x)return;if(e.target.checked)S.todo.done.d1=per(x);else delete S.todo.done.d1;save('todo');todo();pts()};
-for(const i of['ms','mz','mkd','m5','m4','m3','mf','mw'])$(i).onchange=()=>{mall=false;coins()};
+for(const i of['ms','mz','mkd','m5','m4','m3','mf','mw'])$(i).onchange=()=>{mrow=5;coins()};
 // 換團體就清掉偶像；直接選偶像會自動帶出團體
-$('mu').onchange=()=>{$('mi2').value='';mall=false;coins()};
-$('mi2').onchange=()=>{const n=$('mi2').value,g=UNITS.find(x=>x[1].includes(n));if(n&&g){$('mu').value=g[0]}mall=false;coins()};
+$('mu').onchange=()=>{$('mi2').value='';mrow=5;coins()};
+$('mi2').onchange=()=>{const n=$('mi2').value,g=UNITS.find(x=>x[1].includes(n));if(n&&g){$('mu').value=g[0]}mrow=5;coins()};
 $('mfx').onclick=()=>{const h=$('mfp').hidden=!$('mfp').hidden;$('mfx').setAttribute('aria-expanded',!h)};
-$('mx').onclick=()=>{for(const i of['mq','mu','mi2','mkd'])$(i).value='';$('ms').value='1';for(const i of['m5','m4','m3'])$(i).checked=true;$('mf').checked=$('mw').checked=false;mall=false;coins()};
-$('mq').oninput=()=>{mall=false;coins()};$('mm2').onclick=()=>{mall=true;coins()};
+$('mx').onclick=()=>{for(const i of['mq','mu','mi2','mkd'])$(i).value='';$('ms').value='1';for(const i of['m5','m4','m3'])$(i).checked=true;$('mf').checked=$('mw').checked=false;mrow=5;coins()};
+$('mq').oninput=()=>{mrow=5;coins()};$('mm2').onclick=()=>{mrow+=10;coins()};
 for(const[i,k]of[['mcoin','coin'],['mper','per']])$(i).oninput=e=>{S.memo[k]=Math.max(0,Math.floor(+e.target.value||0));save('memo');coins()};
 $('ml').onchange=e=>{const d=e.target.dataset,id=d.mh||d.mt;if(!id)return;const m=mine2(id);if(d.mh){const more=m.to-m.have;m.have=+e.target.value;if(m.to&&m.to<=m.have&&more>0)m.to=0}else m.to=+e.target.value;if(m.to<=m.have)m.to=0;const c={...S.memo.cards};if(m.have||m.to)c[id]=m;else delete c[id];S.memo.cards=c;save('memo');coins()};
 $('bu').onchange=$('bf').onchange=$('bq').oninput=bday;
@@ -686,11 +688,12 @@ let unt;const undo=(m,f)=>{clearTimeout(unt);$('unm').textContent=m;$('un').hidd
 const refil=()=>{slist();const l=$('list');if(l.getBoundingClientRect().top<$('zb').getBoundingClientRect().bottom)l.scrollIntoView()},clr=()=>{$('fq').value='';$('fo').checked=false;cs.clear();refil()};
 let fqt;$('fq').oninput=()=>{clearTimeout(fqt);fqt=setTimeout(refil,120)};$('fo').onchange=refil;$('fz').onclick=clr;$('zc').onclick=e=>{const c=e.target.dataset.cf;if(!c)return;cs.has(c)?cs.delete(c):cs.add(c);refil();Q(`#zc [data-cf="${c}"]`)[0].focus()};
 $('fx').onclick=()=>{const h=$('fp').hidden=!$('fp').hidden;$('fx').setAttribute('aria-expanded',!h)};$('sr').onclick=()=>{S.cfg.shift=0;$('shift').value=0;save('cfg');draw()};
-$('more').onclick=()=>{all_=!all_;slist();if(!all_)$('list').scrollIntoView()};$('zm').onchange=e=>{const v=e.target.value;if(v==='')return;if(!$('mo'+v)){all_=true;slist()}e.target.value='';$('fp').hidden=true;$('fx').setAttribute('aria-expanded','false');$('mo'+v).scrollIntoView()};
+$('more').onclick=()=>{all_=!all_;slist();if(!all_)$('list').scrollIntoView()};$('zm').onchange=e=>{const v=e.target.value;if(v==='')return;if(!all_){all_=true;slist()}e.target.value='';$('fp').hidden=true;$('fx').setAttribute('aria-expanded','false');$('mo'+v).scrollIntoView()};
 $('list').addEventListener('click',e=>{const z=e.target.dataset.fz;if(z==='oshi'){location.hash='oshi';go('oshi');toTop()}else if(z)clr()});
 $('al').innerHTML=IDOLS.map(n=>`<option value="${esc(n)}">`).join('');$('as').onchange=$('at').onchange=()=>{if($('as').value)$('ae').value=iso(dn($('as').value)+($('at').value==='活動'?8:14))};
 // 手機上邊填邊看：結果還在畫面下方時，把每天要打幾首固定在底部
 {const f=()=>{const d=Q('#po .day')[0];$('pq').innerHTML=d?`<span>每天 ${esc(d.textContent.replace(/\s+/g,' ').trim())}</span><span>看結果 ↓</span>`:'';ps()};let seen=false;const ps=()=>$('pq').hidden=seen||!$('pq').textContent;new MutationObserver(f).observe($('po'),{childList:true});new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting||e.at(-1).boundingClientRect.top<0;ps()}).observe($('po'));$('pq').onclick=()=>$('pout').scrollIntoView();f()}
+{let k=innerWidth>=1100,c=mcol(),tm;addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(()=>{const a=innerWidth>=1100,b=mcol();if(a!==k){k=a;slist()}if(b!==c){c=b;if($('ml').children.length)coins()}},150)})}
 new ResizeObserver(()=>document.documentElement.style.setProperty('--nh',Q('nav')[0].offsetHeight+'px')).observe(Q('nav')[0]);
 $('unit').onchange=()=>{$('fav').value='';picks()};$('fav').onchange=()=>$('ab').disabled=!$('fav').value;
 $('af').onsubmit=e=>{e.preventDefault();const v=$('fav').value,g=UNITS.find(x=>x[0]===$('unit').value);if(!v)return;S.list.fav=[...new Set([...S.list.fav,...(v==='*'?g[1]:[v])])];save('list');draw();notiSync()};
@@ -754,7 +757,7 @@ setInterval(()=>{if(roll())fill();todo();pts();if(bt!==tw()){bday();look()}},6e4
 // 桌面版：回報頁面正常啟動；有新版時顯示更新按鈕
 if(FILE){$('fb').hidden=false;$('fo2').onclick=()=>window.desktop.folder();const mv=f=>async()=>{$('fm').textContent='';try{const r=await f(JSON.stringify({S,dirty:[...dirty]}));if(!r)return;if(r.reload){location.reload();return}if(!r.denied)showFile(r);$('fm').textContent=r.denied?'這個資料夾不能寫入，存放位置沒有變更。':'存放位置已更新，原本位置的檔案還留著。'}catch{$('fm').textContent='沒有更改成功，請再試一次。'}};if(window.desktop.choose){$('fc').hidden=false;$('fc').onclick=mv(window.desktop.choose);$('fr').onclick=mv(window.desktop.reset)}}
 // 版本號：每次更新網頁都要改，CHANGELOG.md 也要一起改，格式是 年.月.日.當天第幾版；桌面版另外顯示 EXE 的版本
-const VER='2026.12.30.34';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
+const VER='2026.12.30.35';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
 // 桌面版 1.3.2 起可以自己按檢查更新，抓到新版就直接換上
 if(window.desktop?.check){$('uc').hidden=false;$('uc').onclick=async()=>{$('uc').disabled=true;$('um').textContent='檢查中';let r;try{r=await window.desktop.check()}catch{}if(r==='new'){$('um').textContent='找到新版本，正在更新';location.reload();return}$('um').textContent=r==='same'?'已經是最新版本。':r==='bad'?'新版本無法啟動，先使用目前的版本。':'連不上網站，請檢查網路後再試一次。';$('uc').disabled=false}}
 // 桌面版換上新版後，跳出視窗說更新完成；第一次使用不跳

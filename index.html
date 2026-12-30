@@ -701,7 +701,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.r){const i=S.todo.items.findIndex(x=>x.id===d.r),x=S.todo.items[i],v=S.todo.done[d.r];if(x){S.todo.items=S.todo.items.filter(y=>y!==x);delete S.todo.done[d.r];save('todo');todo();undo('已刪除 '+x.t,()=>{S.todo.items.splice(i,0,x);if(v!==undefined)S.todo.done[d.r]=v;save('todo');todo()})}}});
 $('add').onsubmit=e=>{e.preventDefault();const a=$('as').value,b=$('ae').value;if(b<a){$('am').textContent='結束日要在開始日之後。';return}if(dn(b)<tw()){$('am').textContent='這個項目已經結束了，請填今天以後的結束日。';return}S.list.custom.push({id:'u'+Date.now(),n:$('an').value.trim(),a,b,t:$('at').value==='活動'?'自訂活動':'自訂卡池'});e.target.reset();$('am').textContent='已新增。';save('list');draw()};
 Q('#todo form').forEach(f=>f.onsubmit=e=>{e.preventDefault();const i=f.querySelector('input'),t=i.value.trim();if(!t)return;S.todo.items.push({id:'n'+Date.now(),p:f.parentNode.dataset.p,t});i.value='';save('todo');todo()});
-addEventListener('hashchange',()=>go(location.hash.slice(1)));
+addEventListener('hashchange',()=>go(location.hash.slice(1)));document.addEventListener('es2-open',()=>{if(L().home){go(homeTab());($('sc')||window).scrollTo(0,0)}});
 const lights=()=>{const s=$('lights'),w=s.clientWidth,c=[1,2,3,4].map(i=>`var(--l${i})`);let h='';for(let i=0,x=6;x<w;i++,x+=19){const y=30+(i*37%23),a=(i*53%37)-18;h+=`<g transform="rotate(${a} ${x} 84)"><rect x="${x-3.5}" y="${y}" width="7" height="34" rx="3.5" fill="${c[i*7%4]}"/><rect x="${x-2.5}" y="${y+32}" width="5" height="26" fill="var(--deep)"/></g>`}s.innerHTML=h};
 const lo=new ResizeObserver(lights);lo.observe($('lights'));
 // 通知：PUSH 是推播服務網址，空白時不顯示通知設定
@@ -747,7 +747,7 @@ setInterval(()=>{if(roll())fill();todo();pts();if(bt!==tw()){bday();look()}},6e4
 // 桌面版：回報頁面正常啟動；有新版時顯示更新按鈕
 if(FILE){$('fb').hidden=false;$('fo2').onclick=()=>window.desktop.folder();const mv=f=>async()=>{$('fm').textContent='';try{const r=await f(JSON.stringify({S,dirty:[...dirty]}));if(!r)return;if(r.reload){location.reload();return}if(!r.denied)showFile(r);$('fm').textContent=r.denied?'這個資料夾不能寫入，存放位置沒有變更。':'存放位置已更新，原本位置的檔案還留著。'}catch{$('fm').textContent='沒有更改成功，請再試一次。'}};if(window.desktop.choose){$('fc').hidden=false;$('fc').onclick=mv(window.desktop.choose);$('fr').onclick=mv(window.desktop.reset)}}
 // 版本號：每次更新網頁都要改，CHANGELOG.md 也要一起改，格式是 年.月.日.當天第幾版；桌面版另外顯示 EXE 的版本
-const VER='2026.12.30.28';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
+const VER='2026.12.30.29';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
 // 桌面版 1.3.2 起可以自己按檢查更新，抓到新版就直接換上
 if(window.desktop?.check){$('uc').hidden=false;$('uc').onclick=async()=>{$('uc').disabled=true;$('um').textContent='檢查中';let r;try{r=await window.desktop.check()}catch{}if(r==='new'){$('um').textContent='找到新版本，正在更新';location.reload();return}$('um').textContent=r==='same'?'已經是最新版本。':r==='bad'?'新版本無法啟動，先使用目前的版本。':'連不上網站，請檢查網路後再試一次。';$('uc').disabled=false}}
 // 桌面版換上新版後，跳出視窗說更新完成；第一次使用不跳

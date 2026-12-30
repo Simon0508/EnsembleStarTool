@@ -243,8 +243,11 @@ ipcMain.on('ready', e => { if (mine(e)) clearTimeout(healthy) });
 ipcMain.handle('noti:test', e => { if (mine(e)) notify('通知設定成功！之後會在你選的時間提醒你。', 'daily') });
 
 // ---- 視窗 ----
+let away = false; // 按 X 後藏在右下角
 function open(hash) {
   if (win) {
+    if (away && !hash) win.webContents.executeJavaScript(`document.dispatchEvent(new Event('es2-open'))`).catch(() => {}); // 重新點開算「打開」，頁面會照設定換頁簽
+    away = false;
     if (win.isMinimized()) win.restore(); win.show(); win.focus();
     if (Date.now() - seen > 60000) checkUpdate().catch(console.error); // 從右下角點開時也檢查一次
     if (hash) win.webContents.executeJavaScript(`location.hash=${JSON.stringify(hash)}`).catch(() => {});
@@ -262,7 +265,7 @@ function open(hash) {
   win.on('close', e => {
     session.defaultSession.flushStorageData(); // 確保紀錄寫進硬碟
     saveJson('window.json', { ...win.getNormalBounds(), max: win.isMaximized() });
-    if (noti.on && !quitting) { e.preventDefault(); win.hide(); if (!told) { told = true; tray?.displayBalloon?.({ title: NAME, content: '程式還在右下角執行，才能準時通知你。要完全關閉，請在圖示上按右鍵選「結束程式」。' }) } }
+    if (noti.on && !quitting) { e.preventDefault(); away = true; win.hide(); if (!told) { told = true; tray?.displayBalloon?.({ title: NAME, content: '程式還在右下角執行，才能準時通知你。要完全關閉，請在圖示上按右鍵選「結束程式」。' }) } }
   });
   win.on('closed', () => { win = null });
 }

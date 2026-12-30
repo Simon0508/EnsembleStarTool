@@ -21,7 +21,7 @@ input[type=number]:invalid{border-color:var(--link);box-shadow:0 0 0 2px var(--s
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px 40px;align-items:start}
 .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.full{grid-column:1/-1}
 section{padding-block:32px 48px}
-body{word-break:keep-all;overflow-wrap:anywhere;line-break:strict}p,.s,summary{text-wrap:pretty}.nb{display:inline-block;max-width:100%}input[type=checkbox],input[type=radio]{margin:0}
+body{word-break:keep-all;overflow-wrap:anywhere;line-break:strict}p,.s,summary{text-wrap:pretty}.r .d,.q b,.tf2{font-variant-numeric:tabular-nums}.nb{display:inline-block;max-width:100%}input[type=checkbox],input[type=radio]{margin:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>try{const l=JSON.parse(localStorage.getItem('es2-look')),r=document.documentElement;if(l){if(l.t)r.dataset.theme=l.t;for(const k in l.v)r.style.setProperty(k,l.v[k])}}catch{}</script></head><body>
@@ -54,7 +54,7 @@ nav button{border:0;border-radius:0;padding:12px 2px;border-bottom:4px solid tra
 .mo{scroll-margin-top:calc(var(--nh,52px) + 68px)}.mo+.mo{margin-top:28px}.mo>h3{display:flex;justify-content:space-between;align-items:baseline;padding:9px 12px;background:var(--rose);color:var(--on);border-radius:8px}.mo>h3 span{font-size:14px;font-weight:500}.mo>div{display:grid;gap:10px;margin-top:10px}#list{scroll-margin-top:calc(var(--nh,52px) + 68px)}.tg{display:inline-block;font-size:13px;font-weight:700;border-radius:4px;padding:1px 7px;border:1.5px solid var(--line);white-space:nowrap}.tg.lv{background:var(--link);border-color:var(--link);color:var(--bg)}.tg.e{background:var(--sun);border-color:var(--sun);color:#2b1018}.r .ac{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}.r .ac{margin-top:6px}.r .ac{gap:8px}.r .ac button,.r .ac .pic{font-size:15px;font-weight:700;border:1.5px solid var(--line);border-radius:8px;padding:0 12px;background:var(--bg);text-decoration:none}
 @media(max-width:560px){.r .d br{display:none}}#pq{display:none}@media(max-width:720px){#pq:not([hidden]){display:flex;justify-content:space-between;gap:12px;align-items:center;width:100%;position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:3;margin-top:16px;background:var(--rose);border-color:var(--rose);color:var(--on);text-align:left}}#pout{scroll-margin-top:calc(var(--nh,52px) + 12px)}@media(min-width:621px){#nc span{display:none}}@media(max-width:620px){.tk{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-16px;padding:0 16px 8px;scrollbar-width:none}.t{flex:0 0 82%;grid-template-rows:auto auto 1fr;margin-bottom:0;scroll-snap-align:center}header{padding-bottom:70px}}
 @media(min-width:1100px){.mo>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#ol:has(.o+.o){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;align-content:start}#v-oshi .two{grid-template-columns:1fr}}
-@media(max-width:560px){.r{grid-template-columns:minmax(0,1fr) auto}.r .n{grid-column:1/-1;grid-row:2}.r .d{white-space:normal}#zm{max-width:31%}}
+@media(max-width:560px){.r{grid-template-columns:minmax(0,1fr) auto;column-gap:8px}.r .n{grid-column:1/-1;grid-row:2}.r .d{white-space:normal}#zm{max-width:31%}}
 </style>
 <section id="v-schedule"><h2>卡池與活動排程</h2>
 <p class="s" style="margin-top:6px">依日服進度推估，日期可能變動；<span class="nb">標「官方」的才是台服已公告。</span></p><details class="s"><summary style="cursor:pointer;padding:8px 0">資料來源</summary><p>資料整理自<a href="https://forum.gamer.com.tw/C.php?bsn=37584&snA=269">巴哈姆特 吐司去冰不要烤 的未來視</a>和<a href="https://ensemblestars.huijiwiki.com/p/65489">灰機 wiki 繁中服時間表</a>（2026/12/28 整理）。還沒在台服公告的卡池和活動，名稱是暫譯。「看卡圖」會開啟外部 wiki，圖片由該網站提供。</p></details>
@@ -158,7 +158,7 @@ footer{border-top:2px solid var(--line);padding-block:20px 40px;margin-top:8px}
 const $=i=>document.getElementById(i),Q=(s,e=document)=>[...e.querySelectorAll(s)],DAY=864e5;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const dn=s=>{const[a,b,c]=String(s).split('-').map(Number);return Date.UTC(a,b-1,c)/DAY};
-const iso=n=>new Date(n*DAY).toISOString().slice(0,10),md=n=>{const d=new Date(n*DAY);return d.getUTCMonth()+1+'/'+d.getUTCDate()};
+const iso=n=>new Date(n*DAY).toISOString().slice(0,10),md=n=>iso(n).slice(5).replace('-','/'),p2=n=>String(n).padStart(2,'0');
 const tw=(h=0)=>Math.floor((Date.now()+(8-h)*36e5)/DAY),nf=n=>Math.round(n).toLocaleString('zh-TW');
 // 排程放在 schedule.json，網頁和推播服務共用：[開始, 結束, 類型, 五星, 四星, 三星, 名稱（可留空）, 灰機 wiki 頁面標題（看卡圖用）]；第 8 欄前面加「官方|」代表台服已公告，不受延後天數影響
 let DATA=[];
@@ -239,7 +239,7 @@ function slist(all=rows()){$('se').hidden=!Number(S.cfg.shift||0)||!!shf();if(!D
  put($('zc'),CATS.map(c=>`<button type="button" data-cf="${c}" aria-pressed="${cs.has(c)}">${c}</button>`).join(''));
  put($('zm'),'<option value="">月份</option>'+g.map((x,i)=>`<option value="${i}">${x.k}（${x.l.length}）</option>`).join(''));
  put($('list'),sh.map((x,i)=>`<div class="mo" id="mo${i}"><h3>${x.k}<span>${x.l.length} 檔</span></h3><div>${x.l.map(r=>{const live=r.a<=t,end=live&&r.b===t,st=end?`今天${pt22(r)&&' 22:00 '}截止`:live?'進行中':`${r.a-t} 天後開始`;
-  return`<div class="r${live?' on':''}"><div class="d">${wd(r.a)}${r.b>r.a?`<br> 至 ${wd(r.b)}${pt22(r)}`:''}</div><div class="n"><div class="tgs"><span class="tg${end?' e':live?' lv':''}">${st}</span>${r.of?'<span class="tg">官方</span>':''}</div><span class="s">${te(tt(r))}</span><br><b>${r.c[0]?'★5 '+hl(r.c[0]):te(r.name||'角色待更新')}</b>${r.c[1]?`<br><span class="s">★4 ${hl(r.c[1])}　★3 ${r.c[2].split('、').map(hl).join('、')}</span>`:''}${r.mv?`<br><span class="s">推估${shf()>0?'延後':'提前'} ${Math.abs(shf())} 天（原 ${md(r.mv)}）</span>`:''}${r.w||isP(r.t)||r.own?`<div class="ac">${pic(r)}${isP(r.t)?`<button data-t="${esc(r.id)}">存鑽試算</button>`:''}${r.own?`<button data-del="${esc(r.id)}">刪除</button>`:''}</div>`:''}</div><b>${live&&!end?`剩 ${r.b-t} 天`:''}</b></div>`}).join('')}</div></div>`).join('')||(fav&&!S.list.fav.length?'<p style="padding:20px 0">還沒有設定我的推。</p><div class="fr"><button type="button" data-fz="oshi" class="main">去設定我的推</button><button type="button" data-fz="all">顯示全部</button></div>':'<p style="padding:20px 0">沒有符合的項目。</p><button type="button" data-fz="all">清除篩選</button>'))}
+  return`<div class="r${live?' on':''}"><div class="d">${wd(r.a)}${r.b>r.a?`<br> <span style="white-space:nowrap">至 ${wd(r.b)}</span>${pt22(r)}`:''}</div><div class="n"><div class="tgs"><span class="tg${end?' e':live?' lv':''}">${st}</span>${r.of?'<span class="tg">官方</span>':''}</div><span class="s">${te(tt(r))}</span><br><b>${r.c[0]?'★5 '+hl(r.c[0]):te(r.name||'角色待更新')}</b>${r.c[1]?`<br><span class="s">★4 ${hl(r.c[1])}　★3 ${r.c[2].split('、').map(hl).join('、')}</span>`:''}${r.mv?`<br><span class="s">推估${shf()>0?'延後':'提前'} ${Math.abs(shf())} 天（原 ${md(r.mv)}）</span>`:''}${r.w||isP(r.t)||r.own?`<div class="ac">${pic(r)}${isP(r.t)?`<button data-t="${esc(r.id)}">存鑽試算</button>`:''}${r.own?`<button data-del="${esc(r.id)}">刪除</button>`:''}</div>`:''}</div><b>${live&&!end?`剩 ${r.b-t} 天`:''}</b></div>`}).join('')}</div></div>`).join('')||(fav&&!S.list.fav.length?'<p style="padding:20px 0">還沒有設定我的推。</p><div class="fr"><button type="button" data-fz="oshi" class="main">去設定我的推</button><button type="button" data-fz="all">顯示全部</button></div>':'<p style="padding:20px 0">沒有符合的項目。</p><button type="button" data-fz="all">清除篩選</button>'))}
 // 自己新增的項目結束後就看不到了，隔天就自動清掉，不要一直留在紀錄裡
 const tidy=()=>{const l=S.list.custom.filter(x=>dn(x.b)>=tw());if(l.length!==S.list.custom.length){S.list.custom=l;save('list')}};
 function sched(){const t=tw(),all=rows(),fv=S.list.fav;
@@ -568,7 +568,7 @@ const CARDS=(MEMO+'\n'+MEMO2).split('\n').flatMap(l=>{const[d,ev,c,wk]=l.split('
 const mine2=id=>{const x=S.memo.cards[id]||{};return{have:Math.min(5,+x.have||0),to:Math.min(5,+x.to||0)}};
 const cost=x=>x.flat?Array(5).fill(COST[x.s][0]):COST[x.s];
 const price=(c,a,b)=>cost(c).slice(a,b).reduce((x,y)=>x+y,0);
-const ymd=n=>{const d=new Date(n*DAY);return d.getUTCFullYear()+'/'+(d.getUTCMonth()+1)+'/'+d.getUTCDate()};
+const ymd=n=>iso(n).replace(/-/g,'/');
 let mall=false;
 function coins(){const t=tw(),u=$('mu'),sel=$('mi2');
  for(const[i,k]of[['mcoin','coin'],['mper','per']])if(document.activeElement!==$(i))$(i).value=S.memo[k];
@@ -593,8 +593,7 @@ function coins(){const t=tw(),u=$('mu'),sel=$('mi2');
 // ---- 偶像生日：月日依 WHO 的順序（偶像照團體排，最後兩位是教師）----
 const BD='0622 1217 0430 0316 0110 0221 0113 1018 0104 1127 0606 1228 0918 0830 0615 0829 0609 1027 0724 1114 0816 1030 1226 0305 0305 0518 0707 0205 1005 1102 1103 0718 0829 0427 0715 0329 0907 0906 0126 0420 0121 0406 0505 1102 0922 0303 0204 0807 0701 0516 0912 0601 0522 1202 0805 0620 1214 1119 0225 1211'.split(' ').map((x,i)=>({n:WHO[i],m:+x.slice(0,2),d:+x.slice(2),u:UNITS.find(g=>g[1].includes(WHO[i]))?.[0]||'教師'})).concat({n:'Nice Arneb Thunder',m:9,d:3,u:'製作人'});
 let bt=0;
-const p2=n=>String(n).padStart(2,'0');
-function bday(){const t=bt=tw(),y=new Date(t*DAY).getUTCFullYear(),mo=new Date(t*DAY).getUTCMonth()+1,f=S.list.fav,B=BD.map(x=>{const a=Date.UTC(y,x.m-1,x.d)/DAY;return{...x,k:(a<t?Date.UTC(y+1,x.m-1,x.d)/DAY:a)-t}}),dd=k=>k?k===1?'明天':k+' 天後':'今天生日',nx=l=>{const k=Math.min(...l.map(x=>x.k)),g=l.filter(x=>x.k===k);return[k,g.map(x=>hl(x.n)).join('、')+`（${g[0].m}/${p2(g[0].d)}）`]};
+function bday(){const t=bt=tw(),y=new Date(t*DAY).getUTCFullYear(),mo=new Date(t*DAY).getUTCMonth()+1,f=S.list.fav,B=BD.map(x=>{const a=Date.UTC(y,x.m-1,x.d)/DAY;return{...x,k:(a<t?Date.UTC(y+1,x.m-1,x.d)/DAY:a)-t}}),dd=k=>k?k===1?'明天':k+' 天後':'今天生日',nx=l=>{const k=Math.min(...l.map(x=>x.k)),g=l.filter(x=>x.k===k);return[k,g.map(x=>hl(x.n)).join('、')+`（${p2(g[0].m)}/${p2(g[0].d)}）`]};
  const a=nx(B),my=B.filter(x=>f.includes(x.n)),b=my.length?nx(my):null;
  $('bn').innerHTML=`<h3>${a[0]?'下一位壽星':'今天的壽星'}</h3><div class="big">${dd(a[0]).replace('今天生日','生日快樂')}</div><p>${a[1]}</p>`+(b?dl([['我的推',b[1]+'　'+dd(b[0])]]):'');
  const u=$('bu').value;$('bu').innerHTML='<option value="">全部團體</option>'+[...UNITS.map(x=>x[0]),'教師、製作人'].map(x=>`<option${x===u?' selected':''}>${esc(x)}</option>`).join('');
@@ -747,7 +746,7 @@ setInterval(()=>{if(roll())fill();todo();pts();if(bt!==tw()){bday();look()}},6e4
 // 桌面版：回報頁面正常啟動；有新版時顯示更新按鈕
 if(FILE){$('fb').hidden=false;$('fo2').onclick=()=>window.desktop.folder();const mv=f=>async()=>{$('fm').textContent='';try{const r=await f(JSON.stringify({S,dirty:[...dirty]}));if(!r)return;if(r.reload){location.reload();return}if(!r.denied)showFile(r);$('fm').textContent=r.denied?'這個資料夾不能寫入，存放位置沒有變更。':'存放位置已更新，原本位置的檔案還留著。'}catch{$('fm').textContent='沒有更改成功，請再試一次。'}};if(window.desktop.choose){$('fc').hidden=false;$('fc').onclick=mv(window.desktop.choose);$('fr').onclick=mv(window.desktop.reset)}}
 // 版本號：每次更新網頁都要改，CHANGELOG.md 也要一起改，格式是 年.月.日.當天第幾版；桌面版另外顯示 EXE 的版本
-const VER='2026.12.30.23';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
+const VER='2026.12.30.24';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
 // 桌面版 1.3.2 起可以自己按檢查更新，抓到新版就直接換上
 if(window.desktop?.check){$('uc').hidden=false;$('uc').onclick=async()=>{$('uc').disabled=true;$('um').textContent='檢查中';let r;try{r=await window.desktop.check()}catch{}if(r==='new'){$('um').textContent='找到新版本，正在更新';location.reload();return}$('um').textContent=r==='same'?'已經是最新版本。':r==='bad'?'新版本無法啟動，先使用目前的版本。':'連不上網站，請檢查網路後再試一次。';$('uc').disabled=false}}
 // 桌面版換上新版後，跳出視窗說更新完成；第一次使用不跳

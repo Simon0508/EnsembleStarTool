@@ -40,7 +40,7 @@ const seen = new Set(); let last = '';
   if (a < last) warns.push(`${who}：沒有依開始日排列`); else last = a;
   if (!/卡池|活動|箱活|通告|限定|每月/.test(type)) errors.push(`${who}：類型「${type}」認不出來，要含有 卡池、活動、箱活、通告、限定 或 每月`);
   for (const n of [s5, s4, s3].join('、').split('、').filter(Boolean)) if (!idols.has(n)) errors.push(`${who}：找不到偶像「${n}」，請確認寫法（姓和名中間要空一格）`);
-  if (s5 && !wiki) warns.push(`${who}：沒有填第 8 欄，不會出現「看卡圖」`);
+  if (s5 && !(wiki ?? '').replace(/^官方\|?/, '')) warns.push(`${who}：沒有填第 8 欄，不會出現「看卡圖」`);
   const key = a + type + name; if (seen.has(key)) errors.push(`${who}：重複了`); seen.add(key);
 });
 

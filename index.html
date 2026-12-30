@@ -250,7 +250,7 @@ function sched(){const t=tw(),all=rows(),fv=S.list.fav;
  const g=all.filter(r=>isP(r.t));if(DATA.length&&!g.some(r=>r.id===S.cfg.tg))S.cfg.tg=(g.find(r=>r.a>t)||g[0]||{}).id||'';
  $('tg').innerHTML=g.map(r=>`<option value="${esc(r.id)}">${md(r.a)} 至 ${md(r.b)}　${esc(who(r))}　${te(tt(r))}</option>`).join('');$('tg').value=S.cfg.tg}
 // 附公式的項目：f 是滑鼠移上去或點一下時顯示的文字
-let tipn=0;const tip=(h,f,c='')=>`<div class="tip ${c}" tabindex="0" aria-describedby="tf${++tipn}">${h}<span class="tf" role="tooltip" id="tf${tipn}">${f.split('\n').map(l=>{const[a,b]=l.split('\t').map(x=>esc(x).replace(/(?<=\d) (?![÷×＋－−＝+=-])|(?<=[÷×＝−]) /g,'\u00a0'));return b===undefined?`<span class="tl">${a}</span>`:`<span class="tr${a[0]==='＝'?' tt':''}"><span>${a}</span><b>${b}</b></span>`}).join('')}</span></div>`,dlf=a=>'<dl>'+a.map(([x,y,f])=>tip(`<dt>${x}</dt><dd>${y}</dd>`,f)).join('')+'</dl>';
+let tipn=0;const tip=(h,f,c='')=>`<div class="tip ${c}" tabindex="0" aria-describedby="tf${++tipn}">${h}<span class="tf" role="tooltip" id="tf${tipn}">${f.split('\n').map(l=>{const[a,b]=l.split('\t').map(x=>esc(x).replace(/(?<=\d) (?![÷×＋－−＝+=-])|(?<=[÷×＝−]) /g,'\u00a0'));return b===undefined?`<span class="tl">${a}</span>`:`<span class="tr${a[0]==='＝'?' tt':''}"><span>${a}</span><b>${b}</b></span>`}).join('')}</span></div>`,dlf=a=>'<dl>'+a.map(([x,y,f])=>tip(`<dt>${ph(x.replace(/（[^）]+）$/,'<wbr><span style="white-space:nowrap">$&</span>'))}</dt><dd>${y}</dd>`,f)).join('')+'</dl>';
 const dl=a=>'<dl>'+a.map(([x,y])=>`<div><dt>${x}</dt><dd>${y}</dd></div>`).join('')+'</dl>';
 const wiki=(t,n)=>t?`<a class="pic" href="${t.startsWith('http')?esc(encodeURI(t)):'https://ensemblestars.huijiwiki.com/wiki/'+encodeURIComponent(t.replace(/ /g,'_'))}" target="_blank" rel="noopener noreferrer" aria-label="在 wiki 看${esc(n)}的卡圖">看卡圖 ↗</a>`:'';
 const pic=r=>wiki(r.w,who(r));
@@ -311,27 +311,27 @@ const sn=stars();$('stn').value=sn;const sl=solo(),sd=!!sl&&S.todo.done.d1===per
  const da=Math.max(0,d-(ad&&!wa?1:0)),ds=Math.max(0,d-(sd&&!wa?1:0)),dt=Math.max(0,(ed-Math.max(tw(12),pre?sa:0)+1)*3-(pre?0:sn)),reg=Math.max(1,C('reg')),xp=n*(EXP[bp1]||0)+(v+wk)*20,rs=RW.filter(([x])=>x>C('cur')&&x<C('goal')).map(x=>x[1]),w1=rs.filter(x=>x<10).reduce((a,x)=>a+x,0),w2=rs.filter(x=>x===10).length,sum=(...a)=>a.filter(Boolean).join('\n');
  const cost=S.cfg.vw==='cost';$('vwb').hidden=false;
  $('po').innerHTML=`<h3>平均每天要${cost?'花':'打'}</h3>${cost?tip(`<div class="big day"><span>${nf(Math.ceil(bp/d))}<small>BP</small></span><small>＋</small><span><small>通行證</small>${nf(Math.ceil(v*pc/d))}<small>張</small></span></div>`,`BP ${nf(bp)} ÷ ${d} 天\t${nf(Math.ceil(bp/d))} BP\n通行證 ${nf(v*pc)} 張 ÷ ${d} 天\t${nf(Math.ceil(v*pc/d))} 張\n有小數就進位`):tip(`<div class="big day"><span><small>普通</small>${nf(Math.ceil(n/d))}<small>首</small></span><small>＋</small><span><small>活動</small>${nf(Math.ceil(v/d))}<small>首</small></span></div>`,`普通歌 ${nf(n)} 首 ÷ ${d} 天\t${nf(Math.ceil(n/d))} 首\n活動曲 ${nf(v)} 次 ÷ ${d} 天\t${nf(Math.ceil(v/d))} 首\n有小數就進位`)}${tip(`<p style="margin:10px 0 16px"><span class="nb">所需總時數約 <b>${h.toFixed(1)} 小時</b>，</span><wbr><span class="nb">平均每天約 <b>${hm(h*60/d)}</b></span><br><span class="nb">普通歌 ${hm(h1*60)}，</span><wbr><span class="nb">活動曲 ${hm(h2*60)}</span>${C('min')&&C('emin')?'':'<br><b>每首幾分鐘填了 0，時間不準；請到「更多設定」的「其他設定」修改。</b>'}</p>`,`普通歌 ${nf(n)} 首 × ${C('min')} 分鐘\t${hm(h1*60)}\n活動曲 ${nf(v)} 首 × ${C('emin')} 分鐘\t${hm(h2*60)}\n＝ 總時數\t${hm(h*60)}\n平均每天 ÷ ${d} 天\t${hm(h*60/d)}\n不含 SOLO LIVE、星光和工作`)}<div class="m"><i style="width:${Math.min(100,C('cur')/C('goal')*100)}%"></i></div><p><span class="nb">還差 ${nf(all)} pt，</span>${pre?`<span class="nb">活動還有 ${dur(Math.ceil((t1-now)/6e4))}開始，</span><wbr><span class="nb">共 ${d} 天。</span>`:`<span class="nb">剩 ${d} 天（含今天），</span><wbr><span class="nb">還有 ${dur(lm)}。</span>`}</p>${span}`+brief([
-...(fix?[['每天固定的 pt（能力、SOLO、星光）','+'+nf(fix)+' pt',sum(C('pab')&&`製作人能力 ${nf(C('pab'))} × ${da} 天\t${nf(C('pab')*da)}`,C('psl')&&`SOLO LIVE ${nf(C('psl'))} × ${ds} 天\t${nf(C('psl')*ds)}`,C('pst')&&`星光 ${nf(C('pst'))} × ${dt} 場\t${nf(C('pst')*dt)}`,`＝ 合計\t${nf(fix)} pt`)]]:[]),
-...(wk?[[`工作（${nf(wk)} 張工作券）`,'+'+nf(wt)+' pt',`現有工作券\t${nf(C('wn'))} 張${C('wr')>0?`\n剩餘 ${nf(lm)} 分鐘 ÷ ${nf(C('wr'))} 分鐘\t${nf(wk-C('wn'))} 張`:''}\n＝ ${nf(wk)} 張 × ${C('wt')} pt\t${nf(wt)} pt`]]:[]),
-...(fix||wt?[['要靠打歌補的',nf(need)+' pt',`目標\t${nf(C('goal'))}\n− 目前\t${nf(C('cur'))}${fix?`\n− 每天固定的\t${nf(fix)}`:''}${wt?`\n− 工作\t${nf(wt)}`:''}\n＝ 要靠打歌補的\t${nf(need)} pt`]]:[]),
-['普通歌',nf(n)+' 首',`最少打幾首才會達標（通行證都拿去打活動曲）\n普通歌 ${nf(n+k)} × ${nf(p0)}\t${nf((n+k)*p0)}\n活動曲 ${nf(v)} × ${nf(e0)}\t${nf(v*e0)}${C('cur')?`\n目前的 pt\t${nf(C('cur'))}`:''}${fix?`\n每天固定的\t${nf(fix)}`:''}${wt?`\n工作\t${nf(wt)}`:''}\n＝ 合計\t${nf((n+k)*p0+v*e0+C('cur')+fix+wt)} pt\n目標\t${nf(C('goal'))} pt${k?`\n普通歌含翻倍卡多算的 ${nf(k)} 首`:''}`],
-...(k?[['其中用翻倍卡',nf(k)+' 首，共 '+nf(k*bp1)+' 張',`取最少的\n現有 ${nf(C('dbl'))} 張 ÷ 每首 ${bp1} 張\t${nf(Math.floor(C('dbl')/bp1))} 首${C('mcd')?'':`\n每天 2 次 × ${d} 天\t${2*d} 首`}\n普通歌\t${nf(n)} 首`]]:[]),
-['活動曲',nf(v)+' 次',e0?`普通歌打完還差\t${nf(Math.max(0,need-(n+k)*p0))} pt\n÷ 活動曲每次\t${nf(e0)} pt\n＝ 要打（小數進位）\t${nf(v)} 次\n通行證 ${nf(C('hp')+more+(n+k)*pass)} 張最多能打\t${nf(ev(n+k))} 次`:'沒有填活動曲的 pt'],
-['普通歌拿到的通行證','+'+nf((n+k)*pass)+' 張',`普通歌${k?`（${nf(n)}＋翻倍 ${nf(k)}）`:' '+nf(n)+' 首'} × ${bp1} BP × 每 BP 10 張`],
-...(C('hp')?[['現有的通行證','+'+nf(C('hp'))+' 張','你填的現有通行證']]:[]),
-...(more?[['其他來源的通行證','+'+nf(more)+' 張',sum(C('dp')&&d>1&&`每天送 ${nf(C('dp'))} 張 × 明天起 ${d-1} 天\t${nf(C('dp')*(d-1))} 張`,wk&&`工作券 ${nf(wk)} 張 × 1 張\t${nf(wk)} 張`)]]:[]),
-...(v?[['活動曲用掉的通行證',nf(v*pc)+' 張',`活動曲 ${nf(v)} 次 × 100 張`]]:[]),
-['總共需要 BP',nf(bp),`普通歌 ${nf(n)} 首 × 每首 ${bp1} BP`],
-['現有 BP','+'+nf(C('hbp'))+' BP','你填的現有 BP'],
-...(C('wh')?[[`現有哨子 ${nf(C('wh'))} 個`,'+'+nf(C('wh'))+' BP',`${nf(C('wh'))} 個 × 1 BP`]]:[]),
-...(C('mg')?[[`現有喇叭 ${nf(C('mg'))} 個`,'+'+nf(C('mg')*10)+' BP',`${nf(C('mg'))} 個 × 10 BP`]]:[]),
-['自然回復到活動結束','最多約 +'+nf(own-C('hbp')-item)+' BP',`剩餘 ${nf(lm)} 分鐘 ÷ ${nf(reg)} 分鐘回 1 BP`],
-...(rw?[['積分獎勵的哨子和喇叭','+'+nf(rw)+' BP',`從目前 pt 到目標之間會拿到\n`+sum(w1&&`哨子 ${w1} 個 × 1 BP\t${nf(w1)} BP`,w2&&`喇叭 ${w2} 個 × 10 BP\t${nf(w2*10)} BP`)]]:[]),
-...(up?[[`升級 ${up} 次`,'+'+nf(up*10)+' BP',sum(n&&`普通歌 ${nf(n)} × ${EXP[bp1]||0}\t${nf(n*(EXP[bp1]||0))}`,v&&`活動曲 ${nf(v)} × 20\t${nf(v*20)}`,wk&&`工作 ${nf(wk)} × 20\t${nf(wk*20)}`,`＝ 經驗合計\t${nf(xp)}`,`可升 ${up} 級 × 10 BP\t${nf(up*10)} BP`)]]:[]),
-['還要補',nf(buy)+' BP',`總共需要\t${nf(bp)}\n− 現有 BP\t${nf(C('hbp'))}${item?`\n− 哨子和喇叭\t${nf(item)}`:''}\n− 自然回復\t${nf(own-C('hbp')-item)}${rw?`\n− 積分獎勵\t${nf(rw)}`:''}${up?`\n− 升級\t${nf(up*10)}`:''}\n＝ 還要補\t${nf(buy)} BP${bp<free?'\n已經夠用':''}`],
-['約需鑽石',nf(Math.ceil(buy*C('bd'))),`${nf(buy)} BP × 每 BP ${C('bd')} 鑽\t${nf(Math.ceil(buy*C('bd')))} 鑽`]],nf0)}
+...(fix?[['每天固定的能力、SOLO、星光（pt）','+'+nf(fix),sum(C('pab')&&`製作人能力 ${nf(C('pab'))} × ${da} 天\t${nf(C('pab')*da)}`,C('psl')&&`SOLO LIVE ${nf(C('psl'))} × ${ds} 天\t${nf(C('psl')*ds)}`,C('pst')&&`星光 ${nf(C('pst'))} × ${dt} 場\t${nf(C('pst')*dt)}`,`＝ 合計\t${nf(fix)} pt`)]]:[]),
+...(wk?[[`工作券 ${nf(wk)} 張（pt）`,'+'+nf(wt),`現有工作券\t${nf(C('wn'))} 張${C('wr')>0?`\n剩餘 ${nf(lm)} 分鐘 ÷ ${nf(C('wr'))} 分鐘\t${nf(wk-C('wn'))} 張`:''}\n＝ ${nf(wk)} 張 × ${C('wt')} pt\t${nf(wt)} pt`]]:[]),
+...(fix||wt?[['要靠打歌補的（pt）',nf(need),`目標\t${nf(C('goal'))}\n− 目前\t${nf(C('cur'))}${fix?`\n− 每天固定的\t${nf(fix)}`:''}${wt?`\n− 工作\t${nf(wt)}`:''}\n＝ 要靠打歌補的\t${nf(need)} pt`]]:[]),
+['普通歌（首）',nf(n),`最少打幾首才會達標（通行證都拿去打活動曲）\n普通歌 ${nf(n+k)} × ${nf(p0)}\t${nf((n+k)*p0)}\n活動曲 ${nf(v)} × ${nf(e0)}\t${nf(v*e0)}${C('cur')?`\n目前的 pt\t${nf(C('cur'))}`:''}${fix?`\n每天固定的\t${nf(fix)}`:''}${wt?`\n工作\t${nf(wt)}`:''}\n＝ 合計\t${nf((n+k)*p0+v*e0+C('cur')+fix+wt)} pt\n目標\t${nf(C('goal'))} pt${k?`\n普通歌含翻倍卡多算的 ${nf(k)} 首`:''}`],
+...(k?[[`其中用翻倍卡 ${nf(k*bp1)} 張（首）`,nf(k),`取最少的\n現有 ${nf(C('dbl'))} 張 ÷ 每首 ${bp1} 張\t${nf(Math.floor(C('dbl')/bp1))} 首${C('mcd')?'':`\n每天 2 次 × ${d} 天\t${2*d} 首`}\n普通歌\t${nf(n)} 首`]]:[]),
+['活動曲（次）',nf(v),e0?`普通歌打完還差\t${nf(Math.max(0,need-(n+k)*p0))} pt\n÷ 活動曲每次\t${nf(e0)} pt\n＝ 要打（小數進位）\t${nf(v)} 次\n通行證 ${nf(C('hp')+more+(n+k)*pass)} 張最多能打\t${nf(ev(n+k))} 次`:'沒有填活動曲的 pt'],
+['普通歌拿到的通行證（張）','+'+nf((n+k)*pass),`普通歌${k?`（${nf(n)}＋翻倍 ${nf(k)}）`:' '+nf(n)+' 首'} × ${bp1} BP × 每 BP 10 張`],
+...(C('hp')?[['現有的通行證（張）','+'+nf(C('hp')),'你填的現有通行證']]:[]),
+...(more?[['其他來源的通行證（張）','+'+nf(more),sum(C('dp')&&d>1&&`每天送 ${nf(C('dp'))} 張 × 明天起 ${d-1} 天\t${nf(C('dp')*(d-1))} 張`,wk&&`工作券 ${nf(wk)} 張 × 1 張\t${nf(wk)} 張`)]]:[]),
+...(v?[['活動曲用掉的通行證（張）',nf(v*pc),`活動曲 ${nf(v)} 次 × 100 張`]]:[]),
+['總共需要（BP）',nf(bp),`普通歌 ${nf(n)} 首 × 每首 ${bp1} BP`],
+['現有（BP）','+'+nf(C('hbp')),'你填的現有 BP'],
+...(C('wh')?[[`現有哨子 ${nf(C('wh'))} 個（BP）`,'+'+nf(C('wh')),`${nf(C('wh'))} 個 × 1 BP`]]:[]),
+...(C('mg')?[[`現有喇叭 ${nf(C('mg'))} 個（BP）`,'+'+nf(C('mg')*10),`${nf(C('mg'))} 個 × 10 BP`]]:[]),
+['自然回復到活動結束，最多約（BP）','+'+nf(own-C('hbp')-item),`剩餘 ${nf(lm)} 分鐘 ÷ ${nf(reg)} 分鐘回 1 BP`],
+...(rw?[['積分獎勵的哨子和喇叭（BP）','+'+nf(rw),`從目前 pt 到目標之間會拿到\n`+sum(w1&&`哨子 ${w1} 個 × 1 BP\t${nf(w1)} BP`,w2&&`喇叭 ${w2} 個 × 10 BP\t${nf(w2*10)} BP`)]]:[]),
+...(up?[[`升級 ${up} 次（BP）`,'+'+nf(up*10),sum(n&&`普通歌 ${nf(n)} × ${EXP[bp1]||0}\t${nf(n*(EXP[bp1]||0))}`,v&&`活動曲 ${nf(v)} × 20\t${nf(v*20)}`,wk&&`工作 ${nf(wk)} × 20\t${nf(wk*20)}`,`＝ 經驗合計\t${nf(xp)}`,`可升 ${up} 級 × 10 BP\t${nf(up*10)} BP`)]]:[]),
+['還要補（BP）',nf(buy),`總共需要\t${nf(bp)}\n− 現有 BP\t${nf(C('hbp'))}${item?`\n− 哨子和喇叭\t${nf(item)}`:''}\n− 自然回復\t${nf(own-C('hbp')-item)}${rw?`\n− 積分獎勵\t${nf(rw)}`:''}${up?`\n− 升級\t${nf(up*10)}`:''}\n＝ 還要補\t${nf(buy)} BP${bp<free?'\n已經夠用':''}`],
+['約需鑽石（顆）',nf(Math.ceil(buy*C('bd'))),`${nf(buy)} BP × 每 BP ${C('bd')} 鑽\t${nf(Math.ceil(buy*C('bd')))} 鑽`]],nf0)}
 // 結算平常只列重點，其他的收在「計算明細」；重算時記住有沒有打開
-let more_=false;const MAIN=['普通歌','活動曲','總共需要 BP','還要補','約需鑽石'],brief=(l,x)=>dlf(l.filter(r=>MAIN.includes(r[0])))+x+`<details id="pd"${more_?' open':''} style="margin-top:20px"><summary style="cursor:pointer;font-weight:700;padding:10px 0">計算明細</summary>`+dlf(l.filter(r=>!MAIN.includes(r[0])))+'<p style="font-size:14px;margin-top:12px">自然回復到滿 BP 就會停，沒有常上線用掉的話，實際會比較少。滑鼠移到項目上（手機點一下）可以看計算公式。</p></details>';
+let more_=false;const MAIN=['普通歌（首）','活動曲（次）','總共需要（BP）','還要補（BP）','約需鑽石（顆）'],brief=(l,x)=>dlf(l.filter(r=>MAIN.includes(r[0])))+x+`<details id="pd"${more_?' open':''} style="margin-top:20px"><summary style="cursor:pointer;font-weight:700;padding:10px 0">計算明細</summary>`+dlf(l.filter(r=>!MAIN.includes(r[0])))+'<p style="font-size:14px;margin-top:12px">自然回復到滿 BP 就會停，沒有常上線用掉的話，實際會比較少。滑鼠移到項目上（手機點一下）可以看計算公式。</p></details>';
 $('po').addEventListener('toggle',e=>{if(e.target.id==='pd')more_=e.target.open},true);
 const WD='日一二三四五六';
 // 這個項目目前屬於哪一天、哪一週或哪個月；換了就等於重置
@@ -747,7 +747,7 @@ setInterval(()=>{if(roll())fill();todo();pts();if(bt!==tw()){bday();look()}},6e4
 // 桌面版：回報頁面正常啟動；有新版時顯示更新按鈕
 if(FILE){$('fb').hidden=false;$('fo2').onclick=()=>window.desktop.folder();const mv=f=>async()=>{$('fm').textContent='';try{const r=await f(JSON.stringify({S,dirty:[...dirty]}));if(!r)return;if(r.reload){location.reload();return}if(!r.denied)showFile(r);$('fm').textContent=r.denied?'這個資料夾不能寫入，存放位置沒有變更。':'存放位置已更新，原本位置的檔案還留著。'}catch{$('fm').textContent='沒有更改成功，請再試一次。'}};if(window.desktop.choose){$('fc').hidden=false;$('fc').onclick=mv(window.desktop.choose);$('fr').onclick=mv(window.desktop.reset)}}
 // 版本號：每次更新網頁都要改，CHANGELOG.md 也要一起改，格式是 年.月.日.當天第幾版；桌面版另外顯示 EXE 的版本
-const VER='2026.12.30.20';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
+const VER='2026.12.30.21';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
 // 桌面版 1.3.2 起可以自己按檢查更新，抓到新版就直接換上
 if(window.desktop?.check){$('uc').hidden=false;$('uc').onclick=async()=>{$('uc').disabled=true;$('um').textContent='檢查中';let r;try{r=await window.desktop.check()}catch{}if(r==='new'){$('um').textContent='找到新版本，正在更新';location.reload();return}$('um').textContent=r==='same'?'已經是最新版本。':r==='bad'?'新版本無法啟動，先使用目前的版本。':'連不上網站，請檢查網路後再試一次。';$('uc').disabled=false}}
 // 桌面版換上新版後，跳出視窗說更新完成；第一次使用不跳

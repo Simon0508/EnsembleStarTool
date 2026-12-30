@@ -260,10 +260,12 @@ function oshi(){const t=tw(),fv=S.list.fav,all=rows(),my=all.map(r=>({r,h:hits(r
 let notiSync=()=>{},todoSync=()=>{};
 // 到卡池結束前能存多少：每週的量依天數換算，不滿一週的照比例
 const saved=d=>Math.floor(C('winc')*d/7),wk7=d=>d<7?d+' 天':Math.floor(d/7)+' 週'+(d%7?' '+d%7+' 天':'');
+// 數字不合理時，依原因提醒
+const badNum=l=>{const v=l.map(e=>e.validity),m=[[v.some(x=>x.rangeUnderflow),'有欄位填了負數或低於最小值，負數會當成 0。'],[v.some(x=>x.stepMismatch),'有欄位填了小數，請改填整數。'],[v.some(x=>x.rangeOverflow),'有欄位的數字太大，請確認是不是多打了。']].filter(x=>x[0]);return m.length?`<p style="font-size:14px;font-weight:700;margin-bottom:10px">${m.map(x=>x[1]).join('<br>')}</p>`:''};
 function gems(){const r=rows().find(x=>x.id===S.cfg.tg);if(!r){$('go').innerHTML='<h3>沒有可選的卡池</h3><p>請先在排程頁新增。</p>';return}
  const t=tw(),d=Math.max(0,r.b-t),cost=Math.max(1,C('cost')),sp=Math.max(1,C('spark')),tot=C('dia')+C('ext')+saved(d),n=Math.floor(tot/cost)+Math.floor(C('tix'));
  const need=Math.max(0,sp-Math.floor(C('tix')))*cost,miss=Math.max(0,need-tot),pr=k=>(Math.min(1-Math.pow(1-Math.min(1,C(k)/100),n),.9999)*100).toFixed(1)+'%';
- $('go').innerHTML=(C('dia')===30000&&C('tix')===10&&C('winc')===4200?'<p style="font-size:14px;font-weight:700;margin-bottom:10px">目前用的是範例數字，請先改成你自己的。</p>':'')+(Q('#v-gems input').some(e=>!e.checkValidity())?'<p style="font-size:14px;font-weight:700;margin-bottom:10px">有欄位的數字不合理（負數、小數或太大），已標示出來，結果可能不準。</p>':'')+`<h3>到 ${md(r.b)} 結束前可以抽</h3><div class="big">${nf(n)} 抽</div><div class="m"><i style="width:${Math.min(100,n/sp*100)}%"></i></div><p>${n>=sp?'存得到天井，還剩 '+nf(tot-need)+' 鑽。':`離天井 ${nf(sp)} 抽還差 ${nf(sp-n)} 抽。`}</p>`+dl([['距離卡池結束',wk7(d)],['這段時間能存',nf(saved(d))+' 鑽'],['屆時鑽石',nf(tot)],['天井需要鑽石',nf(need)],['照這個速度還差',nf(miss)+' 鑽'],[d<7?'要存到天井，這幾天總共要存':'要存到天井，每週至少要存',d?nf(Math.max(0,Math.ceil(Math.max(0,need-C('dia')-C('ext'))/(d<7?1:d/7)-1e-6)))+' 鑽':'已是最後一天'],['至少抽到 1 張任一五星',pr('rate')],...(C('prate')?[['至少抽到 1 張當期五星',pr('prate')]]:[])])}
+ $('go').innerHTML=(C('dia')===30000&&C('tix')===10&&C('winc')===4200?'<p style="font-size:14px;font-weight:700;margin-bottom:10px">目前用的是範例數字，請先改成你自己的。</p>':'')+badNum(Q('#v-gems input'))+`<h3>到 ${md(r.b)} 結束前可以抽</h3><div class="big">${nf(n)} 抽</div><div class="m"><i style="width:${Math.min(100,n/sp*100)}%"></i></div><p>${n>=sp?'存得到天井，還剩 '+nf(tot-need)+' 鑽。':`離天井 ${nf(sp)} 抽還差 ${nf(sp-n)} 抽。`}</p>`+dl([['距離卡池結束',wk7(d)],['這段時間能存',nf(saved(d))+' 鑽'],['屆時鑽石',nf(tot)],['天井需要鑽石',nf(need)],['照這個速度還差',nf(miss)+' 鑽'],[d<7?'要存到天井，這幾天總共要存':'要存到天井，每週至少要存',d?nf(Math.max(0,Math.ceil(Math.max(0,need-C('dia')-C('ext'))/(d<7?1:d/7)-1e-6)))+' 鑽':'已是最後一天'],['至少抽到 1 張任一五星',pr('rate')],...(C('prate')?[['至少抽到 1 張當期五星',pr('prate')]]:[])])}
 // SOLO LIVE 有沒有打完，直接用「每日」清單的勾選
 const solo=()=>S.todo.items.find(x=>x.id==='d1');
 // 星光演唱會中午 12 點換一輪；「每日」清單勾了就是 3 場都打完
@@ -736,7 +738,7 @@ setInterval(()=>{if(roll())fill();todo();pts();if(bt!==tw()){bday();look()}},6e4
 // 桌面版：回報頁面正常啟動；有新版時顯示更新按鈕
 if(FILE){$('fb').hidden=false;$('fo2').onclick=()=>window.desktop.folder();const mv=f=>async()=>{$('fm').textContent='';try{const r=await f(JSON.stringify({S,dirty:[...dirty]}));if(!r)return;if(r.reload){location.reload();return}if(!r.denied)showFile(r);$('fm').textContent=r.denied?'這個資料夾不能寫入，存放位置沒有變更。':'存放位置已更新，原本位置的檔案還留著。'}catch{$('fm').textContent='沒有更改成功，請再試一次。'}};if(window.desktop.choose){$('fc').hidden=false;$('fc').onclick=mv(window.desktop.choose);$('fr').onclick=mv(window.desktop.reset)}}
 // 版本號：每次更新網頁都要改，CHANGELOG.md 也要一起改，格式是 年.月.日.當天第幾版；桌面版另外顯示 EXE 的版本
-const VER='2026.12.30.12';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
+const VER='2026.12.30.13';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
 // 桌面版 1.3.2 起可以自己按檢查更新，抓到新版就直接換上
 if(window.desktop?.check){$('uc').hidden=false;$('uc').onclick=async()=>{$('uc').disabled=true;$('um').textContent='檢查中';let r;try{r=await window.desktop.check()}catch{}if(r==='new'){$('um').textContent='找到新版本，正在更新';location.reload();return}$('um').textContent=r==='same'?'已經是最新版本。':r==='bad'?'新版本無法啟動，先使用目前的版本。':'連不上網站，請檢查網路後再試一次。';$('uc').disabled=false}}
 // 桌面版換上新版後，跳出視窗說更新完成；第一次使用不跳

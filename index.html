@@ -15,6 +15,7 @@ small,.s{font-size:14px;color:var(--soft)}a{color:var(--link)}
 button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);padding:6px 12px;width:100%}
 button{width:auto;cursor:pointer;font-weight:700}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
 label{display:grid;gap:4px;font-size:14px;font-weight:500;align-content:end}
+input[type=number]:invalid{border-color:var(--link);box-shadow:0 0 0 2px var(--sun)}
 .main{background:var(--rose);border-color:var(--rose);color:var(--on)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px 40px;align-items:start}
 .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.full{grid-column:1/-1}
@@ -56,7 +57,7 @@ nav button{border:0;border-radius:0;padding:12px 2px;border-bottom:4px solid tra
 <p class="s" style="margin-top:6px">依日服進度推估，日期可能變動；標「官方」的才是台服已公告。</p><details class="s"><summary style="cursor:pointer;padding:8px 0">資料來源</summary><p>資料整理自<a href="https://forum.gamer.com.tw/C.php?bsn=37584&snA=269">巴哈姆特 吐司去冰不要烤 的未來視</a>和<a href="https://ensemblestars.huijiwiki.com/p/65489">灰機 wiki 繁中服時間表</a>（2026/12/28 整理）。還沒在台服公告的卡池和活動，名稱是暫譯。「看卡圖」會開啟外部 wiki，圖片由該網站提供。</p></details>
 <div id="fb"><div class="fr"><input id="fq" type="search" aria-label="搜尋排程" placeholder="搜尋偶像或活動"><select id="fm" aria-label="跳到月份"></select><button type="button" id="fx" aria-expanded="false" aria-controls="fp">篩選</button></div>
 <div id="fp" hidden><div class="chips" id="fc" role="group" aria-label="類型，可以複選"></div><label class="ck1"><input type="checkbox" id="fo">只看我的推</label>
-<div class="fr" style="align-items:end"><label style="flex:1">還沒公告的項目延後幾天<input id="shift" data-k="shift" type="number" min="-60" max="120" inputmode="numeric"></label><button type="button" id="sr">重設延後</button></div>
+<div class="fr" style="align-items:end"><label style="flex:1">還沒公告的項目延後幾天<input id="shift" data-k="shift" type="number" min="-60" max="120" inputmode="numeric"></label><button type="button" id="sr">重設延後</button></div><p id="se" class="s" role="status" hidden style="color:var(--link);font-weight:700">請填 -60 到 120 的整數，負數是提前；目前沒有套用。</p>
 <details><summary style="cursor:pointer;font-weight:700;padding:10px 0">自己新增卡池或活動</summary><form id="add" class="f"><label class="full">名稱或偶像<input id="an" list="al" required maxlength="40" placeholder="例如 漣 純 生日招募"></label><datalist id="al"></datalist><label>類型<select id="at"><option>卡池</option><option>活動</option></select></label><label>開始<input id="as" type="date" required></label><label>結束<input id="ae" type="date" required></label><label>&nbsp;<button class="main">新增</button></label><p id="am" class="s full" role="status"></p></form></details></div></div>
 <div class="fr" style="justify-content:space-between;align-items:center;min-height:44px"><p id="fn" class="s" role="status"></p><button type="button" id="fz" hidden>清除篩選</button></div>
 <div id="list"></div><button id="more" style="width:100%;margin-top:14px" hidden></button>
@@ -189,12 +190,14 @@ const upt4=v=>{if(v.v>=4)return v;
  const old={a:'登入領獎勵',b:'完成每日任務',c:'事務所工作收取與派遣',e:'活動期間：限時演唱會打完',f:'完成每週任務',g:'兌換所限量商品'},it=(v.items||[]).filter(x=>old[x.id]!==x.t),done={};for(const x of it)if(v.done?.[x.id]!=null)done[x.id]=v.done[x.id];return{...v,v:4,items:[...TASKS.map(x=>({...x})),...it],done}};
 let S={cfg:{v:9,shift:0,dia:30000,tix:10,winc:4200,ext:0,cost:350,spark:300,rate:3,prate:1.5,tg:'',cur:0,goal:3500000,sta:'',end:'',min:3,emin:3,pt:20000,bp:10,pc:100,ept:10000,hp:0,ss:0,es:0,b5:0,b4:0,b3:1,b31:0,b32:0,dp:50,vw:'song',wn:0,wr:60,wt:250,dbl:0,mcd:0,lv:0,xp:0,pab:6000,psl:6000,pabd:0,pst:5000,stn:0,std:0,hbp:30,wh:0,mg:0,reg:30,bd:20,rh:0,rw:1},
 list:{fav:[],custom:[],stars:[5,4,3],plan:{}},todo:{v:6,known:TASKS.map(x=>x.id),items:TASKS.map(x=>({...x})),done:{}},memo:{coin:0,per:10,cards:{}}};
-let V='schedule',all_=false;
+let V='schedule',all_=false,lf=false;
 const C=k=>Math.max(0,Number(S.cfg[k])||0);
 const isE=t=>/活動|箱活|通告/.test(t);
 // 全服限定活動和每月一次的招募：不是要打 pt 的活動，也不能拿來試算天井
 const isX=t=>/限定|每月/.test(t),isP=t=>!isE(t)&&!isX(t);
-const rows=()=>{const t=tw(),sh=Number(S.cfg.shift)||0;return[...DATA.map(r=>{let a=dn(r[0]),b=dn(r[1]);const of=/^官方(\||$)/.test(r[7]||''),mv=!of&&sh&&a>t?a:0;if(mv){a+=sh;b+=sh}return{id:r[0]+r[2],a,b,of,mv,t:r[2],c:r.slice(3,6),name:r[6]||'',w:(r[7]||'').replace(/^官方\|?/,'')}}),...S.list.custom.map(x=>({id:x.id,a:dn(x.a),b:dn(x.b),t:x.t,name:x.n,own:1,c:['','','']}))].filter(r=>r.b>=t).sort((x,y)=>x.a-y.a||x.b-y.b)};
+// 延後天數只接受 -60 到 120 的整數，超出就不套用
+const shf=()=>{const n=Number(S.cfg.shift||0);return Number.isInteger(n)&&n>=-60&&n<=120?n:0};
+const rows=()=>{const t=tw(),sh=shf();return[...DATA.map(r=>{let a=dn(r[0]),b=dn(r[1]);const of=/^官方(\||$)/.test(r[7]||''),mv=!of&&sh&&a>t?a:0;if(mv){a+=sh;b+=sh}return{id:r[0]+r[2],a,b,of,mv,t:r[2],c:r.slice(3,6),name:r[6]||'',w:(r[7]||'').replace(/^官方\|?/,'')}}),...S.list.custom.map(x=>({id:x.id,a:dn(x.a),b:dn(x.b),t:x.t,name:x.n,own:1,c:['','','']}))].filter(r=>r.b>=t).sort((x,y)=>x.a-y.a||x.b-y.b)};
 const who=r=>r.c[0]?'★5 '+r.c[0]:r.name||'角色待更新';
 // 卡池和團體活動直接顯示名稱；巡演、特別通告等保留種類
 const tt=r=>!r.c[0]||!r.name?r.t:isE(r.t)&&!r.t.includes('箱活')?r.t+'「'+r.name+'」':r.name;
@@ -213,21 +216,22 @@ const put=(e,h)=>{if(e._h!==h){e._h=h;e.innerHTML=h}};
 const CATS=['卡池','活動','巡演','Live Fes','其他'],cat=r=>r.t.includes('巡演')?'巡演':r.t.includes('Live Fes')?'Live Fes':/通告|限定|每月/.test(r.t)?'其他':isE(r.t)?'活動':'卡池';
 const cs=new Set(),wd=n=>md(n)+'（'+'日一二三四五六'[new Date(n*DAY).getUTCDay()]+'）',ym=n=>{const d=new Date(n*DAY);return d.getUTCFullYear()+' 年 '+(d.getUTCMonth()+1)+' 月'},norm=s=>s.replace(/\s/g,'').toLowerCase();
 const at22=r=>!r.own&&isE(r.t)&&!/Live Fes|超育成/.test(r.t),pt22=r=>at22(r)?' 22:00':'';
-function slist(all=rows()){const t=tw(),q=norm($('fq').value),fav=$('fo').checked,on=!!(q||fav||cs.size),
+function slist(all=rows()){$('se').hidden=!Number(S.cfg.shift||0)||!!shf();if(!DATA.length){put($('list'),lf?'<p style="padding:24px 0">排程讀取失敗，請檢查網路後重新整理。</p>':'<p style="padding:24px 0">排程讀取中</p>');$('fn').textContent='';$('more').hidden=true;return}
+ const t=tw(),q=norm($('fq').value),fav=$('fo').checked,on=!!(q||fav||cs.size),
   l=all.filter(r=>(!cs.size||cs.has(cat(r)))&&(!fav||hits(r).length)&&(!q||norm([r.t,r.name,...r.c].join('|')).includes(q))),g=[];
  for(const r of l){const k=r.a<=t?'進行中':ym(r.a);let x=g.find(x=>x.k===k);if(!x)g.push(x={k,l:[]});x.l.push(r)}
  // 平常先畫進行中和接下來兩個月，其他的按了才畫
  const sh=on||all_||g.length<=4?g:g.slice(0,3),rest=l.length-sh.reduce((a,x)=>a+x.l.length,0);
  $('more').hidden=on||g.length<=4;$('more').textContent=rest?`顯示後面 ${rest} 檔`:'收合後面的月份';
- $('fn').textContent=(on?`找到 ${l.length} 檔`:`共 ${l.length} 檔`)+(cs.size?'：'+CATS.filter(x=>cs.has(x)).join('、'):'')+(fav?'，只看我的推':'')+(Number(S.cfg.shift)?`，推估的已${S.cfg.shift>0?'延後':'提前'} ${Math.abs(S.cfg.shift)} 天`:'');$('fz').hidden=!on||!l.length;
- const n=cs.size+fav+!!Number(S.cfg.shift);$('fx').textContent='篩選'+(n?` ${n}`:'');
+ $('fn').textContent=(on?`找到 ${l.length} 檔`:`共 ${l.length} 檔`)+(cs.size?'：'+CATS.filter(x=>cs.has(x)).join('、'):'')+(fav?'，只看我的推':'')+(shf()?`，推估的已${shf()>0?'延後':'提前'} ${Math.abs(shf())} 天`:'');$('fz').hidden=!on||!l.length;
+ const n=cs.size+fav+!!shf();$('fx').textContent='篩選'+(n?` ${n}`:'');
  put($('fc'),CATS.map(c=>`<button type="button" data-cf="${c}" aria-pressed="${cs.has(c)}">${c}</button>`).join(''));
  put($('fm'),'<option value="">月份</option>'+g.map((x,i)=>`<option value="${i}">${x.k}（${x.l.length}）</option>`).join(''));
  put($('list'),sh.map((x,i)=>`<div class="mo" id="mo${i}"><h3>${x.k}<span>${x.l.length} 檔</span></h3><div>${x.l.map(r=>{const live=r.a<=t,end=live&&r.b===t,st=end?`今天${pt22(r)&&' 22:00 '}截止`:live?'進行中':`${r.a-t} 天後開始`;
-  return`<div class="r${live?' on':''}"><div class="d">${wd(r.a)}${r.b>r.a?`<br> 至 ${wd(r.b)}${pt22(r)}`:''}</div><div class="n"><span class="tg${end?' e':live?' lv':''}">${st}</span>${r.of?' <span class="tg">官方</span>':''} <span class="s">${esc(tt(r))}</span><br><b>${r.c[0]?'★5 '+hl(r.c[0]):esc(r.name||'角色待更新')}</b>${r.c[1]?`<br><span class="s">★4 ${hl(r.c[1])}　★3 ${r.c[2].split('、').map(hl).join('、')}</span>`:''}${r.mv?`<br><span class="s">推估${S.cfg.shift>0?'延後':'提前'} ${Math.abs(S.cfg.shift)} 天（原 ${md(r.mv)}）</span>`:''}${r.w||isP(r.t)||r.own?`<div class="ac">${pic(r)}${isP(r.t)?`<button data-t="${esc(r.id)}">存鑽試算</button>`:''}${r.own?`<button data-del="${esc(r.id)}">刪除</button>`:''}</div>`:''}</div><b>${live&&!end?`剩 ${r.b-t} 天`:''}</b></div>`}).join('')}</div></div>`).join('')||(fav&&!S.list.fav.length?'<p style="padding:20px 0">還沒有設定我的推。</p><div class="fr"><button type="button" data-fz="oshi" class="main">去設定我的推</button><button type="button" data-fz="all">顯示全部</button></div>':'<p style="padding:20px 0">沒有符合的項目。</p><button type="button" data-fz="all">清除篩選</button>'))}
+  return`<div class="r${live?' on':''}"><div class="d">${wd(r.a)}${r.b>r.a?`<br> 至 ${wd(r.b)}${pt22(r)}`:''}</div><div class="n"><span class="tg${end?' e':live?' lv':''}">${st}</span>${r.of?' <span class="tg">官方</span>':''} <span class="s">${esc(tt(r))}</span><br><b>${r.c[0]?'★5 '+hl(r.c[0]):esc(r.name||'角色待更新')}</b>${r.c[1]?`<br><span class="s">★4 ${hl(r.c[1])}　★3 ${r.c[2].split('、').map(hl).join('、')}</span>`:''}${r.mv?`<br><span class="s">推估${shf()>0?'延後':'提前'} ${Math.abs(shf())} 天（原 ${md(r.mv)}）</span>`:''}${r.w||isP(r.t)||r.own?`<div class="ac">${pic(r)}${isP(r.t)?`<button data-t="${esc(r.id)}">存鑽試算</button>`:''}${r.own?`<button data-del="${esc(r.id)}">刪除</button>`:''}</div>`:''}</div><b>${live&&!end?`剩 ${r.b-t} 天`:''}</b></div>`}).join('')}</div></div>`).join('')||(fav&&!S.list.fav.length?'<p style="padding:20px 0">還沒有設定我的推。</p><div class="fr"><button type="button" data-fz="oshi" class="main">去設定我的推</button><button type="button" data-fz="all">顯示全部</button></div>':'<p style="padding:20px 0">沒有符合的項目。</p><button type="button" data-fz="all">清除篩選</button>'))}
 function sched(){const t=tw(),all=rows(),fv=S.list.fav;
  const nn=all.filter(r=>r.a<=t).length;$('nc').innerHTML=nn?`進行中 ${nn} 檔${nn>1?'<span>，左右滑看全部</span>':''}`:'';
- $('now').innerHTML=all.filter(r=>r.a<=t).sort((x,y)=>(L().pin?!!hits(y).length-!!hits(x).length:0)||isX(x.t)-isX(y.t)).map(r=>`<div class="t"><em>${left(r,t)}</em>${L().pin&&hits(r).length?'<i>推</i>':''}<span>${esc(tt(r))}</span><b>${esc(who(r).replace(/（.*）$/,''))}</b><span>${md(r.a)} 至 ${md(r.b)}</span></div>`).join('')||'<div class="t"><b>目前沒有排程資料</b><span>可以在下方自己新增</span></div>';
+ $('now').innerHTML=all.filter(r=>r.a<=t).sort((x,y)=>(L().pin?!!hits(y).length-!!hits(x).length:0)||isX(x.t)-isX(y.t)).map(r=>`<div class="t"><em>${left(r,t)}</em>${L().pin&&hits(r).length?'<i>推</i>':''}<span>${esc(tt(r))}</span><b>${esc(who(r).replace(/（.*）$/,''))}</b><span>${md(r.a)} 至 ${md(r.b)}</span></div>`).join('')||`<div class="t"><b>${DATA.length||lf?'目前沒有進行中的項目':'讀取中'}</b></div>`;
  slist(all);
  picks();
  const g=all.filter(r=>isP(r.t));if(DATA.length&&!g.some(r=>r.id===S.cfg.tg))S.cfg.tg=(g.find(r=>r.a>t)||g[0]||{}).id||'';
@@ -248,14 +252,14 @@ function oshi(){const t=tw(),fv=S.list.fav,all=rows(),my=all.map(r=>({r,h:hits(r
  const P=S.list.plan||{},cost=Math.max(1,C('cost')),base=C('dia')+C('ext')+Math.floor(C('tix'))*cost;let used=0,day=0,short=0,cnt=0;
  for(const e of Q('[data-pc]')){const id=e.dataset.pc,r=gs.find(x=>x.r.id===id).r,on=!!P[id]?.on,num=Q('[data-pn]').find(x=>x.dataset.pn===id),out=Q('[data-pr]').find(x=>x.dataset.pr===id);e.checked=on;if(num!==document.activeElement)num.value=P[id]?.n??C('spark');
   if(!on){out.textContent='';continue}cnt++;used+=Math.max(0,Number(P[id].n)||0)*cost;const d=Math.max(0,r.b-t),bal=base+saved(d)-used;if(bal<0)short=Math.max(short,-bal);if(used>base)day=Math.max(day,d?(used-base)/d:Infinity);out.textContent=bal>=0?`夠抽，抽完剩 ${nf(bal)} 鑽`:`還差 ${nf(-bal)} 鑽`}
- $('po2').innerHTML=cnt?dl([['已選卡池',cnt+' 個'],['總共需要',nf(used)+' 鑽'],[short?'最多還差':'結果',short?nf(short)+' 鑽':'全部夠抽'],['每週至少要存',day===Infinity?'有卡池今天結束，來不及存':nf(Math.ceil(day*7-1e-6))+' 鑽']]):''}
+ $('po2').innerHTML=cnt?dl([['已選卡池',cnt+' 個'],['總共需要',nf(used)+' 鑽'],[short?'最多還差':'結果',short?nf(short)+' 鑽':'全部夠抽'],['每週至少要存',day===Infinity?'有卡池今天結束，來不及存':nf(Math.max(0,Math.ceil(day*7-1e-6)))+' 鑽']]):''}
 let notiSync=()=>{},todoSync=()=>{};
 // 到卡池結束前能存多少：每週的量依天數換算，不滿一週的照比例
 const saved=d=>Math.floor(C('winc')*d/7),wk7=d=>d<7?d+' 天':Math.floor(d/7)+' 週'+(d%7?' '+d%7+' 天':'');
 function gems(){const r=rows().find(x=>x.id===S.cfg.tg);if(!r){$('go').innerHTML='<h3>沒有可選的卡池</h3><p>請先在排程頁新增。</p>';return}
  const t=tw(),d=Math.max(0,r.b-t),cost=Math.max(1,C('cost')),sp=Math.max(1,C('spark')),tot=C('dia')+C('ext')+saved(d),n=Math.floor(tot/cost)+Math.floor(C('tix'));
  const need=Math.max(0,sp-Math.floor(C('tix')))*cost,miss=Math.max(0,need-tot),pr=k=>(Math.min(1-Math.pow(1-Math.min(1,C(k)/100),n),.9999)*100).toFixed(1)+'%';
- $('go').innerHTML=(C('dia')===30000&&C('tix')===10&&C('winc')===4200?'<p style="font-size:14px;font-weight:700;margin-bottom:10px">目前用的是範例數字，請先改成你自己的。</p>':'')+`<h3>到 ${md(r.b)} 結束前可以抽</h3><div class="big">${nf(n)} 抽</div><div class="m"><i style="width:${Math.min(100,n/sp*100)}%"></i></div><p>${n>=sp?'存得到天井，還剩 '+nf(tot-need)+' 鑽。':`離天井 ${nf(sp)} 抽還差 ${nf(sp-n)} 抽。`}</p>`+dl([['距離卡池結束',wk7(d)],['這段時間能存',nf(saved(d))+' 鑽'],['屆時鑽石',nf(tot)],['天井需要鑽石',nf(need)],['還差鑽石',nf(miss)],[d<7?'要存到天井，剩下幾天共要存':'要存到天井，每週平均',d?nf(Math.ceil(Math.max(0,need-C('dia')-C('ext'))/(d<7?1:d/7)-1e-6))+' 鑽':'已是最後一天'],['至少抽到 1 張任一五星',pr('rate')],...(C('prate')?[['至少抽到 1 張當期五星',pr('prate')]]:[])])}
+ $('go').innerHTML=(C('dia')===30000&&C('tix')===10&&C('winc')===4200?'<p style="font-size:14px;font-weight:700;margin-bottom:10px">目前用的是範例數字，請先改成你自己的。</p>':'')+`<h3>到 ${md(r.b)} 結束前可以抽</h3><div class="big">${nf(n)} 抽</div><div class="m"><i style="width:${Math.min(100,n/sp*100)}%"></i></div><p>${n>=sp?'存得到天井，還剩 '+nf(tot-need)+' 鑽。':`離天井 ${nf(sp)} 抽還差 ${nf(sp-n)} 抽。`}</p>`+dl([['距離卡池結束',wk7(d)],['這段時間能存',nf(saved(d))+' 鑽'],['屆時鑽石',nf(tot)],['天井需要鑽石',nf(need)],['還差鑽石',nf(miss)],[d<7?'要存到天井，剩下幾天共要存':'要存到天井，每週平均',d?nf(Math.max(0,Math.ceil(Math.max(0,need-C('dia')-C('ext'))/(d<7?1:d/7)-1e-6)))+' 鑽':'已是最後一天'],['至少抽到 1 張任一五星',pr('rate')],...(C('prate')?[['至少抽到 1 張當期五星',pr('prate')]]:[])])}
 // SOLO LIVE 有沒有打完，直接用「每日」清單的勾選
 const solo=()=>S.todo.items.find(x=>x.id==='d1');
 // 星光演唱會中午 12 點換一輪；「每日」清單勾了就是 3 場都打完
@@ -586,7 +590,7 @@ function bday(){const t=bt=tw(),y=new Date(t*DAY).getUTCFullYear(),mo=new Date(t
  const u=$('bu').value;$('bu').innerHTML='<option value="">全部團體</option>'+[...UNITS.map(x=>x[0]),'教師、製作人'].map(x=>`<option${x===u?' selected':''}>${esc(x)}</option>`).join('');
  const bq=norm($('bq').value),r=B.filter(x=>(!bq||norm(x.n+x.u).includes(bq))&&(!u||x.u===u||u==='教師、製作人'&&['教師','製作人'].includes(x.u))&&(!$('bf').checked||f.includes(x.n)));
  $('bs').textContent=$('bf').checked&&!f.length?'還沒有推，請先到「我的推」加入偶像。':`共 ${r.length} 位`;
- $('bl').innerHTML=Array.from({length:12},(_,i)=>(mo-1+i)%12+1).map(m=>{const l=r.filter(x=>x.m===m).sort((a,b)=>a.d-b.d);return l.length?`<div class="bm${m===mo?' now':''}"><h3>${m} 月${m===mo?'（本月）':''}</h3><ul>${l.map(x=>`<li${x.k?'':' class="td"'}><b>${x.m}/${x.d}</b><span><b>${hl(x.n)}</b><br><span class="s">${esc(x.u)}</span></span><span class="s">${dd(x.k)}</span></li>`).join('')}</ul></div>`:''}).join('')||'<p>沒有符合的偶像。</p>'}
+ $('bl').innerHTML=Array.from({length:13},(_,i)=>[(mo-1+i)%12+1,i]).map(([m,i])=>{const l=r.filter(x=>x.m===m&&(m!==mo||(i?x.k>40:x.k<=40))).sort((a,b)=>a.d-b.d);return l.length?`<div class="bm${m===mo&&!i?' now':''}"><h3>${m} 月${m===mo?i?'（今年已過）':'（本月）':''}</h3><ul>${l.map(x=>`<li${x.k?'':' class="td"'}><b>${x.m}/${x.d}</b><span><b>${hl(x.n)}</b><br><span class="s">${esc(x.u)}</span></span><span class="s">${dd(x.k)}</span></li>`).join('')}</ul></div>`:''}).join('')||'<p>沒有符合的偶像。</p>'}
 // 回憶幣和生日的內容多，只在打開那一頁時才畫
 const lazy=v=>{if(v==='coins')coins();if(v==='birthday')bday()};
 function draw(){look();sched();oshi();gems();pts();lazy(V);todo()}
@@ -598,7 +602,7 @@ if(window.desktop){const c=document.createElement('div'),n=Q('nav')[0],h=Q('head
  const fix=()=>{const past=c.scrollTop>h.offsetHeight,on=n.classList.contains('fix');if(!past&&on||past&&!on&&n.getBoundingClientRect().top<c.getBoundingClientRect().top-2){n.classList.toggle('fix',past);h.style.marginBottom=past?n.offsetHeight+'px':'';n.style.top=past?c.offsetTop+'px':''}};c.addEventListener('scroll',fix,{passive:true})}
 // 儲存：一律先存在這個瀏覽器；有雲端權限的人再同步到雲端。dirty 是還沒進雲端的部分
 let col=null,ready=false;const dirty=new Set(),busy={},tm={};
-const LS='es2-helper',HAD=(()=>{try{return!!localStorage.getItem(LS)}catch{return false}})(),say=s=>$('sv').textContent=s,LOCAL=window.desktop?'紀錄存在這台電腦，只有你看得到，不會同步到其他裝置。':'紀錄存在這個瀏覽器，只有你看得到，不會同步到其他裝置。';
+const LS='es2-helper',HAD=(()=>{try{return!!localStorage.getItem(LS)}catch{return false}})(),say=s=>$('sv').textContent=s,LOCAL=window.desktop?'紀錄存在這台電腦，只有你看得到，不會同步到其他裝置。':'紀錄存在這個瀏覽器，只有你看得到，不會同步到其他裝置。清除瀏覽器資料會一起刪掉，建議偶爾用「搬移紀錄」備份。';
 // 桌面版 1.1.0 起另外存成電腦裡的檔案，開啟時以檔案為準
 const FILE=!!window.desktop?.save;
 const showFile=r=>{$('fw').textContent=r?.ok?'紀錄檔：'+r.path:`無法寫入 ${r?.path||'紀錄檔'}，紀錄先暫存在程式裡，恢復後會自動寫回去。請確認資料夾還在、硬碟有空間。`;$('fr').hidden=!r?.custom};
@@ -674,10 +678,10 @@ $('mi').onclick=()=>{try{const t=$('mt').value.trim();if(!t.startsWith('ES2:'))t
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.v){history.replaceState(null,'','#'+d.v);go(d.v);toTop()}
  if(d.x){const old=[...S.list.fav];S.list.fav=old.filter(n=>n!==d.x);save('list');draw();notiSync();undo('已移除 '+d.x,()=>{S.list.fav=[...old,...S.list.fav.filter(n=>!old.includes(n))];save('list');draw();notiSync()})}
- if(d.del){S.list.custom=S.list.custom.filter(x=>x.id!==d.del);save('list');draw()}
+ if(d.del){const i=S.list.custom.findIndex(x=>x.id===d.del),x=S.list.custom[i];if(x){S.list.custom=S.list.custom.filter(y=>y!==x);save('list');draw();undo('已刪除 '+x.n,()=>{S.list.custom.splice(i,0,x);save('list');draw()})}}
  if(d.t){S.cfg.tg=d.t;save('cfg');sched();gems();location.hash='gems';go('gems');toTop(true)}
  if(d.g){S.cfg.goal=+d.g;$('goal').value=d.g;save('cfg');pts()}
- if(d.r){S.todo.items=S.todo.items.filter(x=>x.id!==d.r);delete S.todo.done[d.r];save('todo');todo()}});
+ if(d.r){const i=S.todo.items.findIndex(x=>x.id===d.r),x=S.todo.items[i],v=S.todo.done[d.r];if(x){S.todo.items=S.todo.items.filter(y=>y!==x);delete S.todo.done[d.r];save('todo');todo();undo('已刪除 '+x.t,()=>{S.todo.items.splice(i,0,x);if(v!==undefined)S.todo.done[d.r]=v;save('todo');todo()})}}});
 $('add').onsubmit=e=>{e.preventDefault();const a=$('as').value,b=$('ae').value;if(b<a){$('am').textContent='結束日要在開始日之後。';return}S.list.custom.push({id:'u'+Date.now(),n:$('an').value.trim(),a,b,t:$('at').value==='活動'?'自訂活動':'自訂卡池'});e.target.reset();$('am').textContent='已新增。';save('list');draw()};
 Q('#todo form').forEach(f=>f.onsubmit=e=>{e.preventDefault();const i=f.querySelector('input'),t=i.value.trim();if(!t)return;S.todo.items.push({id:'n'+Date.now(),p:f.parentNode.dataset.p,t});i.value='';save('todo');todo()});
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
@@ -717,16 +721,16 @@ async function noti(){if(window.desktop)return deskNoti();if(!PUSH)return;$('not
  let nt;notiSync=()=>{if(!sub||!$('n4').checked)return;clearTimeout(nt);nt=setTimeout(()=>send().catch(()=>say('推的名單沒有同步到通知，請重新開啟這個網頁。')),1000)};
  for(const i of['nt','n1','n2','n3','n4','n6'])$(i).onchange=()=>{if(sub)run(async()=>{await send();put(read());ui();todoSync()},'設定沒有儲存成功，請再改一次。')};
  if(sub)send().catch(()=>{}).then(todoSync)}
-const load=async()=>{try{const r=await fetch('schedule.json',{cache:'no-cache'});if(!r.ok)throw 0;DATA=await r.json();const m=/^d(\d+)$/.exec(S.cfg.tg);if(m){const o=['2026-12-21','2026-12-25','','2027-01-04','2027-01-08','','2027-01-18','2027-01-22','','2027-02-01','2027-02-05','','2027-02-15','2027-02-19'][m[1]],x=o&&DATA.find(r=>r[0]===o&&isP(r[2]));S.cfg.tg=x?x[0]+x[2]:''}
+const load=async()=>{try{const r=await fetch('schedule.json',{cache:'no-cache'});if(!r.ok)throw 0;const tx=await r.text();DATA=JSON.parse(tx);try{localStorage.setItem('es2-sch',tx)}catch{}const m=/^d(\d+)$/.exec(S.cfg.tg);if(m){const o=['2026-12-21','2026-12-25','','2027-01-04','2027-01-08','','2027-01-18','2027-01-22','','2027-02-01','2027-02-05','','2027-02-15','2027-02-19'][m[1]],x=o&&DATA.find(r=>r[0]===o&&isP(r[2]));S.cfg.tg=x?x[0]+x[2]:''}
  // 特攻卡池改名為加成卡池，已存的選擇一起換
- const rn=k=>String(k).replace('特攻卡池','加成卡池');S.cfg.tg=rn(S.cfg.tg||'');S.list.plan=Object.fromEntries(Object.entries(S.list.plan||{}).map(([k,v])=>[rn(k),v]));fill();draw()}catch{$('list').innerHTML='<p style="padding:24px 0">排程讀取失敗，請檢查網路後重新整理。</p>'}};
-const start=d=>{if(d?.S){for(const k in S)S[k]={...S[k],...d.S[k]};(d.dirty||[]).forEach(k=>dirty.add(k))}else restore();fill();draw();go(location.hash.slice(1));sync();load();noti().catch(()=>{})};
+ const rn=k=>String(k).replace('特攻卡池','加成卡池');S.cfg.tg=rn(S.cfg.tg||'');S.list.plan=Object.fromEntries(Object.entries(S.list.plan||{}).map(([k,v])=>[rn(k),v]));fill();draw()}catch{lf=true;sched()}};
+const start=d=>{if(d?.S){for(const k in S)S[k]={...S[k],...d.S[k]};(d.dirty||[]).forEach(k=>dirty.add(k))}else restore();try{const c=JSON.parse(localStorage.getItem('es2-sch'));if(Array.isArray(c))DATA=c}catch{}/* 先用上次的排程畫，不會閃一下 */fill();draw();go(location.hash.slice(1));sync();load();noti().catch(()=>{})};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,dirty:[...dirty]}));hot?.ready?hot.ready(start):start(hot?.data);
 setInterval(()=>{if(roll())fill();todo();pts();if(bt!==tw()){bday();look()}},6e4);
 // 桌面版：回報頁面正常啟動；有新版時顯示更新按鈕
 if(FILE){$('fb').hidden=false;$('fo2').onclick=()=>window.desktop.folder();const mv=f=>async()=>{$('fm').textContent='';try{const r=await f(JSON.stringify({S,dirty:[...dirty]}));if(!r)return;if(r.reload){location.reload();return}if(!r.denied)showFile(r);$('fm').textContent=r.denied?'這個資料夾不能寫入，存放位置沒有變更。':'存放位置已更新，原本位置的檔案還留著。'}catch{$('fm').textContent='沒有更改成功，請再試一次。'}};if(window.desktop.choose){$('fc').hidden=false;$('fc').onclick=mv(window.desktop.choose);$('fr').onclick=mv(window.desktop.reset)}}
 // 版本號：每次更新網頁都要改，CHANGELOG.md 也要一起改，格式是 年.月.日.當天第幾版；桌面版另外顯示 EXE 的版本
-const VER='2026.12.30.8';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
+const VER='2026.12.30.9';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
 // 桌面版 1.3.2 起可以自己按檢查更新，抓到新版就直接換上
 if(window.desktop?.check){$('uc').hidden=false;$('uc').onclick=async()=>{$('uc').disabled=true;$('um').textContent='檢查中';let r;try{r=await window.desktop.check()}catch{}if(r==='new'){$('um').textContent='找到新版本，正在更新';location.reload();return}$('um').textContent=r==='same'?'已經是最新版本。':r==='bad'?'新版本無法啟動，先使用目前的版本。':'連不上網站，請檢查網路後再試一次。';$('uc').disabled=false}}
 // 桌面版換上新版後，跳出視窗說更新完成；第一次使用不跳

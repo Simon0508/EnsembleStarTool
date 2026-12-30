@@ -7,6 +7,9 @@ const html = read('index.html'), log = read('CHANGELOG.md');
 const ver = html.match(/const VER='([^']+)'/)?.[1], now = log.match(/網頁 \*\*([\d.]+)\*\*/)?.[1];
 if (!ver || ver !== now) errors.push(`版本號不一致：index.html 是 ${ver}，CHANGELOG.md 的目前版本是 ${now}`);
 
+const all = [...html.slice(0, html.lastIndexOf('<script>')).matchAll(/\bid="([^"$]+)"/g)].map(m => m[1]), dup = [...new Set(all.filter((x, i) => all.indexOf(x) !== i))];
+if (dup.length) errors.push(`index.html 有重複的 id：${dup.join('、')}`);
+
 // 每日任務寫在三個地方，名稱、順序和活動條件要一樣
 const daily = (s, a, b) => { const i = s.indexOf(a), t = s.slice(i, s.indexOf(b, i)); return [...t.matchAll(/\{[^{}]*\}/g)].map(m => m[0]).filter(x => !/\bp:'[wm]'/.test(x)).map(x => (x.match(/\bt: ?'([^']+)'/)?.[1] ?? '?') + '/' + (x.match(/\bon: ?'([^']+)'/)?.[1] ?? '')).join('、') };
 const want = daily(html, 'const TASKS=', '];');

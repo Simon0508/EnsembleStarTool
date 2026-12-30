@@ -559,7 +559,7 @@ function panel(){const l=L(),s=$('lk');if(!s.options.length)s.innerHTML='<option
  const on=tabs().map(x=>x[0]),o=order();$('tl').innerHTML=o.map(([k,n],i)=>`<div><label><input type="checkbox" data-th="${k}" style="width:24px;min-height:24px;flex:none" ${on.includes(k)?'checked':''} ${on.length===1&&on[0]===k?'disabled':''}>${n}</label><button type="button" data-tu="${k}" aria-label="${n}往前移" ${i?'':'disabled'}>↑</button><button type="button" data-td="${k}" aria-label="${n}往後移" ${i<o.length-1?'':'disabled'}>↓</button></div>`).join('');
  $('lh').innerHTML=tabs().map(([k,n])=>`<option value="${k}">${n}</option>`).join('');$('lh').value=homeTab()}
 $('gear').onclick=()=>{panel();$('set').showModal()};$('sx').onclick=()=>$('set').close();$('set').onclick=e=>{if(e.target===$('set'))$('set').close()};
-$('lk').onchange=e=>setLook({k:e.target.value});$('lc').oninput=e=>setLook({c:e.target.value.slice(1)});$('lb').onchange=e=>setLook({bday:e.target.checked});$('lp').onchange=e=>setLook({pin:e.target.checked});$('lt').onchange=e=>setLook({t:e.target.value});$('ln').oninput=e=>setLook({nick:e.target.value});$('lh').onchange=e=>setLook({home:e.target.value});
+$('lk').onchange=e=>setLook({k:e.target.value});$('lc').oninput=e=>setLook({c:e.target.value.slice(1)});$('lb').onchange=e=>setLook({bday:e.target.checked});$('lp').onchange=e=>setLook({pin:e.target.checked});$('lt').onchange=e=>setLook({t:e.target.value});$('ln').oninput=e=>setLook({nick:e.target.value});$('lh').onchange=e=>{const v=e.target.value;setLook({home:v});go(v)};
 $('lr').onclick=()=>{S.cfg.look={};save('cfg');draw();panel()};
 $('tl').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;const o=order().map(x=>x[0]),k=d.tu||d.td,i=o.indexOf(k),j=i+(d.tu?-1:1);[o[i],o[j]]=[o[j],o[i]];setLook({tabs:o});const b=Q(`#tl [data-${d.tu?'tu':'td'}="${k}"]`)[0];(b.disabled?Q(`#tl [data-${d.tu?'td':'tu'}="${k}"]`)[0]:b).focus()};
 $('tl').onchange=e=>{const k=e.target.dataset.th;if(!k)return;const h=TABS.map(x=>x[0]).filter(x=>!tabs().some(y=>y[0]===x));setLook({hide:e.target.checked?h.filter(x=>x!==k):[...h,k]});Q(`#tl [data-th="${k}"]`)[0].focus()};
@@ -606,7 +606,7 @@ const lazy=v=>{if(v==='coins')coins();if(v==='birthday')bday()};
 function draw(){look();sched();oshi();gems();pts();lazy(V);todo()}
 // 捲回這一頁的開頭（頁簽列剛好在最上面）；還沒捲過標題時不動
 const toTop=must=>{const c=$('sc'),h=Q('header')[0],y=h.offsetHeight+(c?0:h.offsetTop),now=c?c.scrollTop:scrollY;if(must||now>y)c?c.scrollTo(0,y):scrollTo(0,y)};
-function go(v){lazy(v);V=TABS.some(x=>x[0]===v)?v:homeTab();Q('main>section').forEach(e=>e.hidden=e.id!=='v-'+V);Q('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===V))}
+function go(v){lazy(v);V=TABS.some(x=>x[0]===v)?v:homeTab();Q('main>section').forEach(e=>e.hidden=e.id!=='v-'+V);Q('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===V));if(L().home&&location.hash)history.replaceState(null,'',location.pathname+location.search)/* 有設定「打開時先看」就不在網址留頁簽，不然重新整理會蓋過設定 */}
 // 桌面版：內容放進自己的捲動區，頁簽在標題下面，捲過去後固定在最上面；sticky 沒作用時改用 fixed
 if(window.desktop){const c=document.createElement('div'),n=Q('nav')[0],h=Q('header')[0];c.id='sc';c.tabIndex=-1;document.documentElement.classList.add('app');document.body.prepend($('up'),c);c.append(h,n,Q('main')[0]);c.focus();
  const fix=()=>{const past=c.scrollTop>h.offsetHeight,on=n.classList.contains('fix');if(!past&&on||past&&!on&&n.getBoundingClientRect().top<c.getBoundingClientRect().top-2){n.classList.toggle('fix',past);h.style.marginBottom=past?n.offsetHeight+'px':'';n.style.top=past?c.offsetTop+'px':''}};c.addEventListener('scroll',fix,{passive:true})}
@@ -747,7 +747,7 @@ setInterval(()=>{if(roll())fill();todo();pts();if(bt!==tw()){bday();look()}},6e4
 // 桌面版：回報頁面正常啟動；有新版時顯示更新按鈕
 if(FILE){$('fb').hidden=false;$('fo2').onclick=()=>window.desktop.folder();const mv=f=>async()=>{$('fm').textContent='';try{const r=await f(JSON.stringify({S,dirty:[...dirty]}));if(!r)return;if(r.reload){location.reload();return}if(!r.denied)showFile(r);$('fm').textContent=r.denied?'這個資料夾不能寫入，存放位置沒有變更。':'存放位置已更新，原本位置的檔案還留著。'}catch{$('fm').textContent='沒有更改成功，請再試一次。'}};if(window.desktop.choose){$('fc').hidden=false;$('fc').onclick=mv(window.desktop.choose);$('fr').onclick=mv(window.desktop.reset)}}
 // 版本號：每次更新網頁都要改，CHANGELOG.md 也要一起改，格式是 年.月.日.當天第幾版；桌面版另外顯示 EXE 的版本
-const VER='2026.12.30.27';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
+const VER='2026.12.30.28';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
 // 桌面版 1.3.2 起可以自己按檢查更新，抓到新版就直接換上
 if(window.desktop?.check){$('uc').hidden=false;$('uc').onclick=async()=>{$('uc').disabled=true;$('um').textContent='檢查中';let r;try{r=await window.desktop.check()}catch{}if(r==='new'){$('um').textContent='找到新版本，正在更新';location.reload();return}$('um').textContent=r==='same'?'已經是最新版本。':r==='bad'?'新版本無法啟動，先使用目前的版本。':'連不上網站，請檢查網路後再試一次。';$('uc').disabled=false}}
 // 桌面版換上新版後，跳出視窗說更新完成；第一次使用不跳

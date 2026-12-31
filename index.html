@@ -411,13 +411,13 @@ const WD='日一二三四五六';
 const per=x=>{const d=tw(x.h??C('rh'));if(x.p==='d')return d;if(x.p==='m'){const t=new Date(d*DAY);return t.getUTCFullYear()*12+t.getUTCMonth()}return d-((d+4)%7-(x.wd??C('rw'))+7)%7};
 // 新活動中午 12 點開始，當天上午提醒先別打 SOLO LIVE
 const wait=x=>x.id==='d1'&&tw(12)<tw()&&rows().some(r=>r.a===tw()&&isE(r.t));
-// 特別通告簽到：從開始那天算第 1 天，今天應該到第幾天
+// 特別通告簽到：從開始那天算第 1 天，今天是第幾天
 // 固定星期的任務
 const dow=()=>new Date(tw()*DAY).getUTCDay(),opn=(x,live)=>x.wk?x.wk.includes(dow()):!x.on||live.includes(x.on),hrs=x=>{if(!x.s)return null;if(!x.own)return[x.s,x.e];const a=/^([01]\d|2[0-3]):[03]0$/.test(S.todo.tm?.[x.id])?S.todo.tm[x.id]:x.s;return[a,String(+a.slice(0,2)+x.own).padStart(2,'0')+a.slice(2)]},wkn=x=>{const l=[1,2,3,4,5,6,0].filter(d=>x.wk.includes(d)).map(d=>WD[d]).join('');return l==='一二三四五'?'平日':l},
  mn=h=>{const[a,b]=h.split(':');return a*60+ +b},nowm=()=>Math.floor((Date.now()+8*36e5)/6e4)%1440,
  slot=x=>{const h=hrs(x);if(!h)return'';const n=nowm(),a=mn(h[0]),b=mn(h[1]);return n<a?`今天 ${h[0]} 到 ${h[1]}`:n<b?`進行中，剩 ${hm(b-n)}`:`今天 ${h[1]} 已經結束`},air=x=>{const h=x.wk&&hrs(x),n=nowm();return!!h&&n>=mn(h[0])&&n<mn(h[1])};
 let tmf=()=>{};
-const nth=x=>{if(x.id!=='d6')return'';const t=tw(x.h??C('rh')),r=rows().find(r=>r.t===x.on&&r.a<=t&&r.b>=t);return r?`今天應該到第 ${t-r.a+1} 天，共 ${r.b-r.a+1} 天`:''};
+const nth=x=>{if(x.id!=='d6')return'';const t=tw(x.h??C('rh')),r=rows().find(r=>r.t===x.on&&r.a<=t&&r.b>=t);return r?`今天是第 ${t-r.a+1} 天，共 ${r.b-r.a+1} 天`:''};
 const when=x=>x.wk?slot(x):nth(x)||(wait(x)?'今天中午 12 點有新活動開始，留到 12 點過後再打':x.note||(x.h==null&&x.wd==null?'':(x.p==='w'?'星期'+WD[x.wd??C('rw')]+' ':'每天 ')+(x.h??C('rh'))+' 點重置'));
 function todo(){hello();const t=tw(),live=rows().filter(r=>r.a<=t).map(r=>r.t);for(const e of Q('#todo>div')){const p=e.dataset.p,it=S.todo.items.filter(x=>x.p===p&&opn(x,live)).sort((a,b)=>!!b.wk-!!a.wk),ok=x=>S.todo.done[x.id]===per(x),n=it.filter(ok).length;
  e.querySelector('h3').textContent=(p==='d'?`今天 ${wd(t)} 的`:{w:'每週',m:'每月'}[p])+`任務 ${n} / ${it.length}`;
@@ -841,7 +841,7 @@ setInterval(()=>{if(roll())fill();todo();pts();if(bt!==tw()){bday();look()}},6e4
 // 桌面版：回報頁面正常啟動；有新版時顯示更新按鈕
 if(FILE){$('fb').hidden=false;$('fo2').onclick=()=>window.desktop.folder();const mv=f=>async()=>{$('fm').textContent='';try{const r=await f(JSON.stringify({S,dirty:[...dirty]}));if(!r)return;if(r.reload){location.reload();return}if(!r.denied)showFile(r);$('fm').textContent=r.denied?'這個資料夾不能寫入，存放位置沒有變更。':'存放位置已更新，原本位置的檔案還留著。'}catch{$('fm').textContent='沒有更改成功，請再試一次。'}};if(window.desktop.choose){$('fc').hidden=false;$('fc').onclick=mv(window.desktop.choose);$('fr').onclick=mv(window.desktop.reset)}}
 // 版本號：每次更新網頁都要改，CHANGELOG.md 也要一起改，格式是 年.月.日.當天第幾版；桌面版另外顯示 EXE 的版本
-const VER='2026.12.31.13';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
+const VER='2026.12.31.14';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
 // 桌面版 1.3.2 起可以自己按檢查更新，抓到新版就直接換上
 if(window.desktop?.check){$('uc').hidden=false;$('uc').onclick=async()=>{$('uc').disabled=true;$('um').textContent='檢查中';let r;try{r=await window.desktop.check()}catch{}if(r==='new'){$('um').textContent='找到新版本，正在更新';location.reload();return}$('um').textContent=r==='same'?'已經是最新版本。':r==='bad'?'新版本無法啟動，先使用目前的版本。':'連不上網站，請檢查網路後再試一次。';$('uc').disabled=false}}
 // 桌面版換上新版後，跳出視窗說更新完成；第一次使用不跳

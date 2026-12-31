@@ -31,6 +31,12 @@ const file = n => path.join(app.getPath('userData'), n);
 const readJson = (p, d) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')) } catch { return d } };
 const saveJson = (n, v) => { try { fs.writeFileSync(file(n), JSON.stringify(v)) } catch (e) { console.error(e) } };
 
+// Windows 會依路徑記住圖示，EXE 檔名不變就一直顯示舊的。圖示另外存一份，換圖時改檔名的數字
+const ICON = (() => {
+  const src = path.join(__dirname, 'icon.ico'); if (process.platform !== 'win32') return src;
+  try { const d = path.join(app.getPath('userData'), 'cache'), t = path.join(d, 'icon-2.ico'); fs.mkdirSync(d, { recursive: true }); if (!fs.existsSync(t)) fs.writeFileSync(t, fs.readFileSync(src)); return t } catch (e) { console.error(e); return EXE }
+})();
+
 // ---- 排程：先問網站，沒網路就用上次的，再不行用內附的 ----
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const okRows = d => Array.isArray(d) && d.length > 0 && d.length < 2000 && d.every(r => Array.isArray(r) && r.length <= 8 && DATE.test(r[0]) && DATE.test(r[1]) && r.every(x => typeof x === 'string'));
@@ -108,7 +114,7 @@ const pick = list => !noti.mine ? list.map(label) : list.flatMap(r => {
 const lastDay = (r, d) => day(r[1]) === d && /活動|箱活|通告/.test(r[2]) && !/Live Fes|超育成/.test(r[2]);
 const dot = x => '・' + x;
 const events = d => [
-  ...(noti.start ? pick(data.filter(r => day(r[0]) === d)).map(x => dot('今天開始：' + x)) : []),
+  ...(noti.start ? pick(data.filter(r => day(r[0]) === d + 1)).map(x => dot('明天開始：' + x)) : []),
   ...(noti.end ? pick(data.filter(r => day(r[1]) === d + 1 && day(r[0]) <= d)).map(x => dot('明天結束：' + x)) : []),
 ];
 // 每日清單裡還沒打勾的項目；讀使用者自己的清單，重置時間的算法和頁面的 per() 一樣。還沒有紀錄時用內建的
@@ -163,7 +169,7 @@ function apply() {
     app.setLoginItemSettings({ openAtLogin: noti.on && noti.auto, path: EXE, args: ['--hidden'] });
     // Windows 要在開始功能表有捷徑，才會顯示程式的通知
     const link = path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', NAME + '.lnk');
-    if (noti.on) { try { shell.writeShortcutLink(link, fs.existsSync(link) ? 'replace' : 'create', { target: EXE, appUserModelId: ID, description: NAME }) } catch (e) { console.error(e) } }
+    if (noti.on) { try { shell.writeShortcutLink(link, fs.existsSync(link) ? 'replace' : 'create', { target: EXE, appUserModelId: ID, description: NAME, icon: ICON, iconIndex: 0 }) } catch (e) { console.error(e) } }
   }
   if (noti.on && !tray) {
     tray = new Tray(process.platform === 'win32' ? path.join(__dirname, 'icon.ico') : nativeImage.createFromPath(path.join(WEB, 'icons', '192.png')).resize({ width: 16, height: 16 }));
@@ -256,9 +262,10 @@ function open(hash) {
   const b = readJson(file('window.json'), {});
   win = new BrowserWindow({
     width: b.width || 1360, height: b.height || 900, minWidth: 380, minHeight: 560, title: NAME, backgroundColor: '#fff8ee', autoHideMenuBar: true,
-    icon: path.join(WEB, 'icons', '512.png'),
+    icon: process.platform === 'win32' ? path.join(__dirname, 'icon.ico') : path.join(WEB, 'icons', '512.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
+  if (process.platform === 'win32') win.setAppDetails({ appId: ID, appIconPath: ICON, appIconIndex: 0, relaunchCommand: `"${EXE}"`, relaunchDisplayName: NAME });
   if (b.max) win.maximize();
   win.webContents.on('did-start-navigation', d => { if (d.isMainFrame && !d.isSameDocument) watch() });
   win.loadURL('app://es2/index.html' + (hash ? '#' + hash : ''));

@@ -137,7 +137,7 @@ async function remind(env, now) {
   if (m === 720) { await init(env); await env.DB.prepare('DELETE FROM log WHERE at < ?').bind(now - 30 * 864e5).run() }
   if (await lastCall(env, d, m)) return; // 有時效，先送
   if (await soloFirst(env, d, m)) return; // 一次只送一批，其他的下一分鐘再送
-  const st = DATA.filter(r => day(r[0]) === d), en = DATA.filter(r => day(r[1]) === d + 1 && day(r[0]) <= d);
+  const st = DATA.filter(r => day(r[0]) === d + 1), en = DATA.filter(r => day(r[1]) === d + 1 && day(r[0]) <= d);
   const v = await init(env);
   const { results } = await env.DB.prepare('SELECT * FROM subs WHERE mins <= ?1 AND mins > ?2 AND last < ?3 AND (daily = 1 OR (st = 1 AND ?4) OR (en = 1 AND ?5)) ORDER BY mins LIMIT ?6')
     .bind(m, m - LATE, d, st.length ? 1 : 0, en.length ? 1 : 0, BATCH).all();
@@ -147,7 +147,7 @@ async function remind(env, now) {
   const on = [...new Set(DATA.map(r => r[2]))].filter(t => running(t, d));
   const tasks = DAILY.filter(x => x.wk ? x.wk.includes((d + 4) % 7) : !x.on || running(x.on, d)).map(x => dot(x.t + (x.s ? `（${x.s} 開始）` : '')));
   const jobs = results.map(s => {
-    const daily = s.daily && s.dtil <= now, ev = [...(s.st ? pick(st, s).map(x => dot('今天開始：' + x)) : []), ...(s.en ? pick(en, s).map(x => dot('明天結束：' + x)) : [])];
+    const daily = s.daily && s.dtil <= now, ev = [...(s.st ? pick(st, s).map(x => dot('明天開始：' + x)) : []), ...(s.en ? pick(en, s).map(x => dot('明天結束：' + x)) : [])];
     return [s, daily ? [...ev, ...(ev.length ? ['每日任務：'] : []), ...tasks] : ev, !daily ? '卡池和活動提醒' : ev.length ? '今天的提醒' : '今天的每日任務', daily ? { ev, on } : {}];
   }).filter(j => j[1].length);
   if (!jobs.length) return;

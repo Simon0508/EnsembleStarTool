@@ -8,7 +8,6 @@
 |---|---|---|
 | [排程](docs/排程.md) | 官方有新公告時 | `schedule.json` |
 | [我的推](docs/我的推.md) | 幾乎不用，新增偶像時 | `index.html` 的 `UNITS` |
-| [存鑽](docs/存鑽.md) | 幾乎不用，抽卡價格或機率改變時 | `index.html` 的預設數字 |
 | [活動 pt](docs/活動pt.md) | 幾乎不用，獎勵或數值改變時 | `index.html` 的 `RW`、`EXP`、`BON` |
 | [回憶幣](docs/回憶幣.md) | 每次有新活動，可以晚一點補 | `index.html` 的 `MEMO`、`MEMO2` |
 | [生日](docs/生日.md) | 幾乎不用，新增偶像時 | `index.html` 的 `BD` |

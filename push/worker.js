@@ -29,11 +29,6 @@ async function prepare({ DB }) {
   const { results: cols } = await DB.prepare("SELECT name FROM pragma_table_info('subs')").all();
   for (const [c, def] of [['fav', "TEXT NOT NULL DEFAULT ''"], ['star', 'INTEGER NOT NULL DEFAULT 3'], ['solo', 'INTEGER NOT NULL DEFAULT 0'], ['slast', 'INTEGER NOT NULL DEFAULT 0'], ['elast', 'INTEGER NOT NULL DEFAULT 0'], ['dtil', 'INTEGER NOT NULL DEFAULT 0'], ['nick', "TEXT NOT NULL DEFAULT ''"]])
     if (!cols.some(x => x.name === c)) await DB.prepare(`ALTER TABLE subs ADD COLUMN ${c} ${def}`).run().catch(e => { if (!/duplicate column/i.test(e.message)) throw e });
-  // 只執行一次（2027-01-01）：把已經開通知的人的「明天開始」取消，keys 的第 2 筆是做過的記號
-  await DB.batch([
-    DB.prepare('UPDATE subs SET st = 0 WHERE NOT EXISTS (SELECT 1 FROM keys WHERE id = 2)'),
-    DB.prepare("INSERT OR IGNORE INTO keys VALUES (2, 'st0', '')"),
-  ]);
   let k = await DB.prepare('SELECT pub, jwk FROM keys WHERE id = 1').first();
   if (!k) {
     const p = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
@@ -101,7 +96,7 @@ const pick = (list, s) => {
 const label = r => r[3] ? title(r) + ' ★5 ' + r[3] : r[2] + (r[6] ? ' ' + r[6] : '');
 
 // 內建的每日任務，和 index.html 的 TASKS 一致；on 是只在那種活動期間才有，wk 是只在星期幾才有（0 是星期日），s 是幾點開始。伺服器不知道每個人勾了什麼，先全部列出，再由裝置上的 sw.js 拿掉已經完成的
-const DAILY = [{ t: 'ES王者決定戰', on: '新年限定' }, { t: '初夢挑戰', on: '新年限定' }, { t: '新年抽籤', on: '新年限定' }, { t: '合奏演唱會', on: '固定星期', wk: [5, 6, 0], s: '19:00' }, { t: '聯合演唱會', on: '固定星期', wk: [6, 0], s: '22:00' }, { t: 'SOLO LIVE' }, { t: '工作日誌' }, { t: '星光演唱會' }, { t: '好友送禮' }, { t: '寫真投票' }, { t: '特別通告簽到', on: '特別通告' }, { t: 'STARS 3TRACK 歌單 3 首', on: '歌單限定' }];
+const DAILY = [{ t: '初夢挑戰', on: '新年限定' }, { t: '新年抽籤', on: '新年限定' }, { t: '合奏演唱會', on: '固定星期', wk: [5, 6, 0], s: '19:00' }, { t: '聯合演唱會', on: '固定星期', wk: [6, 0], s: '22:00' }, { t: 'SOLO LIVE' }, { t: '工作日誌' }, { t: '星光演唱會' }, { t: '好友送禮' }, { t: '寫真投票' }, { t: '特別通告簽到', on: '特別通告' }, { t: 'STARS 3TRACK 歌單 3 首', on: '歌單限定' }];
 const running = (t, d) => DATA.some(r => r[2] === t && day(r[0]) <= d && day(r[1]) >= d);
 const dot = x => '・' + x;
 

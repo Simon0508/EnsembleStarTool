@@ -321,7 +321,7 @@ const UNITS=[['Trickstar','明星 昴流,冰鷹 北斗,遊木 真,衣更 真緒'
 ['Special for Princess!','Esu,Kanna,Raika,Yume'],
 ['MELLOW DEAR US','小鹿 爵斯,圓果 望見,久遠 舞珠,甘樂 千歲']].map(([u,m])=>[u,m.split(',')]),IDOLS=UNITS.flatMap(x=>x[1]);
 // 內建任務。h 是重置的小時、wd 是星期幾，沒寫就用上面的共用設定；on 是只在這種活動期間出現
-const TASKS=[{id:'d9',p:'d',t:'初夢挑戰',h:0,on:'新年限定'},{id:'d12',p:'d',t:'新年抽籤',h:0,on:'新年限定'},{id:'d10',p:'d',t:'合奏演唱會',h:0,on:'固定星期',wk:[5,6,0],s:'19:00',e:'24:00'},{id:'d11',p:'d',t:'聯合演唱會',h:0,on:'固定星期',wk:[6,0],s:'22:00',own:2},{id:'d1',p:'d',t:'SOLO LIVE'},{id:'d2',p:'d',t:'工作日誌'},{id:'d3',p:'d',t:'星光演唱會',h:12},{id:'d4',p:'d',t:'好友送禮',h:4},{id:'d5',p:'d',t:'寫真投票'},{id:'d6',p:'d',t:'特別通告簽到',on:'特別通告'},{id:'d7',p:'d',t:'STARS 3TRACK 歌單 3 首',h:0,on:'歌單限定'},
+const TASKS=[{id:'d9',p:'d',t:'初夢挑戰',h:0,on:'初夢限定'},{id:'d12',p:'d',t:'新年抽籤',h:0,on:'新年限定'},{id:'d10',p:'d',t:'合奏演唱會',h:0,on:'固定星期',wk:[5,6,0],s:'19:00',e:'24:00'},{id:'d11',p:'d',t:'聯合演唱會',h:0,on:'固定星期',wk:[6,0],s:'22:00',own:2},{id:'d1',p:'d',t:'SOLO LIVE'},{id:'d2',p:'d',t:'工作日誌'},{id:'d3',p:'d',t:'星光演唱會',h:12},{id:'d4',p:'d',t:'好友送禮',h:4},{id:'d5',p:'d',t:'寫真投票'},{id:'d6',p:'d',t:'特別通告簽到',on:'特別通告'},{id:'d7',p:'d',t:'STARS 3TRACK 歌單 3 首',h:0,on:'歌單限定'},
 {id:'w1',p:'w',t:'協會獎勵'},{id:'w2',p:'w',t:'寫真拍照',h:0,wd:6},{id:'m1',p:'m',t:'協力演唱會'}];
 // 換掉第一版的範例任務，自己新增的保留
 // v5：加上歌單活動的每日項目
@@ -483,7 +483,7 @@ const dow=()=>new Date(tw()*DAY).getUTCDay(),opn=(x,live)=>x.wk?x.wk.includes(do
  slot=x=>{const h=hrs(x);if(!h)return'';const n=nowm(),a=mn(h[0]),b=mn(h[1]);return n<a?`今天 ${h[0]} 到 ${h[1]}`:n<b?`進行中，剩 ${hm(b-n)}`:`今天 ${h[1]} 已經結束`},air=x=>{const h=x.wk&&hrs(x),n=nowm();return!!h&&n>=mn(h[0])&&n<mn(h[1])};
 $('ted').onclick=e=>{const on=$('v-daily').classList.toggle('ed');e.currentTarget.setAttribute('aria-pressed',on);e.currentTarget.textContent=on?'完成編輯':'編輯清單'};
 let tmf=()=>{};
-const nth=x=>{if(x.id!=='d6')return'';const t=tw(x.h??C('rh')),r=rows().find(r=>r.t===x.on&&r.a<=t&&r.b>=t);return r?`今天是第 ${t-r.a+1} 天，共 ${r.b-r.a+1} 天`:''};
+const nth=x=>{if(x.id==='d9')return rows().some(r=>r.t===x.on&&r.a===tw())?'今天中午 12 點開始':'';if(x.id!=='d6')return'';const t=tw(x.h??C('rh')),r=rows().find(r=>r.t===x.on&&r.a<=t&&r.b>=t);return r?`今天是第 ${t-r.a+1} 天，共 ${r.b-r.a+1} 天`:''};
 const when=x=>x.wk?slot(x):nth(x)||(wait(x)?'今天中午 12 點有新活動開始，留到 12 點過後再打':x.note||(x.h==null&&x.wd==null?'':(x.p==='w'?'星期'+WD[x.wd??C('rw')]+' ':'每天 ')+(x.h??C('rh'))+' 點重置'));
 function todo(){hello();const t=tw(),live=rows().filter(r=>r.a<=t).map(r=>r.t);for(const e of Q('#todo>div')){const p=e.dataset.p,it=S.todo.items.filter(x=>x.p===p&&opn(x,live)).sort((a,b)=>!!b.wk-!!a.wk),ok=x=>S.todo.done[x.id]===per(x),n=it.filter(ok).length;
  if(p==='d'){$('tdh').textContent=`今天 ${wd(t)}，`+(it.length&&n===it.length?'全部完成！':`完成 ${n} / ${it.length}`);$('tdb').style.width=(it.length?n/it.length*100:0)+'%'}else e.querySelector('h3').innerHTML=`${{w:'每週',m:'每月'}[p]}<span>${n} / ${it.length}</span>`;
@@ -929,7 +929,7 @@ setInterval(()=>{if(roll())fill();todo();pts();if(bt!==tw()){bday();look()}},6e4
 // 桌面版：回報頁面正常啟動；有新版時顯示更新按鈕
 if(FILE){$('fb').hidden=false;$('fo2').onclick=()=>window.desktop.folder();const mv=f=>async()=>{$('fm').textContent='';try{const r=await f(JSON.stringify({S,dirty:[...dirty]}));if(!r)return;if(r.reload){location.reload();return}if(!r.denied)showFile(r);$('fm').textContent=r.denied?'這個資料夾不能寫入，存放位置沒有變更。':'存放位置已更新，原本位置的檔案還留著。'}catch{$('fm').textContent='沒有更改成功，請再試一次。'}};if(window.desktop.choose){$('fc').hidden=false;$('fc').onclick=mv(window.desktop.choose);$('fr').onclick=mv(window.desktop.reset)}}
 // 版本號：每次更新網頁都要改，CHANGELOG.md 也要一起改，格式是 年.月.日.當天第幾版；桌面版另外顯示 EXE 的版本
-const VER='2027.01.01.7';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
+const VER='2027.01.01.8';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
 // 桌面版 1.3.2 起可以自己按檢查更新，抓到新版就直接換上
 if(window.desktop?.check){$('uc').hidden=false;$('uc').onclick=async()=>{$('uc').disabled=true;$('um').textContent='檢查中';let r;try{r=await window.desktop.check()}catch{}if(r==='new'){$('um').textContent='找到新版本，正在更新';location.reload();return}$('um').textContent=r==='same'?'已經是最新版本。':r==='bad'?'新版本無法啟動，先使用目前的版本。':'連不上網站，請檢查網路後再試一次。';$('uc').disabled=false}}
 // 桌面版換上新版後，跳出視窗說更新完成；第一次使用不跳

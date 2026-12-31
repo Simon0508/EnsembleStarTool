@@ -112,14 +112,14 @@ const events = d => [
   ...(noti.end ? pick(data.filter(r => day(r[1]) === d + 1 && day(r[0]) <= d)).map(x => dot('明天結束：' + x)) : []),
 ];
 // 每日清單裡還沒打勾的項目；讀使用者自己的清單，重置時間的算法和頁面的 per() 一樣。還沒有紀錄時用內建的
-const DAILY = [{ t: 'ES王者決定戰', on: '新年限定' }, { t: '初夢挑戰', on: '新年限定' }, { t: 'SOLO LIVE' }, { t: '工作日誌' }, { t: '星光演唱會', h: 12 }, { t: '好友送禮', h: 4 }, { t: '寫真投票' }, { t: '特別通告簽到', on: '特別通告' }, { t: 'STARS 3TRACK 歌單 3 首', on: '歌單限定' }];
+const DAILY = [{ t: 'ES王者決定戰', on: '新年限定' }, { t: '初夢挑戰', on: '新年限定' }, { t: '合奏演唱會', on: '固定星期', h: 0, wk: [5, 6, 0], s: '19:00' }, { t: '聯合演唱會', on: '固定星期', h: 0, wk: [6, 0], s: '22:00' }, { t: 'SOLO LIVE' }, { t: '工作日誌' }, { t: '星光演唱會', h: 12 }, { t: '好友送禮', h: 4 }, { t: '寫真投票' }, { t: '特別通告簽到', on: '特別通告' }, { t: 'STARS 3TRACK 歌單 3 首', on: '歌單限定' }];
 function undone(d) {
   let S = null; try { S = JSON.parse(loadData().now)?.S } catch { /* 沒有紀錄 */ }
   const own = Array.isArray(S?.todo?.items), rh = Number(S?.cfg?.rh) || 0;
   return (own ? S.todo.items.filter(x => x?.p === 'd' && typeof x.t === 'string') : DAILY)
-    .filter(x => !x.on || data.some(r => r[2] === x.on && day(r[0]) <= d && day(r[1]) >= d))
+    .filter(x => Array.isArray(x.wk) ? x.wk.includes((d + 4) % 7) : !x.on || data.some(r => r[2] === x.on && day(r[0]) <= d && day(r[1]) >= d))
     .filter(x => !own || S.todo.done?.[x.id] !== Math.floor((Date.now() + (8 - (x.h ?? rh)) * 36e5) / 864e5))
-    .map(x => dot(x.t));
+    .map(x => { const s = (own && S.todo.tm?.[x.id]) || x.s; return dot(x.t + (s ? `（${s} 開始）` : '')) });
 }
 // Windows 的通知最多顯示 4 行，項目多時一行放兩個
 const rows4 = l => { if (l.length <= 4) return l.join('\n'); const o = []; for (let i = 0; i < l.length; i += 2) o.push(l.slice(i, i + 2).join('　')); return o.slice(0, 4).join('\n') + (o.length > 4 ? '…' : '') };

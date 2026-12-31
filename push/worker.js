@@ -85,8 +85,8 @@ const pick = (list, s) => {
 };
 const label = r => r[3] ? title(r) + ' ★5 ' + r[3] : r[2] + (r[6] ? ' ' + r[6] : '');
 
-// 內建的每日任務，和 index.html 的 TASKS 一致；on 是只在那種活動期間才有。伺服器不知道每個人勾了什麼，先全部列出，再由裝置上的 sw.js 拿掉已經完成的
-const DAILY = [{ t: 'ES王者決定戰', on: '新年限定' }, { t: '初夢挑戰', on: '新年限定' }, { t: 'SOLO LIVE' }, { t: '工作日誌' }, { t: '星光演唱會' }, { t: '好友送禮' }, { t: '寫真投票' }, { t: '特別通告簽到', on: '特別通告' }, { t: 'STARS 3TRACK 歌單 3 首', on: '歌單限定' }];
+// 內建的每日任務，和 index.html 的 TASKS 一致；on 是只在那種活動期間才有，wk 是只在星期幾才有（0 是星期日），s 是幾點開始。伺服器不知道每個人勾了什麼，先全部列出，再由裝置上的 sw.js 拿掉已經完成的
+const DAILY = [{ t: 'ES王者決定戰', on: '新年限定' }, { t: '初夢挑戰', on: '新年限定' }, { t: '合奏演唱會', on: '固定星期', wk: [5, 6, 0], s: '19:00' }, { t: '聯合演唱會', on: '固定星期', wk: [6, 0], s: '22:00' }, { t: 'SOLO LIVE' }, { t: '工作日誌' }, { t: '星光演唱會' }, { t: '好友送禮' }, { t: '寫真投票' }, { t: '特別通告簽到', on: '特別通告' }, { t: 'STARS 3TRACK 歌單 3 首', on: '歌單限定' }];
 const running = (t, d) => DATA.some(r => r[2] === t && day(r[0]) <= d && day(r[1]) >= d);
 const dot = x => '・' + x;
 
@@ -134,7 +134,7 @@ async function remind(env, now) {
   // 先標記再送，避免重複通知
   await env.DB.prepare(`UPDATE subs SET last = ? WHERE endpoint IN (${results.map(() => '?').join()})`).bind(d, ...results.map(r => r.endpoint)).run();
   const on = [...new Set(DATA.map(r => r[2]))].filter(t => running(t, d));
-  const tasks = DAILY.filter(x => !x.on || running(x.on, d)).map(x => dot(x.t));
+  const tasks = DAILY.filter(x => x.wk ? x.wk.includes((d + 4) % 7) : !x.on || running(x.on, d)).map(x => dot(x.t + (x.s ? `（${x.s} 開始）` : '')));
   const jobs = results.map(s => {
     const daily = s.daily && s.dtil <= now, ev = [...(s.st ? pick(st, s).map(x => dot('今天開始：' + x)) : []), ...(s.en ? pick(en, s).map(x => dot('明天結束：' + x)) : [])];
     return [s, daily ? [...ev, ...(ev.length ? ['每日任務：'] : []), ...tasks] : ev, !daily ? '卡池和活動提醒' : ev.length ? '今天的提醒' : '今天的每日任務', daily ? { ev, on } : {}];

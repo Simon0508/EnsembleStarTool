@@ -53,6 +53,7 @@
 - [巴哈姆特：台服全卡池活動未來視](https://forum.gamer.com.tw/C.php?bsn=37584&snA=269)（吐司去冰不要烤 整理）
 - [灰機 wiki：繁中服時間表](https://ensemblestars.huijiwiki.com/p/65489)
 - [偶像夢幻祭2 台服官方 Facebook](https://www.facebook.com/enstarsTW)
+- 回憶幣枚數參考[英文 wiki](https://ensemble-stars.fandom.com/wiki/Memorial_Coin_Exchange) 和[日服攻略 wiki](https://gamerch.com/ensemble-star-music/258171)
 - 偶像和團體的代表色參考 [gamerch あんスタMusic攻略wiki](https://gamerch.com/ensemble-star-music/125837)
 - 活動 pt 的算法參考 @princeyume 的「ES2 箱活&洗牌活動 PT 計算器」
 

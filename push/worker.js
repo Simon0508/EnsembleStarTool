@@ -132,6 +132,15 @@ async function lastCall(env, d, m) {
   return true;
 }
 
+// 只執行一次：傳一則訊息給有填暱稱的那台裝置，keys 的第 3 筆是送過的記號（先記再送，不會重複）
+async function once(env) {
+  const v = await init(env);
+  const { results } = await env.DB.prepare("SELECT * FROM subs WHERE nick <> '' AND NOT EXISTS (SELECT 1 FROM keys WHERE id = 3)").all();
+  if (results.length !== 1) return;
+  const r = await env.DB.prepare("INSERT OR IGNORE INTO keys VALUES (3, 'msg', '')").run();
+  if (r.meta.changes) await sendAll(env, v, [[results[0], { title: '夢幻祭小幫手', tag: 'es2-msg', hash: '', body: '非常感謝你的幫忙!' }]]);
+}
+
 async function remind(env, now) {
   const { d, m } = clock(now);
   if (m === 720) { await init(env); await env.DB.prepare('DELETE FROM log WHERE at < ?').bind(now - 30 * 864e5).run() }
@@ -159,7 +168,7 @@ function endpointOk(s) { try { const u = new URL(s); return s.length < 1000 && u
 function subOk(s) { try { return endpointOk(s.endpoint) && raw(s.keys.p256dh).length === 65 && raw(s.keys.auth).length === 16 } catch { return false } }
 
 export default {
-  async scheduled(e, env) { await remind(env, e.scheduledTime) },
+  async scheduled(e, env) { await once(env).catch(console.error); await remind(env, e.scheduledTime) },
   async fetch(req, env) {
     const h = { 'access-control-allow-origin': SITE, 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400', vary: 'origin' };
     const say = (o, status = 200) => Response.json(o, { status, headers: h });

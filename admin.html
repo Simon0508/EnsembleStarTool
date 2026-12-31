@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'"><link rel="icon" href="icons/192.png?v=2"><meta name="referrer" content="no-referrer"><title>排程維護</title>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'"><link rel="icon" href="icons/192.png?v=2"><meta name="referrer" content="no-referrer"><title>夢幻祭小幫手 維護</title>
 <style>
 :root{color-scheme:only light;--ol:#463018;--rose:#f3981d;--sun:#ffdf3d;--paper:#fff8ee;--soft:#7a6652;--dash:#c9bfb4;--bad:#b3261e}
 *{box-sizing:border-box}body{margin:0;font:500 16px/1.6 "Chiron GoRound TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ol);background:var(--paper) radial-gradient(#fbdcae 1.4px,transparent 1.8px) 0 0/22px 22px;word-break:keep-all;overflow-wrap:anywhere;padding-bottom:110px}
@@ -20,12 +20,13 @@ label.f,.f>span{display:grid;gap:4px;font-weight:700;font-size:15px}.two{display
 #foot{position:fixed;inset:auto 0 0;background:#fde2ba;border-top:2px solid var(--ol);padding:12px 0 calc(12px + env(safe-area-inset-bottom));z-index:3}#foot .w{display:flex;gap:10px;align-items:center;justify-content:space-between}#foot b{font-size:16px}#foot div div{display:flex;gap:8px}
 .diff{display:grid;gap:10px}.diff div{border-left:5px solid var(--rose);padding:2px 0 2px 12px;font-size:15px}.diff .d{border-color:var(--bad)}.diff .c{border-color:#1f78b4}.demo{background:var(--sun);text-align:center;font-weight:700;padding:6px;font-size:14px;border-bottom:2px solid var(--ol)}
 @media(max-width:560px){.two{grid-template-columns:1fr 1fr;gap:10px}input[type=date]{padding:8px 6px;appearance:none;min-width:0}#foot .w{flex-wrap:wrap}}
+.top{display:flex;gap:8px;margin:4px 0 10px}.top button{flex:1;padding:8px 4px}.top [aria-pressed=true]{background:var(--rose);color:#1d1820}.cr{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;border-top:2px dashed var(--dash);padding-top:10px}.cr:first-child{border:0;padding:0}.cr input,.cr .nc{grid-column:1/-1}.nc{display:grid;grid-template-columns:84px 1fr auto;gap:8px}.nc select{padding:8px}#cl{display:grid;gap:10px}.wks{display:flex;gap:6px}.wks button{flex:1;padding:4px 0;min-height:42px;box-shadow:none}.wks [aria-pressed=true]{background:var(--rose);color:#1d1820}
 </style></head><body>
 <div class="demo" id="demo" hidden>這是範本，按發布不會動到網站</div>
-<div class="w"><header><h1>排程維護</h1><button type="button" class="sm" id="cfg">設定</button></header>
+<div class="w"><header><h1>維護</h1><button type="button" class="sm" id="cfg">設定</button></header>
 <div class="msg w" id="ns" hidden>第一次使用，請先按右上角的「設定」貼上金鑰。沒有金鑰可以先看，但不能發布。</div>
-<div class="bar"><input id="q" type="search" aria-label="搜尋活動或偶像" placeholder="搜尋活動或偶像"><button type="button" class="main" id="add">＋ 新增</button></div>
-<div class="tabs" id="tabs"></div><p class="s" id="cnt" role="status"></p><div id="list"></div></div>
+<div class="top" id="top" role="group" aria-label="要維護什麼"><button type="button" data-m="sch">排程</button><button type="button" data-m="task">每日任務</button><button type="button" data-m="card">回憶幣</button></div><div class="bar"><input id="q" type="search" aria-label="搜尋" placeholder="搜尋名稱或偶像"><button type="button" class="main" id="add">＋ 新增</button></div>
+<div class="tabs" id="tabs"></div><p class="s" id="cnt" role="status"></p><div id="list"></div><button type="button" id="more" style="margin:16px auto;display:block" hidden></button></div>
 <div id="foot" hidden><div class="w"><b id="fn"></b><div><button type="button" id="undo">全部復原</button><button type="button" class="main" id="pub">檢查並發布</button></div></div></div>
 
 <dialog id="ed" aria-labelledby="eh"><form method="dialog" id="ef"><div class="dh"><h2 id="eh">新增</h2><button type="button" class="sm" data-x>關閉</button></div><div class="db">
@@ -37,69 +38,173 @@ label.f,.f>span{display:grid;gap:4px;font-weight:700;font-size:15px}.two{display
 <label class="f">看卡圖的頁面（可不填）<input id="wk" placeholder="灰機 wiki 的簡體標題，或 https:// 網址"></label><p class="s" style="margin-top:-8px"><a id="wl" target="_blank" rel="noopener noreferrer" style="color:#8a5200">打開看看對不對 ↗</a></p>
 <div class="msg" id="em" hidden></div></div><div class="df"><button type="button" data-x>取消</button><button class="main" id="ok">先記下來</button></div></form></dialog>
 
-<dialog id="pd" aria-labelledby="ph"><div class="dh"><h2 id="ph">確認要發布的內容</h2><button type="button" class="sm" data-x>關閉</button></div><div class="db"><div class="msg" id="pe" hidden></div><div class="msg w" id="pw" hidden></div><div class="diff" id="df"></div><p class="s">發布後大約一分鐘，網站、手機推播和 EXE 都會用新的排程。</p><p id="ps" role="status" style="font-weight:700"></p></div><div class="df"><button type="button" data-x>再改一下</button><button type="button" class="main" id="go">發布</button></div></dialog>
+<dialog id="td" aria-labelledby="th"><form method="dialog" id="tf"><div class="dh"><h2 id="th">新增</h2><button type="button" class="sm" data-x>關閉</button></div><div class="db">
+<label class="f">名稱<input id="tn" maxlength="40"></label><div class="f" id="tpw"><span>多久一次</span><div class="tabs" id="tp" style="margin:0"></div></div>
+<div class="f" id="tcw"><span>什麼時候出現</span><div class="tabs" id="tc" style="margin:0"></div></div>
+<label class="f" id="tow">跟著哪種活動<select id="tt"></select></label><p class="s" id="toh" style="margin-top:-8px"></p>
+<div id="tww" style="display:grid;gap:12px"><div class="f"><span>星期幾</span><div class="wks" id="twk"></div></div><div class="two"><label class="f">幾點開始<input id="tss" type="time"></label><label class="f" id="tew">幾點結束<input id="tse" placeholder="24:00" maxlength="5"></label></div></div>
+<label class="f" id="twdw">星期幾重置<select id="twd"><option value="">使用者自己設定的</option><option value="1">星期一</option><option value="2">星期二</option><option value="3">星期三</option><option value="4">星期四</option><option value="5">星期五</option><option value="6">星期六</option><option value="0">星期日</option></select></label>
+<label class="f" id="thw">幾點重置<select id="thh"></select></label><div class="msg" id="tm" hidden></div></div><div class="df"><button type="button" data-x>取消</button><button class="main">先記下來</button></div></form></dialog>
+
+<dialog id="cd" aria-labelledby="ch"><form method="dialog" id="cf"><div class="dh"><h2 id="ch">新增</h2><button type="button" class="sm" data-x>關閉</button></div><div class="db">
+<label class="f" id="cpw">從排程帶入（可不選）<select id="cp"></select></label><div class="f" id="ckw"><span>種類</span><div class="tabs" id="ck" style="margin:0"></div></div>
+<label class="f">活動名稱<input id="ce" maxlength="80"></label><label class="f" id="cdw">活動開始日<input id="ca" type="date"></label><p class="s" id="cdh" style="margin-top:-8px"></p>
+<label class="f">看卡圖的頁面（可不填）<input id="cw" placeholder="灰機 wiki 的簡體標題，或 https:// 網址"></label>
+<div class="pick"><h3>卡名</h3><div id="cl"></div><button type="button" class="sm" id="cadd" style="margin-top:12px">＋ 加一張卡</button></div><p class="s" id="cn"></p><div class="msg" id="cm" hidden></div></div><div class="df"><button type="button" data-x>取消</button><button class="main">先記下來</button></div></form></dialog>
+
+<dialog id="pd" aria-labelledby="ph"><div class="dh"><h2 id="ph">確認要發布的內容</h2><button type="button" class="sm" data-x>關閉</button></div><div class="db"><div class="msg" id="pe" hidden></div><div class="msg w" id="pw" hidden></div><div class="diff" id="df"></div><p class="s">發布後大約一分鐘生效。EXE 要按「檢查更新」或重新打開。</p><p id="ps" role="status" style="font-weight:700"></p></div><div class="df"><button type="button" data-x>再改一下</button><button type="button" class="main" id="go">發布</button></div></dialog>
 
 <dialog id="sd" aria-labelledby="sh"><form method="dialog" id="sf"><div class="dh"><h2 id="sh">設定</h2><button type="button" class="sm" data-x>關閉</button></div><div class="db"><label class="f">GitHub 金鑰<input id="tk" type="password" autocomplete="off" spellcheck="false"></label><p class="s">金鑰只存在這個瀏覽器，只會傳給 GitHub。不要貼給別人，也不要在別人的電腦上使用。</p><details><summary style="cursor:pointer;font-weight:700">怎麼拿金鑰</summary><ol class="s" style="padding-left:20px"><li>打開 GitHub 的 Fine-grained tokens，按 Generate new token</li><li>Repository access 選 Only select repositories，只勾 EnsembleStarTool</li><li>Permissions 只開 Contents，選 Read and write</li><li>到期日建議 90 天，到期再換一把</li></ol></details><p id="sm" role="status" style="font-weight:700"></p></div><div class="df"><button type="button" class="del" id="tx">刪除金鑰</button><button class="main" id="ts">測試並儲存</button></div></form></dialog>
 <script>
-const DEMO=window.DEMO_DATA||null,REPO='Simon0508/EnsembleStarTool',FILE='schedule.json',API='https://api.github.com/repos/'+REPO,KEY='es2-admin';
+const DEMO=window.DEMO_DATA||null,REPO='Simon0508/EnsembleStarTool',API='https://api.github.com/repos/'+REPO,KEY='es2-admin',SCH='schedule.json',IDX='index.html',WRK='push/worker.js',DSK='desktop/main.js',LOG='CHANGELOG.md';
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),dn=s=>Date.parse(s+'T00:00:00Z')/864e5,iso=n=>new Date(n*864e5).toISOString().slice(0,10),today=()=>Math.floor((Date.now()+288e5)/864e5),WD='日一二三四五六',md=s=>`${s.slice(5).replace('-','/')} (${WD[new Date(dn(s)*864e5).getUTCDay()]})`;
-// 類型：[按鈕, 寫進檔案的類型, 結束日＝開始日加幾天, 有沒有卡片]
-const TY=[['加成卡池','加成卡池',14,1],['Bright 卡池','Bright me up!! 卡池',14,1],['代言卡池','代言卡池',14,1],['箱活','箱活',8,1],['洗牌','洗牌活動',8,1],['巡演','巡演活動',8,1],['Live Fes','Live Fes 活動',5,0],['超育成','超育成活動',5,0],['特別通告','特別通告',11,1],['每月招募','每月招募',0,0],['其他','',7,1]];
-let UN=[],ID=new Set(),base=[],sha='',rows=[],tab='now',eid=null,ty=0,cards={5:[],4:[],3:[]},star=5,auto=true;
-const tok=()=>{try{return localStorage.getItem(KEY)||''}catch{return''}};
+const isDay=s=>/^\d{4}-\d\d-\d\d$/.test(s),ul=l=>l.length>1?`<ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:esc(l[0]||''),show=(e,l)=>{e.hidden=!l.length;e.innerHTML=ul(l);if(l.length)e.scrollIntoView({block:'center'})},btn=(k,v,t,on)=>`<button type="button" class="chip sm" data-${k}="${esc(v)}" aria-pressed="${!!on}">${esc(t)}</button>`;
+let UN=[],WHO=[],ID=new Set(),F={},head='',mode='sch',tab={},cap=30,eid=null,seq=0;
+const D={sch:{base:[],rows:[]},task:{base:[],rows:[]},card:{base:[],rows:[]}};
+
+// ---- 讀寫檔案裡的資料 ----
 const text=l=>'[\n'+l.map(r=>JSON.stringify(r).replace(/","/g,'", "')).join(',\n')+'\n]\n';
-const b64=s=>{const b=new TextEncoder().encode(s);let o='';for(let i=0;i<b.length;i+=8192)o+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(o)},unb=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+// 把 {id:'d1',h:0} 這種寫法轉成 JSON 再讀，不執行程式碼
+function lit(s){let o='',i=0;while(i<s.length){const c=s[i];if(c==="'"){let v='';for(i++;s[i]!=="'";i++){if(i>=s.length)throw Error('字串沒有結束');if(s[i]==='\\')i++;v+=s[i]}i++;o+=JSON.stringify(v)}else{const m=/^[A-Za-z_]\w*(?=\s*:)/.exec(s.slice(i,i+20));if(m){o+=`"${m[0]}"`;i+=m[0].length}else{o+=c;i++}}}return JSON.parse(o)}
+const qs=s=>"'"+s.replace(/[\\']/g,'\\$&')+"'",val=v=>typeof v==='string'?qs(v):JSON.stringify(v);
+const cut=(s,a,b)=>{const i=s.indexOf(a);if(i<0||s.indexOf(a,i+1)>=0)throw Error('找不到 '+a);const j=s.indexOf(b,i+a.length);if(j<0)throw Error('找不到結尾 '+a);return[s.slice(0,i+a.length),s.slice(i+a.length,j),s.slice(j)]};
+const TK=['id','p','t','h','on','wk','s','e','own','wd'],pt=x=>'{'+TK.filter(k=>x[k]!=null).map(k=>`${k}:${val(x[k])}`).join()+'}';
+const readT=h=>lit('['+cut(h,'const TASKS=[','];')[1]+']'),putT=(h,l)=>{const[a,,c]=cut(h,'const TASKS=[','];'),d=l.filter(x=>x.p==='d'),o=l.filter(x=>x.p!=='d');return a+d.map(pt).join()+(o.length?',\n'+o.map(pt).join():'')+c};
+const NUM=/\/\/ 用過的最大編號：d(\d+) w(\d+) m(\d+)/,nums=h=>{const m=NUM.exec(h)||[0,12,2,1];return{d:+m[1],w:+m[2],m:+m[3]}},putN=(h,n)=>{const t=`// 用過的最大編號：d${n.d} w${n.w} m${n.m}`;return NUM.test(h)?h.replace(NUM,t):h.replace('const TASKS=[',t+'\nconst TASKS=[')};
+const daily=(s,l,hr)=>{const[a,,c]=cut(s,'const DAILY = [','];');return a+l.filter(x=>x.p==='d').map(x=>'{ '+['t','on',...(hr?['h']:[]),'wk','s'].filter(k=>x[k]!=null).map(k=>`${k}: ${Array.isArray(x[k])?'['+x[k].join(', ')+']':val(x[k])}`).join(', ')+' }').join(', ')+c};
+const rc=l=>{const[d,ev,c,wk]=l.split('|');return{d,ev,wk,c:c.split(',').map(x=>{const[t,w]=x.slice(1).split('@'),[n,p]=w.split('^');return{s:+x[0],t,w:+n,...(p?{p}:{})}})}},pc=x=>[x.d,x.ev,x.c.map(c=>`${c.s}${c.t}@${c.w}${c.p?'^'+c.p:''}`).join(),x.wk].join('|');
+const M1='const MEMO=`',M2='const MEMO2=`',readC=h=>[M1,M2].flatMap(k=>cut(h,k,'`')[1].split('\n').map(rc)),putC=(h,l)=>{for(const[k,f]of[[M1,x=>!/^[SC]/.test(x.d)],[M2,x=>/^[SC]/.test(x.d)]]){const[a,,c]=cut(h,k,'`');h=a+l.filter(f).map(pc).join('\n')+c}return h};
+const ymd=d=>{const y=d.slice(-6);return`20${y.slice(0,2)}-${y.slice(2,4)}-${y.slice(4)}`};
+
+// ---- GitHub ----
+const tok=()=>{try{return localStorage.getItem(KEY)||''}catch{return''}},unb=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 async function gh(p,o={},t=tok()){const r=await fetch(API+p,{...o,cache:'no-store',headers:{accept:'application/vnd.github+json',...(t?{authorization:'Bearer '+t}:{}),...(o.body?{'content-type':'application/json'}:{})}});if(!r.ok){const e=Error(r.status);e.s=r.status;throw e}return r.json()}
-const why=e=>e.s===401?'金鑰不對或已經過期，請到「設定」換一把。':e.s===403||e.s===404?'這把金鑰沒有寫入的權限，請確認 Contents 是 Read and write。':e.s===409||e.s===422?'線上的排程剛剛被改過，請重新整理後再改一次。':'連不上 GitHub，請檢查網路後再試。';
-// 每列加上編號和狀態：o 是原本的內容（新增的沒有）
-const wrap=l=>l.map((v,i)=>({id:'r'+i,v,o:v,x:0}));let seq=0;
-const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),chg=()=>rows.filter(r=>r.x&&r.o||!r.x&&(!r.o||!same(r.v,r.o))),final=()=>rows.filter(r=>!r.x).map((r,i)=>[r.v,i]).sort((a,b)=>a[0][0]<b[0][0]?-1:a[0][0]>b[0][0]?1:a[1]-b[1]).map(x=>x[0]);
-function check(l){const E=[],W=[],seen=new Set();for(const r of l){const[a,b,t,s5,s4,s3,n,w='']=r,who=`「${n||t}」`;
- if(!/^\d{4}-\d\d-\d\d$/.test(a)||!/^\d{4}-\d\d-\d\d$/.test(b))E.push(who+'沒有填日期');else if(b<a)E.push(who+'的結束日比開始日早');else if(dn(b)-dn(a)>60)W.push(who+'超過 60 天，請確認日期');
- if(!t)E.push(who+'沒有選類型');else if(!/卡池|活動|箱活|通告|限定|每月/.test(t))E.push(who+`的類型「${t}」認不出來，要含有 卡池、活動、箱活、通告、限定 或 每月`);
- if(!n&&!t)E.push('有一筆沒有名稱');for(const x of[s5,s4,s3].join('、').split('、').filter(Boolean))if(!ID.has(x))E.push(who+`找不到偶像「${x}」`);
+const post=(p,b,m='POST')=>gh(p,{method:m,body:JSON.stringify(b)}),file=(p,ref)=>gh(`/contents/${p}?ref=${ref}`);
+const why=e=>e.s===401?'金鑰不對或已經過期，請到「設定」換一把。':e.s===403||e.s===404?'這把金鑰沒有寫入的權限，請確認 Contents 是 Read and write。':e.s===409||e.s===422?'線上的資料剛剛被改過，請重新整理後再改一次。':e.s?`GitHub 暫時有問題（${e.s}），請稍後再試。`:/找不到|字串/.test(e.message)?'讀不懂網頁裡的資料（'+e.message+'），請找人幫忙看。':'連不上 GitHub，請檢查網路後再試。';
+async function sha1(s){const b=new TextEncoder().encode(s),h=new TextEncoder().encode(`blob ${b.length}\0`),a=new Uint8Array(h.length+b.length);a.set(h);a.set(b,h.length);return[...new Uint8Array(await crypto.subtle.digest('SHA-1',a))].map(x=>x.toString(16).padStart(2,'0')).join('')}
+// 所有檔案放在同一個 commit，要嘛全部成功、要嘛都不變
+async function commit(out,msg){const now=(await gh('/git/ref/heads/main')).object.sha;if(now!==head)for(const p in out)if((await file(p,now)).sha!==F[p].sha)throw Object.assign(Error(),{s:409});
+ const base=await gh('/git/commits/'+now),tree=await post('/git/trees',{base_tree:base.tree.sha,tree:Object.entries(out).map(([path,content])=>({path,mode:'100644',type:'blob',content}))}),c=await post('/git/commits',{message:msg,tree:tree.sha,parents:[now]});
+ await post('/git/refs/heads/main',{sha:c.sha,force:false},'PATCH');
+ // 1.0 定版前，正式版分支跟著一起更新；失敗不影響網站
+ await post('/git/refs/heads/release/1.0',{sha:c.sha,force:false},'PATCH').catch(e=>console.warn('release',e.message));return c.sha}
+
+// ---- 每一列：v 現在的內容、o 原本的內容（新增的沒有）、x 要刪除 ----
+const wrap=(k,l)=>l.map((v,i)=>({id:k+i,v,o:v,x:0})),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),isC=r=>r.x&&r.o||!r.x&&(!r.o||!same(r.v,r.o)),chg=m=>D[m].rows.filter(isC),all=()=>['sch','task','card'].flatMap(chg),live=m=>D[m].rows.filter(r=>!r.x).map(r=>r.v);
+const day6=x=>x.d.slice(-6),lim=x=>x.on||x.wk;
+const final=m=>{const l=live(m);if(m==='sch')return l.map((v,i)=>[v,i]).sort((a,b)=>a[0][0]<b[0][0]?-1:a[0][0]>b[0][0]?1:a[1]-b[1]).map(x=>x[0]);
+ const nw=D[m].rows.filter(r=>!r.x&&!r.o).map(r=>r.v),old=D[m].rows.filter(r=>!r.x&&r.o).map(r=>r.v);
+ if(m==='task')return['d','w','m'].flatMap(p=>[...nw.filter(x=>x.p===p&&lim(x)),...old.filter(x=>x.p===p),...nw.filter(x=>x.p===p&&!lim(x))]);
+ // 一般活動依日期排；舊的順序不動，只把新的插進去
+ for(const x of nw){const k=/^[SC]/.test(x.d)?x.d[0]:'',i=old.findIndex(y=>(/^[SC]/.test(y.d)?y.d[0]:'')===k&&day6(y)>day6(x));if(i>=0)old.splice(i,0,x);else{const j=old.findLastIndex(y=>(/^[SC]/.test(y.d)?y.d[0]:'')===k);old.splice(j+1,0,x)}}return old};
+const name=(m,r)=>{const v=r.x?r.o:r.v;return m==='sch'?v[6]||v[2]:m==='task'?v.t:v.ev},put=v=>{const old=D[mode].rows.find(r=>r.id===eid);if(old)old.v=v;else D[mode].rows.push({id:'n'+Date.now()+(seq++),v,o:null,x:0});if(!old)tab[mode]='ch'};
+
+// ---- 檢查 ----
+const RE=/卡池|活動|箱活|通告|限定|每月/,BAD=/[|`$\\<>{}\n]/,BADC=/[|,@^`$\\<>{}\n]/;
+function checkS(l){const E=[],W=[],seen=new Set();for(const r of l){const[a,b,t,s5,s4,s3,n,w='']=r,who=`「${n||t}」`;
+ if(!isDay(a)||!isDay(b))E.push(who+'沒有填日期');else if(b<a)E.push(who+'的結束日比開始日早');else if(dn(b)-dn(a)>60)W.push(who+'超過 60 天，請確認日期');
+ if(!t)E.push(who+'沒有選類型');else if(!RE.test(t))E.push(who+`的類型「${t}」認不出來，要含有 卡池、活動、箱活、通告、限定 或 每月`);
+ for(const x of[s5,s4,s3].join('、').split('、').filter(Boolean))if(!ID.has(x))E.push(who+`找不到偶像「${x}」`);
  if(s5&&!w.replace(/^官方\|?/,''))W.push(who+'沒有填看卡圖的頁面，網站上不會有「看卡圖」');const k=a+t+n;if(seen.has(k))E.push(who+'重複了');seen.add(k)}return{E,W}}
-const ul=l=>l.length>1?`<ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:esc(l[0]||'');
-const stars=v=>[5,4,3].map((n,i)=>v[3+i]?`<span class="s${n}"><i>★${n}</i>${esc(v[3+i])}</span>`:'').join('');
-function draw(){const t=today(),q=$('q').value.replace(/\s/g,'').toLowerCase(),T={now:['進行中',r=>dn(r.v[0])<=t&&dn(r.v[1])>=t],next:['之後',r=>dn(r.v[0])>t],all:['全部',()=>true],ch:['有修改',r=>chg().includes(r)]},n=chg().length;if(tab==='ch'&&!n)tab='now';
- $('tabs').innerHTML=Object.entries(T).filter(([k])=>k!=='ch'||n).map(([k,[l,f]])=>`<button type="button" class="chip sm" data-t="${k}" aria-pressed="${k===tab}">${l} ${rows.filter(f).length}</button>`).join('');
- const l=rows.filter(q?()=>true:T[tab][1]).filter(r=>!q||r.v.join('').replace(/\s/g,'').toLowerCase().includes(q)).sort((a,b)=>a.v[0]<b.v[0]?-1:a.v[0]>b.v[0]?1:0);$('cnt').textContent=q?`找到 ${l.length} 筆`:'';
- $('list').innerHTML=l.map(r=>{const v=r.v,c=chg().includes(r),of=/^官方/.test(v[7]||'');return`<article class="r${c?' new':''}${r.x?' gone':''}"><div class="h"><span class="tg">${esc(v[2])}</span>${of?'<span class="tg">已公告</span>':''}${c?`<span class="tg y">${r.x?'要刪除':r.o?'改過':'新增'}</span>`:''}</div><b class="n">${esc(v[6]||v[2])}</b><span>${md(v[0])} 至 ${md(v[1])}</span><div class="st">${stars(v)}</div><div class="a">${r.x?`<button type="button" class="sm" data-back="${r.id}">不刪了</button>`:`<button type="button" class="sm" data-ed="${r.id}">修改</button><button type="button" class="sm" data-cp="${r.id}">複製成新的</button><button type="button" class="sm del" data-rm="${r.id}">刪除</button>${c&&r.o?`<button type="button" class="sm" data-back="${r.id}">復原</button>`:''}`}</div></article>`}).join('')||'<p style="padding:24px 0">沒有符合的項目。</p>';
- $('foot').hidden=!n;$('fn').textContent=`${n} 項還沒發布`;try{n?localStorage.setItem(KEY+'-draft',JSON.stringify({sha,rows})):localStorage.removeItem(KEY+'-draft')}catch{}}
-// ---- 編輯 ----
-const isBox=()=>TY[ty][0]==='箱活',isOther=()=>TY[ty][0]==='其他',typ=()=>isBox()?($('tu').value+(/[A-Za-z0-9*!]$/.test($('tu').value)?' ':'')+'箱活'):isOther()?$('to').value.trim():TY[ty][1];
-function form(){$('ty').innerHTML=TY.map((x,i)=>`<button type="button" class="chip sm" data-ty="${i}" aria-pressed="${i===ty}">${x[0]}</button>`).join('');$('tol').hidden=!isOther();$('tul').hidden=!isBox();$('pk').hidden=!TY[ty][3]&&!cards[5].length&&!cards[4].length&&!cards[3].length;
+function checkT(l){const E=[],W=[],ids=l.map(x=>x.id),types=new Set(live('sch').map(r=>r[2]));for(const x of l){const w=`「${x.t}」`;if(!x.t)E.push('有一項任務沒有名稱');if(BAD.test(x.t))E.push(w+'不能用 | ` $ \\ < > { } 這些符號');
+  if(x.wk&&!x.wk.length)E.push(w+'要選星期幾');if(x.wk&&(!!x.s!==!!(x.e||x.own)))E.push(w+'的開始和結束時間要一起填');if(x.s&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(x.s))E.push(w+'的開始時間不對');if(x.e&&!/^(([01]\d|2[0-3]):[0-5]\d|24:00)$/.test(x.e))E.push(w+'的結束時間要像 21:30，半夜是 24:00');else if(x.s&&x.e&&x.e<=x.s)E.push(w+'的結束時間要比開始晚');
+  if(x.on&&!x.wk&&!types.has(x.on))W.push(w+`跟著「${x.on}」，但排程裡沒有這種活動，所以不會出現`)}
+ for(const i of['d1','d3'])if(!ids.includes(i))E.push('SOLO LIVE 和星光演唱會不能刪除，活動 pt 會用到');if(!l.some(x=>x.own))E.push('聯合演唱會不能刪除，時間設定會用到');if(new Set(ids).size!==ids.length)E.push('任務編號重複了');const nm=l.map(x=>x.p+x.t);if(new Set(nm).size!==nm.length)E.push('有兩項任務的名稱一樣');return{E,W}}
+function checkC(l){const E=[],W=[],seen=new Set();for(const x of l){const w=`「${x.ev}」`;if(!x.ev)E.push('有一場活動沒有名稱');if(BAD.test(x.ev)||BAD.test(x.wk||''))E.push(w+'的名稱或卡圖頁不能用 | ` $ \\ < > { } 這些符號');if(!/^[SC]?\d{6}$/.test(x.d)||Number.isNaN(Date.parse(ymd(x.d))))E.push(w+'沒有填開始日');if(seen.has(x.d))E.push(w+'跟另一場同種類的活動是同一天開始，沒辦法分辨');seen.add(x.d);
+  if(!x.c.length)E.push(w+'還沒有卡片');for(const c of x.c){if(!c.t)E.push(w+`的 ${WHO[c.w]||'卡片'} 沒有填卡名`);else if(BADC.test(c.t))E.push(w+`的卡名「${c.t}」不能用半形逗號和 | @ ^ \` $ \\ < > { }`);if(!WHO[c.w])E.push(w+'有卡片沒有選偶像')}}return{E,W}}
+const CK={sch:checkS,task:checkT,card:checkC};
+
+// ---- 清單 ----
+const stars=v=>[5,4,3].map((n,i)=>v[3+i]?`<span class="s${n}"><i>★${n}</i>${esc(v[3+i])}</span>`:'').join(''),noZh=c=>!/[\u3400-\u9fff\u3040-\u30ff]/.test(c.t),PN={d:'每天',w:'每週',m:'每月'},
+ whenT=x=>[x.wk?'星期'+[1,2,3,4,5,6,0].filter(d=>x.wk.includes(d)).map(d=>WD[d]).join('、'):x.on?`「${x.on}」期間`:PN[x.p],x.s?x.own?`${x.s} 開始，使用者可以自己改`:`${x.s} 到 ${x.e}`:'',x.wd!=null?`星期${WD[x.wd]}重置`:'',x.h!=null&&!x.wk?`${x.h} 點重置`:''].filter(Boolean).join('，');
+const FT={sch:()=>{const t=today();return{now:['進行中',v=>dn(v[0])<=t&&dn(v[1])>=t],next:['之後',v=>dn(v[0])>t],all:['全部',()=>1]}},task:()=>({all:['全部',()=>1],d:['每天都有',v=>v.p==='d'&&!lim(v)],l:['限定時間',v=>v.p==='d'&&lim(v)],o:['每週、每月',v=>v.p!=='d']}),card:()=>({all:['全部',()=>1],en:['缺中文卡名',v=>v.c.some(noZh)]})};
+const body={sch:v=>[`<span class="tg">${esc(v[2])}</span>${/^官方/.test(v[7]||'')?'<span class="tg">已公告</span>':''}`,v[6]||v[2],`<span>${md(v[0])} 至 ${md(v[1])}</span><div class="st">${stars(v)}</div>`],
+ task:v=>[`<span class="tg">${PN[v.p]}</span>`,v.t,`<span>${esc(whenT(v))}</span>`],
+ card:v=>[/^S/.test(v.d)?'<span class="tg">特別通告</span>':/^C/.test(v.d)?'<span class="tg">特殊活動</span>':'',v.ev,`<span>${md(ymd(v.d)).replace(/^/,ymd(v.d).slice(0,4)+'/')} 開始，${v.c.length} 張</span><div class="st">${v.c.slice(0,8).map(c=>`<span class="s${c.s}"><i>★${c.s}</i>${esc(WHO[c.w]||'')} ${esc(c.t)}</span>`).join('')}${v.c.length>8?`<span class="s">還有 ${v.c.length-8} 張</span>`:''}</div>`]};
+const words=(m,v)=>m==='sch'?v.join(''):m==='task'?v.t+(v.on||''):v.ev+v.c.map(c=>c.t+WHO[c.w]).join('');
+function draw(){const m=mode,q=$('q').value.replace(/\s/g,'').toLowerCase(),T={...FT[m](),ch:['有修改',null]},f=k=>k==='ch'?isC:r=>T[k][1](r.v),n=chg(m).length,A=all().length;let k=tab[m]||Object.keys(T)[0];if(k==='ch'&&!n)k=Object.keys(T)[0];tab[m]=k;
+ document.querySelectorAll('#top button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===m);const c=chg(b.dataset.m).length;b.textContent={sch:'排程',task:'每日任務',card:'回憶幣'}[b.dataset.m]+(c?` •${c}`:'')});
+ $('tabs').innerHTML=Object.keys(T).filter(x=>x!=='ch'||n).map(x=>btn('t',x,`${T[x][0]} ${D[m].rows.filter(f(x)).length}`,x===k)).join('');
+ let l=D[m].rows.filter(q?()=>true:f(k)).filter(r=>!q||words(m,r.v).replace(/\s/g,'').toLowerCase().includes(q));if(m==='sch')l=[...l].sort((a,b)=>a.v[0]<b.v[0]?-1:a.v[0]>b.v[0]?1:0);if(m==='card')l=[...l].sort((a,b)=>day6(b.v)-day6(a.v));
+ $('cnt').textContent=q?`找到 ${l.length} 筆`:m==='card'?'已經有的活動不能改日期、刪卡片，不然大家記的張數會跑掉。':'';$('more').hidden=l.length<=cap;$('more').textContent=`再顯示 30 筆（還有 ${l.length-cap} 筆）`;
+ $('list').innerHTML=l.slice(0,cap).map(r=>{const v=r.v,c=isC(r),[tg,nm,ex]=body[m](v),lock=m==='card'&&r.o||m==='task'&&(/^(d1|d3)$/.test(v.id)||v.own);return`<article class="r${c?' new':''}${r.x?' gone':''}"><div class="h">${tg}${c?`<span class="tg y">${r.x?'要刪除':r.o?'改過':'新增'}</span>`:''}</div><b class="n">${esc(nm)}</b>${ex}<div class="a">${r.x?`<button type="button" class="sm" data-back="${r.id}">不刪了</button>`:`<button type="button" class="sm" data-ed="${r.id}">修改</button>${m==='sch'?`<button type="button" class="sm" data-cp="${r.id}">複製成新的</button>`:''}${lock?'':`<button type="button" class="sm del" data-rm="${r.id}">刪除</button>`}${c&&r.o?`<button type="button" class="sm" data-back="${r.id}">復原</button>`:''}`}</div></article>`}).join('')||'<p style="padding:24px 0">沒有符合的項目。</p>';
+ $('foot').hidden=!A;$('fn').textContent=`${A} 項還沒發布`;try{A&&!DEMO?localStorage.setItem(KEY+'-draft',JSON.stringify({s:[F[SCH].sha,F[IDX].sha],rows:Object.fromEntries(Object.entries(D).map(([k,x])=>[k,x.rows]))})):localStorage.removeItem(KEY+'-draft')}catch{}}
+
+// ---- 排程表單 ----
+const TY=[['加成卡池','加成卡池',14,1],['Bright 卡池','Bright me up!! 卡池',14,1],['代言卡池','代言卡池',14,1],['箱活','箱活',8,1],['洗牌','洗牌活動',8,1],['巡演','巡演活動',8,1],['Live Fes','Live Fes 活動',5,0],['超育成','超育成活動',5,0],['特別通告','特別通告',11,1],['每月招募','每月招募',0,0],['其他','',7,1]];// 按鈕、類型、結束日加幾天、有沒有卡片
+let ty=0,cards={5:[],4:[],3:[]},star=5,auto=true;
+const isBox=()=>TY[ty][0]==='箱活',isOther=()=>TY[ty][0]==='其他',typ=()=>isBox()?($('tu').value+(/[A-Za-z0-9*!]$/.test($('tu').value)?' ':'')+'箱活'):isOther()?$('to').value.trim():TY[ty][1],wiki=(a,w)=>{a.hidden=!w;if(w)a.href=/^https:\/\//.test(w)?w:'https://ensemblestars.huijiwiki.com/wiki/'+encodeURIComponent(w.replace(/ /g,'_'))};
+function form(){$('ty').innerHTML=TY.map((x,i)=>btn('ty',i,x[0],i===ty)).join('');$('tol').hidden=!isOther();$('tul').hidden=!isBox();$('pk').hidden=!TY[ty][3]&&!cards[5].length&&!cards[4].length&&!cards[3].length;
  $('ss').innerHTML=[5,4,3].map(n=>`<button type="button" class="sm s${n}" data-s="${n}" aria-pressed="${n===star}">★${n}</button>`).join('');$('pv').innerHTML=[5,4,3].map(n=>cards[n].length?`<span class="s${n}"><i>★${n}</i>${esc(cards[n].join('、'))}</span>`:'').join('')||'<span class="s">還沒選</span>';
  const u=$('pu').value,g=u?UN.filter(x=>x[0]===u):UN;$('ids').innerHTML=g.flatMap(x=>x[1]).map(n=>{const k=[5,4,3].find(s=>cards[s].includes(n));return`<button type="button" data-i="${esc(n)}" class="${k?'on'+k:''}" aria-pressed="${!!k}">${esc(n)}${k?` ★${k}`:''}</button>`}).join('');
- const a=$('a').value,b=$('b').value;$('dn').textContent=a&&b?b<a?'結束日比開始日早':`${md(a)} 至 ${md(b)}，共 ${dn(b)-dn(a)+1} 天`:'選開始日後，會依類型自動填結束日';
- const w=$('wk').value.trim();$('wl').hidden=!w;if(w)$('wl').href=/^https:\/\//.test(w)?w:'https://ensemblestars.huijiwiki.com/wiki/'+encodeURIComponent(w.replace(/ /g,'_'))}
-function open_(r,copy){eid=r&&!copy?r.id:null;const v=r?.v||['','','加成卡池','','','','',''];$('eh').textContent=eid?'修改':'新增';$('em').hidden=true;ty=TY.findIndex(x=>x[1]&&x[1]===v[2]);if(/箱活$/.test(v[2])){ty=3;$('tu').value=v[2].replace(/ ?箱活$/,'')}else if(ty<0){ty=TY.length-1;$('to').value=v[2]}
+ const a=$('a').value,b=$('b').value;$('dn').textContent=a&&b?b<a?'結束日比開始日早':`${md(a)} 至 ${md(b)}，共 ${dn(b)-dn(a)+1} 天`:'選開始日後，會依類型自動填結束日';wiki($('wl'),$('wk').value.trim())}
+function edS(r,copy){eid=r&&!copy?r.id:null;const v=r?.v||['','','加成卡池','','','','',''];$('eh').textContent=eid?'修改排程':'新增排程';$('em').hidden=true;ty=TY.findIndex(x=>x[1]&&x[1]===v[2]);if(/箱活$/.test(v[2])){ty=3;$('tu').value=v[2].replace(/ ?箱活$/,'')}else if(ty<0){ty=TY.length-1;$('to').value=v[2]}
  $('a').value=copy?'':v[0];$('b').value=copy?'':v[1];auto=!eid;[5,4,3].forEach((n,i)=>cards[n]=v[3+i].split('、').filter(Boolean));$('nm').value=v[6];const w=v[7]||'';$('of').checked=!copy&&/^官方(\||$)/.test(w);$('wk').value=w.replace(/^官方\|?/,'');star=5;$('pu').value='';form();$('ed').showModal();$('ed').scrollTop=0}
 const end=()=>{if(auto&&$('a').value)$('b').value=iso(dn($('a').value)+TY[ty][2])};
 $('ty').onclick=e=>{const t=e.target.dataset.ty;if(t==null)return;ty=+t;end();form()};$('ss').onclick=e=>{const s=e.target.dataset.s;if(s){star=+s;form()}};$('ids').onclick=e=>{const n=e.target.dataset.i;if(!n)return;const on=cards[star].includes(n);for(const s of[5,4,3])cards[s]=cards[s].filter(x=>x!==n);if(!on)cards[star].push(n);form()};
 $('a').onchange=()=>{end();form()};$('b').onchange=()=>{auto=false;form()};$('pu').onchange=form;$('wk').oninput=form;
-$('ef').onsubmit=e=>{e.preventDefault();const w=$('wk').value.trim(),w7=$('of').checked?'官方'+(w?'|'+w:''):w,v=[$('a').value,$('b').value,typ(),...[5,4,3].map(n=>cards[n].join('、')),$('nm').value.trim(),w7],old=rows.find(r=>r.id===eid);if(!w7&&!(old?.o?.length===8))v.pop();
- const{E}=check([v]);if(!v[6])E.push('沒有填名稱');if(rows.some(r=>r.id!==eid&&!r.x&&r.v[0]===v[0]&&r.v[2]===v[2]&&r.v[6]===v[6]))E.push('已經有一筆一樣的（開始日、類型、名稱都相同）');if(E.length){$('em').innerHTML=ul([...new Set(E)]);$('em').hidden=false;$('em').scrollIntoView({block:'center'});return}
- if(old)old.v=v;else rows.push({id:'n'+Date.now()+(seq++),v,o:null,x:0});$('ed').close();draw()};
-$('list').onclick=e=>{const d=e.target.dataset,f=i=>rows.find(r=>r.id===i);if(d.ed)open_(f(d.ed));else if(d.cp)open_(f(d.cp),true);else if(d.rm){const r=f(d.rm);if(r.o){r.v=r.o;r.x=1}else rows=rows.filter(x=>x!==r);draw()}else if(d.back){const r=f(d.back);r.v=r.o;r.x=0;draw()}};
-$('tabs').onclick=e=>{if(e.target.dataset.t){tab=e.target.dataset.t;draw()}};$('q').oninput=draw;$('add').onclick=()=>open_();$('undo').onclick=()=>{if(confirm('還沒發布的修改都會不見，確定嗎？')){rows=wrap(base);draw()}};
+$('ef').onsubmit=e=>{e.preventDefault();const w=$('wk').value.trim(),w7=$('of').checked?'官方'+(w?'|'+w:''):w,v=[$('a').value,$('b').value,typ(),...[5,4,3].map(n=>cards[n].join('、')),$('nm').value.trim(),w7],old=D.sch.rows.find(r=>r.id===eid);if(!w7&&!(old?.o?.length===8))v.pop();
+ const{E}=checkS([v]);if(!v[6])E.push('沒有填名稱');if(D.sch.rows.some(r=>r.id!==eid&&!r.x&&r.v[0]===v[0]&&r.v[2]===v[2]&&r.v[6]===v[6]))E.push('已經有一筆一樣的（開始日、類型、名稱都相同）');if(E.length)return show($('em'),[...new Set(E)]);put(v);$('ed').close();draw()};
+
+// ---- 每日任務表單 ----
+let tv=null,tcnd='a';
+function formT(){const old=!!eid,own=!!tv.own;$('tp').innerHTML=Object.entries(PN).map(([k,n])=>btn('p',k,n,tv.p===k)).join('');$('tpw').hidden=old;if(tv.p!=='d')tcnd='a';
+ $('tc').innerHTML=[['a','一直都有'],['o','某種活動期間'],['w','固定星期']].map(([k,n])=>btn('c',k,n,tcnd===k)).join('');$('tcw').hidden=tv.p!=='d'||own;$('tow').hidden=$('toh').hidden=tcnd!=='o';$('tww').hidden=tcnd!=='w';$('tew').hidden=own;$('twdw').hidden=tv.p!=='w';$('thw').hidden=tcnd==='w';
+ $('twk').innerHTML=[1,2,3,4,5,6,0].map(d=>`<button type="button" data-w="${d}" aria-pressed="${(tv.wk||[]).includes(d)}">${WD[d]}</button>`).join('');const t=$('tt').value,r=live('sch').filter(x=>x[2]===t);$('toh').textContent=r.length?`排程裡有：${r.slice(0,3).map(x=>`${x[6]||x[2]}（${x[0].slice(5).replace('-','/')} 至 ${x[1].slice(5).replace('-','/')}）`).join('、')}`:'排程裡還沒有這種活動，要先到「排程」新增。'}
+function edT(r){eid=r?.id||null;tv=r?structuredClone(r.v):{p:'d',t:''};$('th').textContent=eid?'修改任務':'新增任務';$('tm').hidden=true;$('tn').value=tv.t;tcnd=tv.wk?'w':tv.on?'o':'a';
+ const ts=[...new Set([...live('sch').map(x=>x[2]).filter(x=>/限定|通告/.test(x)),...live('task').filter(x=>x.on&&!x.wk).map(x=>x.on),...live('sch').map(x=>x[2])])];$('tt').innerHTML=ts.map(x=>`<option${x===tv.on?' selected':''}>${esc(x)}</option>`).join('');$('tss').value=tv.s||'';$('tse').value=tv.e||'';$('twd').value=tv.wd??'';$('thh').innerHTML='<option value="">使用者自己設定的（預設 0 點）</option>'+Array.from({length:24},(_,i)=>`<option value="${i}">${i} 點</option>`).join('');$('thh').value=tv.h??'';formT();$('td').showModal();$('td').scrollTop=0}
+$('tp').onclick=e=>{if(e.target.dataset.p){tv.p=e.target.dataset.p;formT()}};$('tc').onclick=e=>{if(e.target.dataset.c){tcnd=e.target.dataset.c;formT()}};$('tt').onchange=formT;$('twk').onclick=e=>{const w=e.target.dataset.w;if(w==null)return;const l=tv.wk||[];tv.wk=l.includes(+w)?l.filter(x=>x!==+w):[...l,+w];formT()};
+const nextId=p=>{const n=Math.max(nums(F[IDX].text)[p],...D.task.rows.filter(r=>r.v.p===p).map(r=>+r.v.id.slice(1)))+1;return p+n};
+$('tf').onsubmit=e=>{e.preventDefault();const p=tv.p,x={id:eid?tv.id:nextId(p),p,t:$('tn').value.trim()},h=$('thh').value;if(tcnd==='w'){x.h=0;x.on='固定星期';x.wk=[1,2,3,4,5,6,0].filter(d=>(tv.wk||[]).includes(d));if($('tss').value)x.s=$('tss').value;if(tv.own)x.own=tv.own;else if($('tse').value.trim())x.e=$('tse').value.trim().replace(/^(\d):/,'0$1:')}else{if(h!=='')x.h=+h;if(tcnd==='o')x.on=$('tt').value}if(p==='w'&&$('twd').value!=='')x.wd=+$('twd').value;
+ const v=Object.fromEntries(TK.filter(k=>x[k]!=null).map(k=>[k,x[k]])),o=D.task.rows.find(r=>r.id===eid)?.o,l=[...D.task.rows.filter(r=>!r.x&&r.id!==eid).map(r=>r.v),v],{E}=checkT(l);if(E.length)return show($('tm'),[...new Set(E)]);put(o&&same(v,o)?o:v);$('td').close();draw()};
+
+// ---- 回憶幣表單 ----
+let cv=null,ckd='';
+const CKN=[['','一般活動'],['S','特別通告'],['C','特殊活動']],keep=()=>{cv.ev=$('ce').value.trim();cv.wk=$('cw').value.trim();document.querySelectorAll('#cl [data-n]').forEach(i=>cv.c[+i.dataset.n].t=i.value.trim())};
+function formC(){const old=!!D.card.rows.find(r=>r.id===eid)?.o;$('cpw').hidden=$('ckw').hidden=$('cdw').hidden=$('cdh').hidden=old;$('ck').innerHTML=CKN.map(([k,n])=>btn('k',k,n,ckd===k)).join('');$('cn').textContent=old?'已經有的卡只能改卡名，新的卡會加在最後面。':'';
+ $('cl').innerHTML=cv.c.map((c,i)=>i<cv.n?`<div class="cr"><span class="st s${c.s}" style="grid-column:1/-1"><span><i>★${c.s}</i>${esc(WHO[c.w])}</span></span><input data-n="${i}" value="${esc(c.t)}" aria-label="${esc(WHO[c.w])} 的卡名"></div>`:`<div class="cr"><div class="nc"><select data-cs="${i}" aria-label="星級">${[5,4,3].map(s=>`<option value="${s}"${s===c.s?' selected':''}>★${s}</option>`).join('')}</select><select data-ci="${i}" aria-label="偶像"><option value="-1">選偶像</option>${UN.map(u=>`<optgroup label="${esc(u[0])}">${u[1].map(n=>`<option value="${WHO.indexOf(n)}"${WHO[c.w]===n?' selected':''}>${esc(n)}</option>`).join('')}</optgroup>`).join('')}</select><button type="button" class="sm del" data-cx="${i}">刪</button></div><input data-n="${i}" value="${esc(c.t)}" placeholder="卡名" aria-label="卡名"></div>`).join('')||'<span class="s">還沒有卡片</span>'}
+const used=()=>new Set(live('card').map(x=>x.d)),key=()=>ckd+$('ca').value.slice(2).replace(/-/g,'');
+function edC(r){eid=r?.id||null;const v=r?structuredClone(r.v):{d:'',ev:'',wk:'',c:[]};cv={...v,n:r?.o?r.o.c.length:0};ckd=/^[SC]/.test(v.d)?v.d[0]:'';$('ch').textContent=eid?'修改活動卡':'新增活動卡';$('cm').hidden=true;$('ce').value=v.ev;$('cw').value=v.wk||'';$('ca').value=v.d?ymd(v.d):'';$('cdh').textContent='網站會推估大約一年後上架。';
+ const u=used(),l=live('sch').filter(x=>/箱活|洗牌|巡演|特別通告/.test(x[2])&&!u.has((/通告/.test(x[2])?'S':'')+x[0].slice(2).replace(/-/g,'')));$('cp').innerHTML='<option value="">自己填</option>'+l.map(x=>`<option value="${esc(x[0]+'|'+x[2])}">${esc(x[0].slice(5).replace('-','/')+' '+(x[6]||x[2]))}</option>`).join('');formC();$('cd').showModal();$('cd').scrollTop=0}
+$('cp').onchange=e=>{const x=live('sch').find(r=>r[0]+'|'+r[2]===e.target.value);if(!x)return;ckd=/通告/.test(x[2])?'S':'';$('ce').value=ckd?`特別通告「${x[6]}」`:x[6];$('ca').value=x[0];$('cw').value=(x[7]||'').replace(/^官方\|?/,'');cv.c=[5,4,3].flatMap((s,i)=>x[3+i].split('、').filter(Boolean).map(n=>({s,t:'',w:WHO.indexOf(n)})));formC()};
+$('ck').onclick=e=>{if(e.target.dataset.k!=null){keep();ckd=e.target.dataset.k;formC()}};$('cadd').onclick=()=>{keep();cv.c.push({s:3,t:'',w:-1});formC()};
+$('cl').onclick=e=>{const i=e.target.dataset.cx;if(i!=null){keep();cv.c.splice(+i,1);formC()}};$('cl').onchange=e=>{const d=e.target.dataset;if(d.cs!=null)cv.c[+d.cs].s=+e.target.value;if(d.ci!=null)cv.c[+d.ci].w=+e.target.value};
+$('cf').onsubmit=e=>{e.preventDefault();keep();const old=D.card.rows.find(r=>r.id===eid)?.o,v={d:old?old.d:key(),ev:cv.ev,wk:cv.wk,c:cv.c.map(c=>({s:c.s,t:c.t,w:c.w,...(c.p?{p:c.p}:{})}))},{E}=checkC([v]);if(D.card.rows.some(r=>r.id!==eid&&!r.x&&r.v.d===v.d))E.push('已經有同一天開始的同種類活動了');if(E.length)return show($('cm'),[...new Set(E)]);put(v);$('cd').close();draw()};
+
+// ---- 清單上的按鈕 ----
+const ED={sch:edS,task:edT,card:edC};
+$('list').onclick=e=>{const d=e.target.dataset,R=D[mode],f=i=>R.rows.find(r=>r.id===i);if(d.ed)ED[mode](f(d.ed));else if(d.cp)edS(f(d.cp),true);else if(d.rm){const r=f(d.rm);if(r.o){r.v=r.o;r.x=1}else R.rows=R.rows.filter(x=>x!==r);draw()}else if(d.back){const r=f(d.back);r.v=r.o;r.x=0;draw()}};
+$('tabs').onclick=e=>{if(e.target.dataset.t){tab[mode]=e.target.dataset.t;cap=30;draw()}};$('top').onclick=e=>{if(e.target.dataset.m){mode=e.target.dataset.m;$('q').value='';cap=30;draw()}};$('q').oninput=()=>{cap=30;draw()};$('more').onclick=()=>{cap+=30;draw()};$('add').onclick=()=>ED[mode]();$('undo').onclick=()=>{if(confirm('還沒發布的修改都會不見，確定嗎？')){for(const k in D)D[k].rows=wrap(k,D[k].base);draw()}};
 for(const b of document.querySelectorAll('[data-x]'))b.onclick=()=>b.closest('dialog').close();
+
 // ---- 發布 ----
-const F=['開始日','結束日','類型','★5','★4','★3','名稱','公告和卡圖'];
-$('pub').onclick=()=>{const l=final(),{E,W}=check(l),c=chg(),mine=x=>c.some(r=>!r.x&&x.startsWith(`「${r.v[6]||r.v[2]}」`)),w=W.filter(mine);$('pe').hidden=!E.length;$('pe').innerHTML=ul(E);$('pw').hidden=!w.length;$('pw').innerHTML=ul(w);
- $('df').innerHTML=c.map(r=>r.x?`<div class="d"><b>刪除</b>　${esc(r.o[6]||r.o[2])}</div>`:!r.o?`<div><b>新增</b>　${esc(r.v[6])}<br><span class="s">${esc(r.v[2])}，${md(r.v[0])} 至 ${md(r.v[1])}</span></div>`:`<div class="c"><b>修改</b>　${esc(r.o[6]||r.o[2])}${F.map((n,i)=>(r.v[i]||'')===(r.o[i]||'')?'':`<br><span class="s">${n}：${esc(r.o[i]||'空白')} → </span>${esc(r.v[i]||'空白')}`).join('')}</div>`).join('');$('ps').textContent='';$('go').hidden=false;$('go').disabled=!!E.length;$('pd').showModal()};
-$('go').onclick=async()=>{const l=final(),c=chg();if(check(l).E.length)return;if(!DEMO&&!tok()){$('ps').textContent='還沒有設定金鑰，請先到「設定」。';return}$('go').disabled=true;$('ps').textContent='發布中…';
- try{if(DEMO)await new Promise(r=>setTimeout(r,700));else{const n=c.map(r=>(r.x?'刪除 ':r.o?'修改 ':'新增 ')+(r.v[6]||r.v[2])),m='排程：'+n.slice(0,3).join('、')+(n.length>3?` 等 ${n.length} 項`:'');
-   const r=await gh('/contents/'+FILE,{method:'PUT',body:JSON.stringify({message:m,content:b64(text(l)),sha,branch:'main'})});sha=r.content.sha;
-   // 1.0 定版前，正式版分支跟著一起更新；失敗不影響網站
-   await gh('/git/refs/heads/release/1.0',{method:'PATCH',body:JSON.stringify({sha:r.commit.sha,force:false})}).catch(e=>console.warn('release',e.message))}
-  base=l;rows=wrap(l);draw();$('go').hidden=true;$('ps').textContent=DEMO?'發布完成（範本，沒有真的送出）':'發布完成，大約一分鐘後生效。'}catch(e){$('ps').textContent=why(e);$('go').disabled=false}};
+const FN=['開始日','結束日','類型','★5','★4','★3','名稱','公告和卡圖'],GN={sch:'排程',task:'每日任務',card:'回憶幣'};
+const diff=(m,r)=>{const v=r.v,o=r.o,line=(n,a,b)=>(a||'')===(b||'')?'':`<br><span class="s">${n}：${esc(a||'空白')} → </span>${esc(b||'空白')}`;if(m==='sch')return FN.map((n,i)=>line(n,o[i],v[i])).join('');if(m==='task')return line('名稱',o.t,v.t)+line('時間',whenT(o),whenT(v));return line('名稱',o.ev,v.ev)+line('卡圖頁',o.wk,v.wk)+v.c.map((c,i)=>o.c[i]?line(WHO[c.w],o.c[i].t,c.t):`<br><span class="s">多一張：</span>★${c.s} ${esc(WHO[c.w])} ${esc(c.t)}`).join('')};
+const info=(m,v)=>m==='sch'?`${v[2]}，${md(v[0])} 至 ${md(v[1])}`:m==='task'?whenT(v):`${v.c.length} 張卡，${ymd(v.d)} 開始`;
+const verdict=()=>{const E=[],W=[];for(const m in D){const c=chg(m);if(!c.length&&m!=='task')continue;const r=CK[m](final(m)),mine=c.filter(x=>!x.x).map(x=>`「${name(m,x)}」`);if(c.length)E.push(...r.E);W.push(...r.W.filter(x=>m==='task'||mine.some(n=>x.startsWith(n))))}return{E:[...new Set(E)],W:[...new Set(W)]}};
+$('pub').onclick=()=>{const{E,W}=verdict();$('pe').hidden=!E.length;$('pe').innerHTML=ul(E);$('pw').hidden=!W.length;$('pw').innerHTML=ul(W);
+ $('df').innerHTML=Object.keys(D).map(m=>chg(m).map(r=>r.x?`<div class="d"><b>${GN[m]}：刪除</b>　${esc(name(m,r))}</div>`:!r.o?`<div><b>${GN[m]}：新增</b>　${esc(name(m,r))}<br><span class="s">${esc(info(m,r.v))}</span></div>`:`<div class="c"><b>${GN[m]}：修改</b>　${esc(name(m,{...r,x:1}))}${diff(m,r)}</div>`).join('')).join('');$('ps').textContent='';$('go').hidden=false;$('go').disabled=!!E.length;$('pd').showModal()};
+// 組出要寫回去的檔案；每日任務和回憶幣在網頁裡，所以要一起加版本號和更新歷程
+function build(){const out={};if(chg('sch').length)out[SCH]=text(final('sch'));const t=chg('task'),c=chg('card');if(!t.length&&!c.length)return out;let h=F[IDX].text;
+ if(t.length){const l=final('task'),n=nums(h);for(const x of[...l,...readT(h)])n[x.p]=Math.max(n[x.p],+x.id.slice(1));h=putN(putT(h,l),n);if(!same(readT(h),l))throw Error('找不到 TASKS（寫回檢查）');out[WRK]=daily(F[WRK].text,l);out[DSK]=daily(F[DSK].text,l,1)}
+ if(c.length){const l=final('card');h=putC(h,l);const k=[...l.filter(x=>!/^[SC]/.test(x.d)),...l.filter(x=>/^[SC]/.test(x.d))];if(!same(readC(h),k))throw Error('找不到 MEMO（寫回檢查）')}
+ const vm=/const VER='([\d.]+)'/.exec(h),d=iso(today()),p=d.replace(/-/g,'.'),old=vm[1],v=p+'.'+(old.startsWith(p+'.')?+old.slice(p.length+1)+1:1);let g=F[LOG].text;if(g.split(`網頁 **${old}**`).length!==2)throw Error('找不到 CHANGELOG 的目前版本');h=h.replace(vm[0],`const VER='${v}'`);
+ const say=(k,r)=>r.x?`拿掉「${name(k,r)}」`:!r.o?`新增「${name(k,r)}」`:`更新「${name(k,r)}」`,line=(k,n,l)=>l.length?`- ${n}：${l.slice(0,8).map(r=>say(k,r)).join('、')}${l.length>8?` 等 ${l.length} 項`:''}\n`:'';
+ const i=g.search(/\n## 20\d\d\./);if(i<0)throw Error('找不到 CHANGELOG 的段落');g=(g.slice(0,i)+`\n## ${v}（${d}）\n\n${line('task','每日清單和通知',t)}${line('card','回憶幣',c)}`+g.slice(i)).replace(`網頁 **${old}**`,`網頁 **${v}**`);out[IDX]=h;out[LOG]=g;return out}
+$('go').onclick=async()=>{if(verdict().E.length)return;if(!DEMO&&!tok()){$('ps').textContent='還沒有設定金鑰，請先到「設定」。';return}$('go').disabled=true;$('ps').textContent='發布中…';
+ try{const out=build(),n=Object.keys(D).flatMap(m=>chg(m).map(r=>(r.x?'刪除 ':r.o?'修改 ':'新增 ')+name(m,r))),g=Object.keys(D).filter(m=>chg(m).length).map(m=>GN[m]).join('、'),msg=`${g}：`+n.slice(0,3).join('、')+(n.length>3?` 等 ${n.length} 項`:'');
+  if(DEMO)await new Promise(r=>setTimeout(r,500));else head=await commit(out,msg);for(const p in out)F[p]={text:out[p],sha:await sha1(out[p])};
+  take();$('go').hidden=true;$('ps').textContent=DEMO?'發布完成（範本，沒有真的送出）':'發布完成，大約一分鐘後生效。'}catch(e){console.warn(e.message);$('ps').textContent=why(e);$('go').disabled=false}};
+
 // ---- 金鑰 ----
 $('cfg').onclick=()=>{$('tk').value='';$('tk').placeholder=tok()?'已經存了一把，要換才需要填':'github_pat_…';$('sm').textContent='';$('tx').hidden=!tok();$('sd').showModal()};
 $('sf').onsubmit=async e=>{e.preventDefault();const t=$('tk').value.trim();if(!t){$('sd').close();return}if(DEMO){$('tk').value='';$('sm').textContent='範本不會儲存金鑰，正式版才需要。';return}$('ts').disabled=true;$('sm').textContent='測試中…';try{const r=await gh('',{},t);if(!r.permissions?.push)throw Object.assign(Error(),{s:403});localStorage.setItem(KEY,t);$('tk').value='';$('sm').textContent='可以使用，已儲存。';$('ns').hidden=true}catch(x){$('sm').textContent=why(x)}$('ts').disabled=false};
 $('tx').onclick=()=>{try{localStorage.removeItem(KEY)}catch{}$('sd').close();$('ns').hidden=!!DEMO};
-(async()=>{$('demo').hidden=!DEMO;$('ns').hidden=!!DEMO||!!tok();try{if(DEMO){UN=DEMO.units;base=DEMO.rows}else{const h=await(await fetch('./index.html',{cache:'no-cache'})).text(),p=h.slice(h.indexOf('const UNITS='),h.indexOf('IDOLS=UNITS'));UN=[...p.matchAll(/\['([^']+)','([^']+)'\]/g)].map(m=>[m[1],m[2].split(',')]);if(UN.length<10)throw Error();const r=await gh('/contents/'+FILE+'?ref=main');sha=r.sha;base=JSON.parse(unb(r.content))}
- ID=new Set(UN.flatMap(x=>x[1]));const op=UN.map(x=>`<option>${esc(x[0])}</option>`).join('');$('tu').innerHTML=op;$('pu').innerHTML='<option value="">全部</option>'+op;rows=wrap(base);
- try{const d=JSON.parse(localStorage.getItem(KEY+'-draft')||'null');if(d&&!DEMO){if(d.sha===sha)rows=d.rows;else{localStorage.removeItem(KEY+'-draft');$('ns').textContent='線上的排程在別的地方改過，上次沒發布的修改已經清掉，請重新修改。';$('ns').hidden=false}}}catch{}draw()}catch(e){$('list').innerHTML=`<p style="padding:24px 0">排程讀取失敗。${esc(why(e))}</p>`}})();
-addEventListener('beforeunload',e=>{if(chg().length&&DEMO)e.preventDefault()});
+
+// ---- 讀取 ----
+function take(){const h=F[IDX].text,p=h.slice(h.indexOf('const UNITS='),h.indexOf('IDOLS=UNITS'));UN=[...p.matchAll(/\['([^']+)','([^']+)'\]/g)].map(m=>[m[1],m[2].split(',')]);if(UN.length<10)throw Error('找不到 UNITS');const T=/const WHO=\[\.\.\.IDOLS,([^\]]+)\]/.exec(h);WHO=[...UN.flatMap(x=>x[1]),...lit('['+T[1]+']')];ID=new Set(UN.flatMap(x=>x[1]));
+ D.sch.base=JSON.parse(F[SCH].text);D.task.base=readT(h);D.card.base=readC(h);for(const k in D)D[k].rows=wrap(k,D[k].base);const op=UN.map(x=>`<option>${esc(x[0])}</option>`).join('');$('tu').innerHTML=op;$('pu').innerHTML='<option value="">全部</option>'+op;draw()}
+(async()=>{$('demo').hidden=!DEMO;$('ns').hidden=!!DEMO||!!tok();$('cnt').textContent='讀取中…';let dr=null;try{dr=JSON.parse(localStorage.getItem(KEY+'-draft')||'null')}catch{}
+ try{if(DEMO)F=DEMO;else{head=(await gh('/git/ref/heads/main')).object.sha;await Promise.all([SCH,IDX,WRK,DSK,LOG].map(async p=>{const r=await file(p,head);F[p]={sha:r.sha,text:unb(r.content)}}))}take();
+ if(dr?.rows){let lost=false;for(const k in D){const ok=dr.s?.[k==='sch'?0:1]===F[k==='sch'?SCH:IDX].sha,had=dr.rows[k]?.some(isC);if(ok&&dr.rows[k])D[k].rows=dr.rows[k];else if(had)lost=true}if(lost){$('ns').textContent='線上的資料在別的地方改過，上次沒發布的部分修改已經清掉，請重新修改。';$('ns').hidden=false}draw()}}catch(e){console.warn(e.message);$('cnt').textContent='';$('list').innerHTML=`<p style="padding:24px 0">讀取失敗。${esc(why(e))}</p>`}})();
 </script></body></html>

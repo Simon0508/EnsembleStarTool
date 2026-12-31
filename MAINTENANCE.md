@@ -2,6 +2,10 @@
 
 平常只要顧排程。推到 `main` 之後，網頁、推播服務和 Windows 版都會自動用新的內容，大約一兩分鐘。
 
+**排程、每日任務、回憶幣卡片可以用維護頁改**：<https://simon0508.github.io/EnsembleStarTool/admin.html>。第一次的設定看[排程](docs/排程.md)。改每日任務和回憶幣時，版本號、更新歷程和兩個 `DAILY` 會自動一起改。下面是直接改檔案的做法。
+
+維護頁靠 `const TASKS=[`、`const DAILY = [`、``const MEMO=` ``、``const MEMO2=` ``、`const VER=`、`const WHO=` 和 `const UNITS=` 這幾段的寫法找資料，改程式時不要換掉這些開頭。
+
 ## 每個頁簽怎麼維護
 
 | 頁簽 | 多久要顧一次 | 主要改哪裡 |

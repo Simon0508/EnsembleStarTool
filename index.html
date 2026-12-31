@@ -111,7 +111,7 @@ dl{margin:16px 0 0}dl div{display:flex;justify-content:space-between;gap:16px;pa
 <div class="full f pb" id="p2" hidden><label>現有翻倍卡<input id="dbl" data-k="dbl" type="number" min="0"></label><label>翻倍卡每天可用次數<select id="mcd" data-k="mcd"><option value="0">2 次</option><option value="1">不限（月卡）</option></select></label>
 <label><span>目前製作人等級<span class="nb">（0 是不算升級）</span></span><input id="lv" data-k="lv" type="number" min="0"></label><label>離下一級還差多少經驗<input id="xp" data-k="xp" type="number" min="0" placeholder="可不填"></label></div>
 <div class="full f pb" id="p3" hidden><label>普通歌每首幾分鐘<input id="min" data-k="min" type="number" min="0.5" step="0.5"></label><label>活動曲每首幾分鐘<input id="emin" data-k="emin" type="number" min="0.5" step="0.5"></label><label>回 1 BP 要幾分鐘<input id="reg" data-k="reg" type="number" min="1"></label><label>買 1 BP 要幾鑽<input id="bd" data-k="bd" type="number" min="0" step="0.1"></label></div>
-<div class="full pb s" id="p4" hidden><p>先各打一首普通歌和活動曲，把結算畫面拿到的 pt 填進來最準；也可以在「換算 pt」填分數和加成 %。沒有加成時，普通歌 1 BP 是 2,000 pt，活動曲 100 張是 10,000 pt，再加上得分和活動卡加成。</p><p style="margin-top:8px">每 1 BP 固定拿 10 張通行證。活動曲每次用 100、500 或 1000 張，可以在「更多設定」選。獎勵門檻整理自日服和國際服的團體活動，台服請以遊戲內獎勵表為準。翻倍卡 1 張抵 1 BP，一首要用和 BP 一樣多張，pt 和通行證都變 2 倍。每升 1 級回 10 BP。分數、加成、一般工作、翻倍卡、升級和積分獎勵的算法參考 @princeyume 的「ES2 箱活&amp;洗牌活動 PT 計算器」；積分獎勵的哨子和喇叭、升級回 BP、翻倍卡次數和打歌經驗已對照台服（2026/12/29）。</p></div></div></details></div><div class="out" id="pout"><div id="vwb"><p style="font-size:14px;margin-bottom:12px">備註：依照你輸入的 BP、通行證等資訊試算，僅供參考，實際以遊戲內為準。</p><fieldset class="st" id="vwf" aria-label="結果要顯示什麼"><label><input type="radio" name="vw" data-k="vw" value="song">要打幾首</label><label><input type="radio" name="vw" data-k="vw" value="cost">要花多少 BP 和通行證</label></fieldset></div><div id="po" aria-live="polite"></div></div></div><button type="button" id="pq" hidden></button></section>
+<div class="full pb s" id="p4" hidden><p>先各打一首普通歌和活動曲，把結算畫面拿到的 pt 填進來最準；也可以在「換算 pt」填分數和加成 %。沒有加成時，普通歌 1 BP 是 2,000 pt，活動曲 100 張是 10,000 pt，再加上得分和活動卡加成。</p><p style="margin-top:8px">每 1 BP 固定拿 10 張通行證。活動曲每次用 100、500 或 1000 張，可以在「更多設定」選。獎勵門檻整理自日服和國際服的團體活動，台服請以遊戲內獎勵表為準。翻倍卡 1 張抵 1 BP，一首要用和 BP 一樣多張，pt 和通行證都變 2 倍。每升 1 級回 10 BP。分數、加成、一般工作、翻倍卡、升級和積分獎勵的算法參考 @princeyume 的「ES2 箱活&amp;洗牌活動 PT 計算器」；積分獎勵的哨子和喇叭、升級回 BP、翻倍卡次數和打歌經驗已對照台服（2026/12/29）。</p></div></div></details></div><div class="out" id="pout"><div id="fre" hidden></div><div id="vwb"><fieldset class="st" id="vwf" aria-label="結果要顯示什麼"><label><input type="radio" name="vw" data-k="vw" value="song">要打幾首</label><label><input type="radio" name="vw" data-k="vw" value="cost">要花多少 BP 和通行證</label></fieldset></div><div id="po" aria-live="polite"></div><p class="nt">備註：依照你輸入的 BP、通行證等資訊試算，僅供參考，實際以遊戲內為準。</p></div></div><button type="button" id="pq" hidden></button></section>
 <style>
 .k{display:grid;grid-template-columns:minmax(0,1fr) 44px;border-top:2px solid var(--line);align-items:center}.k label{display:flex;gap:12px;align-items:center;font-size:17px;line-height:1.6;padding:8px 0;min-height:56px;cursor:pointer}.k input{width:24px;height:24px;min-height:0;accent-color:var(--rose);flex:none}.its small{display:block}.its .wt{background:var(--sun);color:#1d1820;font-weight:700;border-radius:4px;padding:2px 8px;margin:2px 0 8px;text-decoration:none}.its input:checked+span{text-decoration:line-through;color:var(--soft)}.k button{border:0;padding:0;font-weight:400;color:var(--soft)}
 .a{display:flex;gap:8px;margin-top:14px}.a button{flex:none}
@@ -220,6 +220,10 @@ input[type=checkbox]{appearance:none;border:2px solid var(--ol)!important;border
 /* iPhone 的日期欄位會用系統樣式和自己的寬度，撐出版面；關掉系統樣式並限制在格子內 */
 label:has(>input[type=date]){grid-template-columns:minmax(0,1fr);min-width:0}input[type=date]{-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:46px;line-height:30px;text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0;min-height:30px;line-height:30px}
 @media(max-width:360px){.f:has(>label>input[type=date]){grid-template-columns:minmax(0,1fr)}}
+#fre{border-bottom:2px dashed var(--dash);padding-bottom:16px;margin-bottom:16px}.nt{font-size:14px;margin-top:20px}
+/* 測試頁（網址加 ?test）：手機上把結果放到最前面，只留重點，其他的打開「計算明細」才看 */
+.tst #v-points h2::after{content:"TEST";font-size:13px;margin-left:10px;padding:2px 10px;border:2px solid var(--ol);border-radius:99px;background:var(--sun);vertical-align:middle}
+@media(max-width:722px){.tst #pout{order:-1}.tst #po:not(:has(#pd[open]))>dl{display:none}}
 /* 拉桿：--p 是已拉的比例 */
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;min-width:0;height:36px;min-height:0!important;margin:0;padding:0;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;cursor:pointer;touch-action:pan-y}
 input[type=range]::-webkit-slider-runnable-track{height:12px;border:2px solid var(--ol);border-radius:99px;background:linear-gradient(90deg,var(--rose) var(--p,0%),#fff var(--p,0%))}
@@ -375,15 +379,15 @@ const sn=stars();$('stn').value=sn;$('stn').style.setProperty('--p',sn/3*100+'%'
  const b1=2000*bp1,b2=100*pc;$('pn').textContent=''+(C('pt')&&C('pt')<b1?'你填的普通歌 pt 比基本值低，請確認 BP 是不是同一首的。':'')+(C('ept')&&C('ept')<b2?'你填的活動曲 pt 比基本值低，請確認通行證張數是不是同一首的。':'');
  $('pn').hidden=!$('pn').textContent;$('bpl').textContent=C('bp');$('pcl').textContent=pc;$('sdt').textContent=S.cfg.end?`${S.cfg.sta?md(dn(S.cfg.sta))+' 12:00 ':''}至 ${md(dn(S.cfg.end))} 22:00`:'還沒設定';$('ps1').textContent=`每天 ${nf(C('pab')+C('psl')+C('pst')*3)} pt${wk?`，工作券共 ${nf(wk)} 張`:''}`;$('ps2').textContent=`翻倍卡 ${nf(C('dbl'))} 張，${C('lv')?C('lv')+' 級':'不算升級'}`;$('ps3').textContent=`普通歌 ${C('min')} 分、活動曲 ${C('emin')} 分，1 BP ${C('bd')} 鑽`;
  const dur=m=>`${m>=1440?Math.floor(m/1440)+' 天 ':''}${Math.floor(m%1440/60)} 小時${m<1440?' '+m%60+' 分':''}`,span=`<p>活動時間 ${S.cfg.sta?md(sa)+' 12:00 至 ':'到 '}${md(ed)} 22:00${moved?'（日期有更動，非實際起訖時間）':''}</p>`;
- $('vwb').hidden=true;
+ $('vwb').hidden=$('fre').hidden=true;
  if(S.cfg.sta&&sa>ed){$('po').innerHTML='<h3>請檢查活動日期</h3><p>結束日要在開始日之後。</p>';return}
  if(d<1){$('po').innerHTML='<h3>活動已經結束</h3>'+span+'<p>請更新活動的開始日和結束日。</p>';return}
  // 不花鑽能打到幾 pt：先用手上和自然回復的 BP 打，途中拿到的積分獎勵和升級再接著打，直到不夠打下一首
- let nf0='';if(C('pt')){const p=C('pt'),e=C('ept'),b0=C('hbp')+C('wh')+C('mg')*10+Math.floor(lm/Math.max(1,C('reg'))),px=C('hp')+(d-1)*C('dp')+wk;let n=0,k=0,v=0,q=0,r=0,u=0,B=b0;
+ if(C('pt')){const p=C('pt'),e=C('ept'),b0=C('hbp')+C('wh')+C('mg')*10+Math.floor(lm/Math.max(1,C('reg'))),px=C('hp')+(d-1)*C('dp')+wk;let n=0,k=0,v=0,q=0,r=0,u=0,B=b0;
   for(let i=0;i<999;i++){n=Math.floor(B/bp1);k=Math.min(n,Math.floor(C('dbl')/bp1),C('mcd')?Infinity:2*d);v=e?Math.floor((px+(n+k)*pass)/pc):0;q=C('cur')+fix+wt+(n+k)*p+v*e;r=RW.reduce((a,[x,y])=>a+(x>C('cur')&&x<=q?y:0),0);u=ups(n*(EXP[bp1]||0)+(v+wk)*20);const z=b0+r+u*10;if(z<=B)break;B=z}
-  nf0='<h3 style="margin-top:24px">不花鑽的話</h3>'+tip(`<p style="margin:4px 0">最後大約能到 <b style="font-size:1.35em">${nf(q)} pt</b></p>`,`${C('cur')?`目前的 pt\t${nf(C('cur'))}\n`:''}${fix?`每天固定的\t${nf(fix)}\n`:''}${wt?`工作\t${nf(wt)}\n`:''}普通歌 ${nf(n+k)} × ${nf(p)}\t${nf((n+k)*p)}\n活動曲 ${nf(v)} × ${nf(e)}\t${nf(v*e)}\n＝ 合計\t${nf(q)} pt${k?`\n普通歌含翻倍卡多算的 ${nf(k)} 首`:''}`)}
- if(!all){$('po').innerHTML='<h3>已經達標</h3><div class="big">0 首</div>'+nf0;return}
- if(!need){$('po').innerHTML=`<h3>不用再打普通歌</h3><div class="big">0 首</div><p>還差 ${nf(all)} pt，靠每天固定的 pt ${wt?'和工作':''}就能補上 ${nf(fix+wt)} pt。</p>`+nf0;return}
+  $('fre').innerHTML='<h3>不花鑽的話</h3>'+tip(`<p style="margin:4px 0">最後大約能到 <b style="font-size:1.35em">${nf(q)} pt</b></p>`,`${C('cur')?`目前的 pt\t${nf(C('cur'))}\n`:''}${fix?`每天固定的\t${nf(fix)}\n`:''}${wt?`工作\t${nf(wt)}\n`:''}普通歌 ${nf(n+k)} × ${nf(p)}\t${nf((n+k)*p)}\n活動曲 ${nf(v)} × ${nf(e)}\t${nf(v*e)}\n＝ 合計\t${nf(q)} pt${k?`\n普通歌含翻倍卡多算的 ${nf(k)} 首`:''}`);$('fre').hidden=false}
+ if(!all){$('po').innerHTML='<h3>已經達標</h3><div class="big">0 首</div>';return}
+ if(!need){$('po').innerHTML=`<h3>不用再打普通歌</h3><div class="big">0 首</div><p>還差 ${nf(all)} pt，靠每天固定的 pt ${wt?'和工作':''}就能補上 ${nf(fix+wt)} pt。</p>`;return}
  const e0=C('ept'),p0=C('pt'),more=(d-1)*C('dp')+wk,ev=n=>Math.floor((C('hp')+more+n*pass)/pc),dk=n=>Math.min(n,Math.floor(C('dbl')/bp1),C('mcd')?Infinity:2*d),got=n=>{const m=n+dk(n);return m*p0+ev(m)*e0};
  if(!p0){$('po').innerHTML='<h3>請填普通歌每次拿到的 pt</h3>';return}
  // 找出最少要打幾首普通歌，換來的通行證都拿去打活動曲
@@ -411,9 +415,9 @@ const sn=stars();$('stn').value=sn;$('stn').style.setProperty('--p',sn/3*100+'%'
 ...(rw?[['積分獎勵的哨子和喇叭（BP）','+'+nf(rw),`從目前 pt 到目標之間會拿到\n`+sum(w1&&`哨子 ${w1} 個 × 1 BP\t${nf(w1)} BP`,w2&&`喇叭 ${w2} 個 × 10 BP\t${nf(w2*10)} BP`)]]:[]),
 ...(up?[[`升級 ${up} 次（BP）`,'+'+nf(up*10),sum(n&&`普通歌 ${nf(n)} × ${EXP[bp1]||0}\t${nf(n*(EXP[bp1]||0))}`,v&&`活動曲 ${nf(v)} × 20\t${nf(v*20)}`,wk&&`工作 ${nf(wk)} × 20\t${nf(wk*20)}`,`＝ 經驗合計\t${nf(xp)}`,`可升 ${up} 級 × 10 BP\t${nf(up*10)} BP`)]]:[]),
 ['還要補（BP）',nf(buy),`總共需要\t${nf(bp)}\n− 現有 BP\t${nf(C('hbp'))}${item?`\n− 哨子和喇叭\t${nf(item)}`:''}\n− 自然回復\t${nf(own-C('hbp')-item)}${rw?`\n− 積分獎勵\t${nf(rw)}`:''}${up?`\n− 升級\t${nf(up*10)}`:''}\n＝ 還要補\t${nf(buy)} BP${bp<free?'\n已經夠用':''}`],
-['約需鑽石（顆）',nf(Math.ceil(buy*C('bd'))),`${nf(buy)} BP × 每 BP ${C('bd')} 鑽\t${nf(Math.ceil(buy*C('bd')))} 鑽`]],nf0)}
+['約需鑽石（顆）',nf(Math.ceil(buy*C('bd'))),`${nf(buy)} BP × 每 BP ${C('bd')} 鑽\t${nf(Math.ceil(buy*C('bd')))} 鑽`]])}
 // 結算平常只列重點，其他的收在「計算明細」；重算時記住有沒有打開
-let more_=false;const MAIN=['普通歌（首）','活動曲（次）','總共需要（BP）','還要補（BP）','約需鑽石（顆）'],brief=(l,x)=>dlf(l.filter(r=>MAIN.includes(r[0])))+x+`<details id="pd"${more_?' open':''} style="margin-top:20px"><summary style="cursor:pointer;font-weight:700;padding:10px 0">計算明細</summary>`+dlf(l.filter(r=>!MAIN.includes(r[0])))+'<p style="font-size:14px;margin-top:12px">自然回復到滿 BP 就會停，沒有常上線用掉的話，實際會比較少。滑鼠移到項目上（手機點一下）可以看計算公式。</p></details>';
+let more_=false;const MAIN=['普通歌（首）','活動曲（次）','總共需要（BP）','還要補（BP）','約需鑽石（顆）'],brief=l=>dlf(l.filter(r=>MAIN.includes(r[0])))+`<details id="pd"${more_?' open':''} style="margin-top:20px"><summary style="cursor:pointer;font-weight:700;padding:10px 0">計算明細</summary>`+dlf(l.filter(r=>!MAIN.includes(r[0])))+'<p style="font-size:14px;margin-top:12px">自然回復到滿 BP 就會停，沒有常上線用掉的話，實際會比較少。滑鼠移到項目上（手機點一下）可以看計算公式。</p></details>';
 $('po').addEventListener('toggle',e=>{if(e.target.id==='pd')more_=e.target.open},true);
 const WD='日一二三四五六';
 // 這個項目目前屬於哪一天、哪一週或哪個月；換了就等於重置
@@ -774,7 +778,7 @@ $('more').onclick=()=>{all_=!all_;slist();if(!all_)$('list').scrollIntoView()};$
 $('list').addEventListener('click',e=>{const z=e.target.dataset.fz;if(z==='oshi'){location.hash='oshi';go('oshi');toTop()}else if(z)clr()});
 $('al').innerHTML=IDOLS.map(n=>`<option value="${esc(n)}">`).join('');$('as').onchange=$('at').onchange=()=>{if($('as').value)$('ae').value=iso(dn($('as').value)+($('at').value==='活動'?8:14))};
 // 手機上邊填邊看：結果還在畫面下方時，把每天要打幾首固定在底部
-{const f=()=>{const d=Q('#po .day')[0];$('pq').innerHTML=d?`<span>每天 ${esc(d.textContent.replace(/\s+/g,' ').trim())}</span><span>看結果 ↓</span>`:'';ps()};let seen=false;const ps=()=>$('pq').hidden=seen||!$('pq').textContent;new MutationObserver(f).observe($('po'),{childList:true});new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting||e.at(-1).boundingClientRect.top<0;ps()}).observe($('po'));$('pq').onclick=()=>$('pout').scrollIntoView();f()}
+{const T=/[?&]test\b/.test(location.search);document.documentElement.classList.toggle('tst',T);const f=()=>{const d=Q('#po .day')[0];$('pq').innerHTML=d?`<span>每天 ${esc(d.textContent.replace(/\s+/g,' ').trim())}</span><span>看結果 ${T?'↑':'↓'}</span>`:'';ps()};let seen=false;const ps=()=>$('pq').hidden=seen||!$('pq').textContent;new MutationObserver(f).observe($('po'),{childList:true});new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting||!T&&e.at(-1).boundingClientRect.top<0;ps()}).observe($('po'));$('pq').onclick=()=>$('pout').scrollIntoView();f()}
 {let k=innerWidth>=1100,c=mcol(),tm;addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(()=>{const a=innerWidth>=1100,b=mcol();if(a!==k){k=a;slist()}if(b!==c){c=b;if($('ml').children.length)coins()}},150)})}
 new ResizeObserver(()=>document.documentElement.style.setProperty('--nh',Q('nav')[0].offsetHeight+'px')).observe(Q('nav')[0]);
 // 篩選列的高度，月份標題要停在它下面
@@ -852,7 +856,7 @@ setInterval(()=>{if(roll())fill();todo();pts();if(bt!==tw()){bday();look()}},6e4
 // 桌面版：回報頁面正常啟動；有新版時顯示更新按鈕
 if(FILE){$('fb').hidden=false;$('fo2').onclick=()=>window.desktop.folder();const mv=f=>async()=>{$('fm').textContent='';try{const r=await f(JSON.stringify({S,dirty:[...dirty]}));if(!r)return;if(r.reload){location.reload();return}if(!r.denied)showFile(r);$('fm').textContent=r.denied?'這個資料夾不能寫入，存放位置沒有變更。':'存放位置已更新，原本位置的檔案還留著。'}catch{$('fm').textContent='沒有更改成功，請再試一次。'}};if(window.desktop.choose){$('fc').hidden=false;$('fc').onclick=mv(window.desktop.choose);$('fr').onclick=mv(window.desktop.reset)}}
 // 版本號：每次更新網頁都要改，CHANGELOG.md 也要一起改，格式是 年.月.日.當天第幾版；桌面版另外顯示 EXE 的版本
-const VER='2026.12.31.28';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
+const VER='2026.12.31.29';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
 // 桌面版 1.3.2 起可以自己按檢查更新，抓到新版就直接換上
 if(window.desktop?.check){$('uc').hidden=false;$('uc').onclick=async()=>{$('uc').disabled=true;$('um').textContent='檢查中';let r;try{r=await window.desktop.check()}catch{}if(r==='new'){$('um').textContent='找到新版本，正在更新';location.reload();return}$('um').textContent=r==='same'?'已經是最新版本。':r==='bad'?'新版本無法啟動，先使用目前的版本。':'連不上網站，請檢查網路後再試一次。';$('uc').disabled=false}}
 // 桌面版換上新版後，跳出視窗說更新完成；第一次使用不跳

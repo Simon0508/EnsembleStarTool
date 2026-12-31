@@ -431,7 +431,7 @@ function dates(){const l=[...DATA.map(r=>({a:dn(r[0]),b:dn(r[1]),t:r[2],n:r[6]||
  $('dw').hidden=false;$('dwt').textContent=off?`排程上的「${off.n}」是 ${md(off.a)} 至 ${md(off.b)}。`:'排程上找不到這個時間的活動。';$('dwb').hidden=!off;return true}
 // ---- 巡演：4 首一輪，前 3 首累積 FEVER，第 4 首的 pt 再乘上 FEVER ----
 const isT=t=>/巡演/.test(t),big_=t=>/箱活|洗牌/.test(t),tnext=f=>rows().filter(r=>f(r.t)&&!over(r.b)).sort((a,b)=>a.a-b.a)[0];
-// 依排程自動選正在進行或最先開始的那種；自己切的只在這次開啟有效，那場活動結束也會回到自動
+// 依排程自動選正在進行或最先開始的那種；自己切的只留到換頁簽或重新打開，那場活動結束也會回到自動
 let pmSel=null;
 const near_=()=>tnext(t=>isT(t)||big_(t)),pmode=()=>pmSel&&!over(pmSel.b)?pmSel.v:near_()&&isT(near_().t)?'tour':'box';
 const t1of=(x=C('tb'))=>Math.floor((2500+Math.floor(C('ts')/5000))*x*(1+C('tbon')/100)+1e-6),t4of=(x=C('tb4'))=>Math.floor((2250+Math.floor(C('ts4')/5000))*x*(1+C('tbon')/100)*(1+Math.min(110,C('tfv'))/100)+1e-6),tset=()=>t1of()*3+t4of();
@@ -813,7 +813,7 @@ const lazy=v=>{if(v==='coins')coins();if(v==='birthday')bday()};
 function draw(){look();mas();sched();oshi();pts();lazy(V);todo()}
 // 捲回這一頁的開頭（頁簽列剛好在最上面）；還沒捲過標題時不動
 const toTop=must=>{const c=$('sc'),h=Q('header')[0],y=h.offsetHeight+(c?0:h.offsetTop),now=c?c.scrollTop:scrollY;if(must||now>y)c?c.scrollTo(0,y):scrollTo(0,y)};
-function go(v){lazy(v);V=TABS.some(x=>x[0]===v)?v:homeTab();Q('main>section').forEach(e=>e.hidden=e.id!=='v-'+V);Q('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===V));if(L().home&&location.hash)history.replaceState(null,'',location.pathname+location.search)/* 有設定「打開時先看」就不在網址留頁簽，不然重新整理會蓋過設定 */}
+function go(v){if(pmSel&&v!==V){pmSel=null;pts()}lazy(v);V=TABS.some(x=>x[0]===v)?v:homeTab();Q('main>section').forEach(e=>e.hidden=e.id!=='v-'+V);Q('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===V));if(L().home&&location.hash)history.replaceState(null,'',location.pathname+location.search)/* 有設定「打開時先看」就不在網址留頁簽，不然重新整理會蓋過設定 */}
 // 桌面版：內容放進自己的捲動區，頁簽在標題下面，捲過去後固定在最上面；sticky 沒作用時改用 fixed
 if(window.desktop){const c=document.createElement('div'),n=Q('nav')[0],h=Q('header')[0];c.id='sc';c.tabIndex=-1;document.documentElement.classList.add('app');document.body.prepend($('up'),c);c.append(h,n,Q('main')[0]);c.focus();
  const fix=()=>{const past=c.scrollTop>h.offsetHeight,on=n.classList.contains('fix');if(!past&&on||past&&!on&&n.getBoundingClientRect().top<c.getBoundingClientRect().top-2){n.classList.toggle('fix',past);h.style.marginBottom=past?n.offsetHeight+'px':'';n.style.top=past?c.offsetTop+'px':''}};c.addEventListener('scroll',fix,{passive:true})}
@@ -973,7 +973,7 @@ setInterval(()=>{if(roll())fill();todo();pts();if(bt!==tw()){bday();look()}},6e4
 // 桌面版：回報頁面正常啟動；有新版時顯示更新按鈕
 if(FILE){$('fb').hidden=false;$('fo2').onclick=()=>window.desktop.folder();const mv=f=>async()=>{$('fm').textContent='';try{const r=await f(JSON.stringify({S,dirty:[...dirty]}));if(!r)return;if(r.reload){location.reload();return}if(!r.denied)showFile(r);$('fm').textContent=r.denied?'這個資料夾不能寫入，存放位置沒有變更。':'存放位置已更新，原本位置的檔案還留著。'}catch{$('fm').textContent='沒有更改成功，請再試一次。'}};if(window.desktop.choose){$('fc').hidden=false;$('fc').onclick=mv(window.desktop.choose);$('fr').onclick=mv(window.desktop.reset)}}
 // 版本號：每次更新網頁都要改，CHANGELOG.md 也要一起改，格式是 年.月.日.當天第幾版；桌面版另外顯示 EXE 的版本
-const VER='2027.01.01.14';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
+const VER='2027.01.01.15';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
 // 桌面版 1.3.2 起可以自己按檢查更新，抓到新版就直接換上
 if(window.desktop?.check){$('uc').hidden=false;$('uc').onclick=async()=>{$('uc').disabled=true;$('um').textContent='檢查中';let r;try{r=await window.desktop.check()}catch{}if(r==='new'){$('um').textContent='找到新版本，正在更新';location.reload();return}$('um').textContent=r==='same'?'已經是最新版本。':r==='bad'?'新版本無法啟動，先使用目前的版本。':'連不上網站，請檢查網路後再試一次。';$('uc').disabled=false}}
 // 桌面版換上新版後，跳出視窗說更新完成；第一次使用不跳

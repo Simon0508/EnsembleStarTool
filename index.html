@@ -199,8 +199,8 @@ select{appearance:none;padding-right:32px;background:#fff url("data:image/svg+xm
 mark{border-radius:8px!important}
 /* 其他區塊 */
 .out,.nx,.dt,.mc,.bm{border:2px solid var(--ol);border-radius:20px;box-shadow:0 4px 0 color-mix(in srgb,var(--ol) 22%,transparent)}.dt,.mc,.bm{background:#fff}.out{background:color-mix(in srgb,var(--sun) 24%,#fff)}.nx{box-shadow:0 4px 0 var(--ol)}
-.mc.w,.bm.now{border-color:var(--ol);box-shadow:0 4px 0 var(--rose)}
-.o,.k,.bm li,dl div,#mc5 th,#mc5 td,footer,:is(#bn,#nx) li{border-top:2px dashed var(--dash)!important}.o:first-child,#mc5 thead th{border-top:0!important}
+.mc.w{border-color:var(--ol);box-shadow:0 4px 0 var(--rose)}.bm.now{border-color:var(--ol);box-shadow:0 4px 0 color-mix(in srgb,var(--ol) 22%,transparent)}
+.k,.bm li,dl div,#mc5 th,#mc5 td,footer,:is(#bn,#nx) li{border-top:2px dashed var(--dash)!important}#mc5 thead th{border-top:0!important}
 :is(#bn,#nx) li{border-top:2px dashed var(--dash)!important}@media(min-width:760px){:is(#bn,#nx)>div+div{border-left:2px dashed var(--dash)!important}:is(#bn,#nx) li:first-child{border-top:0!important}}
 .q i,.mc i,#mc5 i{border:2px solid var(--ol);border-radius:9px!important;font-size:14px!important;line-height:1.6;background:#fff}
 .m{border:2px solid var(--ol);background:#fff;height:24px}.out .dt{background:#fff}
@@ -217,7 +217,6 @@ input[type=checkbox]{appearance:none;border:2px solid var(--ol)!important;border
 /* 右下角：小插圖＋類別名稱，和篩選按鈕同一套圖和顏色 */
 /* 卡片順序：標題（右邊是剩幾天）、時間、獎勵 */
 .r{grid-template-columns:minmax(0,1fr) auto!important;gap:4px 12px!important;align-content:start}.r .h{white-space:normal;font-weight:900;font-size:18px;line-height:1.5}.r .n{grid-column:1/-1;grid-row:auto}.r .d{white-space:normal;margin-bottom:6px}.r .d span{white-space:nowrap}.r .lf.ns{background:#fff}.hs{display:inline-block;white-space:nowrap;margin-right:8px}.hs i{display:inline-block;font-style:normal;font-weight:900;font-size:14px;line-height:1.6;border:2px solid var(--ol);border-radius:9px;padding:0 8px;margin-right:6px;background:#fff;color:#3f2a1a;vertical-align:1px}#nx li .hs{margin-bottom:3px}
-@media(min-width:1100px){.o:nth-child(2){border-top:0!important}}
 /* iPhone 的日期欄位會用系統樣式和自己的寬度，撐出版面；關掉系統樣式並限制在格子內 */
 label:has(>input[type=date]){grid-template-columns:minmax(0,1fr);min-width:0}input[type=date]{-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:46px;line-height:30px;text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0;min-height:30px;line-height:30px}
 @media(max-width:360px){.f:has(>label>input[type=date]){grid-template-columns:minmax(0,1fr)}}
@@ -252,13 +251,21 @@ label:has(>.sb){position:relative;gap:0!important;cursor:pointer}label>input:has
 #cg>.hb{background:color-mix(in srgb,var(--sun) 26%,#fff);cursor:pointer}#cg>.td b{background:var(--rose);color:var(--on);box-shadow:0 0 0 2px var(--ol)}#cg>.pk{box-shadow:inset 0 0 0 2.5px var(--ol)!important}
 #cg i{display:block;max-width:100%;overflow:hidden;white-space:nowrap;font-style:normal;font-size:12px;font-weight:900;line-height:1.55;padding:0 5px;border:1.5px solid var(--ol);border-radius:8px}
 .cf{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:6px 16px 8px}.cf button{font-size:14px;min-height:38px}
-.cl{overflow:hidden}.cl h3{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:2px solid var(--ol);background:color-mix(in srgb,var(--sun) 55%,#fff);font-size:17px;font-weight:900}.cl h3 span+span{font-size:14px}.cl ul{list-style:none;margin:0;padding:0}
+.cl{overflow:hidden}.cl h3{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:2px solid var(--ol);background:color-mix(in srgb,var(--rose) 28%,#fff);font-size:16px;font-weight:900;line-height:1.6}.cl h3 span+span{font-size:14px}.cl ul{list-style:none;margin:0;padding:0}
 .cl li{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 16px;border-top:2px dashed var(--dash)}.cl li:first-child{border-top:0}.cl li.pk{background:color-mix(in srgb,var(--sun) 28%,#fff)}.cl li b{font-weight:900;font-size:16px}.cl small{display:block;font-size:13px;color:var(--soft)}.cl mark{background:var(--sun);color:#1d1820;border-radius:3px;padding:0 4px}.cc{width:38px;height:38px;line-height:34px;text-align:center;border:2px solid var(--ol);border-radius:50%;font-style:normal;font-weight:900}.cr{text-align:right;font-size:14px}
 @media(min-width:900px){#cg>*{min-height:78px;font-size:15px}#cg i{font-size:13px}}@media(max-width:400px){#cg{padding:0 6px;gap:3px}#cg i{font-size:11px;padding:0 3px}}@media(max-width:360px){.ch{padding-inline:8px;gap:4px}.ch>button{flex:none;width:38px}.cs{gap:4px}.cs select{font-size:15px;padding-left:9px;padding-right:28px;background-position:right 8px center}#cg{padding:0 3px;gap:2px}#cg>*{padding-inline:0}#cg i{font-size:10px;padding:0 2px}}
+/* 全站一致：清單都放在白色卡片裡，標題列用淡主題色；內層的框用淡色；看卡圖都是小按鈕 */
+.o,.bm{border:2px solid var(--ol)!important;border-radius:20px;background:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--ol) 22%,transparent);padding:0;overflow:hidden}
+.o h3,.bm h3{margin:0;padding:9px 16px;border-bottom:2px solid var(--ol);background:color-mix(in srgb,var(--rose) 28%,#fff);font-size:17px;font-weight:900;line-height:1.6}.o h3{padding-block:7px}.o h3 button{min-height:36px;padding:0 12px}
+.o>p{padding:12px 16px 0}.o .q{margin:0 16px;padding:12px 0}.o .q+.q{border-top:2px dashed var(--dash)}.o{padding-bottom:4px}.bm ul{padding:0 16px}.bm li:first-child{border-top:0!important}
+#ol{display:grid;gap:16px;align-content:start}#ol:has(.o+.o){column-gap:16px}.o{align-self:start}
+#mc5{border:2px solid var(--ol);border-radius:20px;border-collapse:separate;border-spacing:0;background:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--ol) 22%,transparent);padding:4px 10px;margin-bottom:8px}
+.pb{border:2px solid var(--dash);border-radius:14px}
+.q .pic,.mc .pic{min-height:32px;margin-block:-4px;padding:0 10px;border:2px solid var(--ol);border-radius:10px;background:#fff;box-shadow:0 2px 0 var(--ol);font-size:13px;font-weight:500;text-decoration:none}
 /* 每日清單：四組都是一樣的卡片；新增和刪除按「編輯清單」才出現 */
 .tdt{display:flex;justify-content:space-between;align-items:center;gap:12px}.tdt button{font-size:14px;min-height:40px;white-space:nowrap}#ted[aria-pressed=true]{background:var(--rose);color:var(--on)}
 .tdh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:10px 0 16px}.tdh b{font-size:17px}.tpb{flex:1 1 120px;max-width:320px;height:12px;border:2px solid var(--ol);border-radius:99px;background:#fff;overflow:hidden}.tpb i{display:block;height:100%;background:var(--rose);transition:width .25s}
-#todo{gap:16px}#todo .grp,#todo>:not([data-p=d]){border:2px solid var(--ol);border-radius:18px;background:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--ol) 22%,transparent);overflow:hidden}
+#todo{gap:16px}#todo .grp,#todo>:not([data-p=d]){border:2px solid var(--ol);border-radius:20px;background:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--ol) 22%,transparent);overflow:hidden}
 #todo h3,#todo h4{display:flex;justify-content:space-between;align-items:center;margin:0;padding:9px 16px;border:0;border-bottom:2px solid var(--ol);background:color-mix(in srgb,var(--rose) 28%,#fff);font-size:16px;font-weight:900;line-height:1.6}#todo :is(h3,h4) span{font-size:14px;font-variant-numeric:tabular-nums}
 #todo .its{border:0;margin:0;padding:0}#todo .k{padding:0 16px;grid-template-columns:minmax(0,1fr)}#todo .its>.k:first-child,#todo h4+.k{border-top:0!important}#todo .k label{min-height:54px}#todo .its>.s{padding-inline:16px!important}
 #todo .k small{font-size:13px;line-height:1.5;color:var(--soft)}#todo .k .wt{display:table;color:#1d1820;margin:2px 0 4px}.its input:checked+span{text-decoration:none}.its input:checked+span{color:color-mix(in srgb,var(--soft) 78%,#fff)}
@@ -267,7 +274,7 @@ label:has(>.sb){position:relative;gap:0!important;cursor:pointer}label>input:has
 @media(min-width:723px){#todo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr}#todo>[data-p=d]{grid-row:1/3}#todo>[data-p=m]{align-self:start}}
 @media(min-width:1000px){#todo{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}#todo .its:has(.grp){grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:start}}
 /* 「我的推」上面那塊：底色用很淡的代表色，只在上緣留一條原色，星級標籤才不會和相近的代表色混在一起 */
-.nx{background:color-mix(in srgb,var(--rose) 8%,#fff);color:var(--ol);padding-top:34px;box-shadow:inset 0 14px 0 var(--rose),0 4px 0 var(--ol)}
+.nx{background:color-mix(in srgb,var(--rose) 8%,#fff);color:var(--ol);padding-top:34px;box-shadow:inset 0 14px 0 var(--rose),0 4px 0 color-mix(in srgb,var(--ol) 22%,transparent)}
 /* 星級底色：★5 黃、★4 紫、★3 藍，我的推和回憶幣共用 */
 i:is(.s5,.st5){background:#ffdf3d!important}i:is(.s4,.st4){background:#e2c9ff!important}i:is(.s3,.st3){background:#bfe5ff!important}i:is(.s5,.s4,.s3,.st5,.st4,.st3){color:#3f2a1a!important}
 .r .dd{height:auto;display:grid;justify-items:center;gap:1px}.dd svg{width:58px;height:58px;display:block}.dd i{font-style:normal;font-size:13px;font-weight:700;line-height:1.4;color:var(--c);white-space:nowrap}@media(max-width:560px){.dd svg{width:46px;height:46px}.r .dd{bottom:11px}}
@@ -914,7 +921,7 @@ setInterval(()=>{if(roll())fill();todo();pts();if(bt!==tw()){bday();look()}},6e4
 // 桌面版：回報頁面正常啟動；有新版時顯示更新按鈕
 if(FILE){$('fb').hidden=false;$('fo2').onclick=()=>window.desktop.folder();const mv=f=>async()=>{$('fm').textContent='';try{const r=await f(JSON.stringify({S,dirty:[...dirty]}));if(!r)return;if(r.reload){location.reload();return}if(!r.denied)showFile(r);$('fm').textContent=r.denied?'這個資料夾不能寫入，存放位置沒有變更。':'存放位置已更新，原本位置的檔案還留著。'}catch{$('fm').textContent='沒有更改成功，請再試一次。'}};if(window.desktop.choose){$('fc').hidden=false;$('fc').onclick=mv(window.desktop.choose);$('fr').onclick=mv(window.desktop.reset)}}
 // 版本號：每次更新網頁都要改，CHANGELOG.md 也要一起改，格式是 年.月.日.當天第幾版；桌面版另外顯示 EXE 的版本
-const VER='2026.12.31.45';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
+const VER='2026.12.31.46';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
 // 桌面版 1.3.2 起可以自己按檢查更新，抓到新版就直接換上
 if(window.desktop?.check){$('uc').hidden=false;$('uc').onclick=async()=>{$('uc').disabled=true;$('um').textContent='檢查中';let r;try{r=await window.desktop.check()}catch{}if(r==='new'){$('um').textContent='找到新版本，正在更新';location.reload();return}$('um').textContent=r==='same'?'已經是最新版本。':r==='bad'?'新版本無法啟動，先使用目前的版本。':'連不上網站，請檢查網路後再試一次。';$('uc').disabled=false}}
 // 桌面版換上新版後，跳出視窗說更新完成；第一次使用不跳

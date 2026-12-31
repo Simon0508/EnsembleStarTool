@@ -166,7 +166,7 @@ function apply() {
     if (noti.on) { try { shell.writeShortcutLink(link, fs.existsSync(link) ? 'replace' : 'create', { target: EXE, appUserModelId: ID, description: NAME }) } catch (e) { console.error(e) } }
   }
   if (noti.on && !tray) {
-    tray = new Tray(nativeImage.createFromPath(path.join(WEB, 'icons', '192.png')).resize({ width: 16, height: 16 }));
+    tray = new Tray(process.platform === 'win32' ? path.join(__dirname, 'icon.ico') : nativeImage.createFromPath(path.join(WEB, 'icons', '192.png')).resize({ width: 16, height: 16 }));
     tray.setToolTip(NAME);
     tray.setContextMenu(Menu.buildFromTemplate([{ label: '開啟', click: () => open() }, { label: '結束程式', click: () => { quitting = true; app.quit() } }]));
     tray.on('click', () => open());
@@ -255,7 +255,7 @@ function open(hash) {
   }
   const b = readJson(file('window.json'), {});
   win = new BrowserWindow({
-    width: b.width || 1360, height: b.height || 900, minWidth: 380, minHeight: 560, title: NAME, backgroundColor: '#d81e4f', autoHideMenuBar: true,
+    width: b.width || 1360, height: b.height || 900, minWidth: 380, minHeight: 560, title: NAME, backgroundColor: '#fff8ee', autoHideMenuBar: true,
     icon: path.join(WEB, 'icons', '512.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false },
   });

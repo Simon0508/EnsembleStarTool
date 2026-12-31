@@ -223,6 +223,8 @@ input[type=checkbox]{appearance:none;border:2px solid var(--ol)!important;border
 /* 右下角：小插圖＋類別名稱，和篩選按鈕同一套圖和顏色 */
 /* 卡片順序：標題（右邊是剩幾天）、時間、獎勵 */
 .r{grid-template-columns:minmax(0,1fr) auto!important;gap:4px 12px!important;align-content:start}.r .h{white-space:normal;font-weight:900;font-size:18px;line-height:1.5}.r .n{grid-column:1/-1;grid-row:auto}.r .d{white-space:normal;margin-bottom:6px}.r .d span{white-space:nowrap}.r .lf.ns{background:#fff}.rw{display:inline-block;font-size:17px!important;border:2px solid color-mix(in srgb,var(--rose) 45%,#fff);background:color-mix(in srgb,var(--rose) 13%,#fff);border-radius:10px;padding:1px 10px;margin-bottom:4px}.rw.f{background:var(--sun);border-color:var(--ol)}
+.hs{display:inline-block;white-space:nowrap;margin-right:8px}.hs i{display:inline-block;font-style:normal;font-weight:900;font-size:14px;line-height:1.6;border:2px solid var(--ol);border-radius:9px;padding:0 8px;margin-right:6px;background:#fff;color:#3f2a1a;vertical-align:1px}#nx li .hs{margin-bottom:3px}
+@media(min-width:1100px){.o:nth-child(2){border-top:0!important}}
 /* 星級底色：★5 黃、★4 紫、★3 藍，我的推和回憶幣共用 */
 i:is(.s5,.st5){background:#ffdf3d!important}i:is(.s4,.st4){background:#e2c9ff!important}i:is(.s3,.st3){background:#bfe5ff!important}i:is(.s5,.s4,.s3,.st5,.st4,.st3){color:#3f2a1a!important}
 .r .dd{height:auto;display:grid;justify-items:center;gap:1px}.dd svg{width:58px;height:58px;display:block}.dd i{font-style:normal;font-size:13px;font-weight:700;line-height:1.4;color:var(--c);white-space:nowrap}@media(max-width:560px){.dd svg{width:46px;height:46px}.r .dd{bottom:11px}}
@@ -343,7 +345,7 @@ const pic=r=>wiki(r.w,who(r));
 const sv=n=>n?'★'+n:'自訂';
 function oshi(){const t=tw(),fv=S.list.fav,all=rows(),my=all.map(r=>({r,h:hits(r)})).filter(x=>x.h.length),end=all.length?md(Math.max(...all.map(r=>r.b))):'';
  Q('#st input').forEach(e=>e.checked=S.list.stars.includes(+e.value));const live=my.filter(x=>x.r.a<=t).sort((a,b)=>a.r.b-b.r.b),fut=my.find(x=>x.r.a>t),n=live[0]||fut;$('nx').hidden=!n;
- if(n){const nh=h=>h.map(h=>sv(h[1])+'\u00a0'+nm(h[0])).join('、'),ot=[...live.slice(1),...my.filter(x=>x.r.a>t&&x!==n)].slice(0,3);// 左邊是現在這一檔，右邊列另外 3 檔
+ if(n){const nh=h=>h.map(h=>`<span class="hs"><i class="s${h[1]}">${sv(h[1])}</i>${nm(h[0])}</span>`).join(' '),ot=[...live.slice(1),...my.filter(x=>x.r.a>t&&x!==n)].slice(0,3);// 左邊是現在這一檔，右邊列另外 3 檔
  $('nx').innerHTML=ph(`<div><h3>${n.r.a>t?'下一次出場':'正在進行'}</h3><div class="big">${n.r.a>t?n.r.a-t+' 天後':left(n.r,t)}</div><p class="bw"><b>${nh(n.h)}</b><span>${md(n.r.a)} 至 ${md(n.r.b)}</span></p><p>${te(tt(n.r))}</p></div>`+(ot.length?`<div><h3>${ot[0].r.a<=t?'其他出場':'接下來'}</h3><ul>${ot.map(({r,h})=>`<li><span>${r.a<=t?'現在':md(r.a)}</span><span><b>${nh(h)}</b><br><span class="s">${te(tt(r))}</span></span><span class="ql">${left(r,t)}</span></li>`).join('')}</ul></div>`:''))}
  $('ol').innerHTML=fv.map(f=>{const l=my.filter(x=>x.h.some(h=>h[0]===f)),g=l.filter(x=>!isE(x.r.t)).length;return`<div class="o"><h3><span>${esc(f)}</span><button data-x="${esc(f)}" aria-label="移除 ${esc(f)}">移除</button></h3><p class="s">${l.length?`到 ${end} 前有 ${g} 個卡池、${l.length-g} 個活動`:`到 ${end} 前沒有符合星級的卡`}</p>${l.map(({r,h})=>{const k=h.find(y=>y[0]===f)[1];return`<div class="q"><i class="s${k}">${sv(k)}</i><b>${md(r.a)} 至 ${md(r.b)}</b><span class="ql">${left(r,t)}</span><span class="s qn">${te(tt(r))}</span>${pic(r)}</div>`}).join('')}</div>`}).join('')||'<p style="padding:20px 0">還沒有推。從上面選團體和偶像，再按「加入」，就會列出接下來每一次出場。可以加很多位。</p>';}
 let notiSync=()=>{},todoSync=()=>{};
@@ -857,7 +859,7 @@ setInterval(()=>{if(roll())fill();todo();pts();if(bt!==tw()){bday();look()}},6e4
 // 桌面版：回報頁面正常啟動；有新版時顯示更新按鈕
 if(FILE){$('fb').hidden=false;$('fo2').onclick=()=>window.desktop.folder();const mv=f=>async()=>{$('fm').textContent='';try{const r=await f(JSON.stringify({S,dirty:[...dirty]}));if(!r)return;if(r.reload){location.reload();return}if(!r.denied)showFile(r);$('fm').textContent=r.denied?'這個資料夾不能寫入，存放位置沒有變更。':'存放位置已更新，原本位置的檔案還留著。'}catch{$('fm').textContent='沒有更改成功，請再試一次。'}};if(window.desktop.choose){$('fc').hidden=false;$('fc').onclick=mv(window.desktop.choose);$('fr').onclick=mv(window.desktop.reset)}}
 // 版本號：每次更新網頁都要改，CHANGELOG.md 也要一起改，格式是 年.月.日.當天第幾版；桌面版另外顯示 EXE 的版本
-const VER='2026.12.31.8';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
+const VER='2026.12.31.9';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
 // 桌面版 1.3.2 起可以自己按檢查更新，抓到新版就直接換上
 if(window.desktop?.check){$('uc').hidden=false;$('uc').onclick=async()=>{$('uc').disabled=true;$('um').textContent='檢查中';let r;try{r=await window.desktop.check()}catch{}if(r==='new'){$('um').textContent='找到新版本，正在更新';location.reload();return}$('um').textContent=r==='same'?'已經是最新版本。':r==='bad'?'新版本無法啟動，先使用目前的版本。':'連不上網站，請檢查網路後再試一次。';$('uc').disabled=false}}
 // 桌面版換上新版後，跳出視窗說更新完成；第一次使用不跳

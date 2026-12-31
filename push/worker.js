@@ -29,6 +29,11 @@ async function prepare({ DB }) {
   const { results: cols } = await DB.prepare("SELECT name FROM pragma_table_info('subs')").all();
   for (const [c, def] of [['fav', "TEXT NOT NULL DEFAULT ''"], ['star', 'INTEGER NOT NULL DEFAULT 3'], ['solo', 'INTEGER NOT NULL DEFAULT 0'], ['slast', 'INTEGER NOT NULL DEFAULT 0'], ['elast', 'INTEGER NOT NULL DEFAULT 0'], ['dtil', 'INTEGER NOT NULL DEFAULT 0'], ['nick', "TEXT NOT NULL DEFAULT ''"]])
     if (!cols.some(x => x.name === c)) await DB.prepare(`ALTER TABLE subs ADD COLUMN ${c} ${def}`).run().catch(e => { if (!/duplicate column/i.test(e.message)) throw e });
+  // 只執行一次（2027-01-01）：把已經開通知的人的「明天開始」取消，keys 的第 2 筆是做過的記號
+  await DB.batch([
+    DB.prepare('UPDATE subs SET st = 0 WHERE NOT EXISTS (SELECT 1 FROM keys WHERE id = 2)'),
+    DB.prepare("INSERT OR IGNORE INTO keys VALUES (2, 'st0', '')"),
+  ]);
   let k = await DB.prepare('SELECT pub, jwk FROM keys WHERE id = 1').first();
   if (!k) {
     const p = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);

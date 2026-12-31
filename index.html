@@ -224,6 +224,9 @@ label:has(>input[type=date]){grid-template-columns:minmax(0,1fr);min-width:0}inp
 /* 測試頁（網址加 ?test）：手機上把結果放到最前面，只留重點，其他的打開「計算明細」才看 */
 .tst #v-points h2::after{content:"TEST";font-size:13px;margin-left:10px;padding:2px 10px;border:2px solid var(--ol);border-radius:99px;background:var(--sun);vertical-align:middle}
 @media(max-width:722px){.tst #pout{order:-1}.tst #po:not(:has(#pd[open]))>dl{display:none}}
+/* 排程卡片的字級：標題最大，再來是 ★5 和剩幾天，日期中等，★4★3、備註、按鈕最小 */
+.r .h{font-size:21px;line-height:1.4;letter-spacing:.01em}.r .lf{font-size:15px;line-height:1.6}.r .d{font-size:15px;font-weight:500;color:color-mix(in srgb,currentColor 82%,transparent);margin:2px 0 10px}.r .rw{font-size:18px!important;padding:2px 12px;margin-bottom:6px}.r .n .s{font-size:14px;line-height:1.6}.r .ac{margin-top:10px}.r .ac button,.r .ac .pic{font-size:14px;min-height:40px;font-weight:500}.r .dd i{font-size:12px}
+@media(max-width:560px){.r .h{font-size:19px}.r .rw{font-size:17px!important}}@media(max-width:350px){.r .h{font-size:17px}.r .rw{font-size:16px!important}}
 /* 拉桿：--p 是已拉的比例 */
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;min-width:0;height:36px;min-height:0!important;margin:0;padding:0;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;cursor:pointer;touch-action:pan-y}
 input[type=range]::-webkit-slider-runnable-track{height:12px;border:2px solid var(--ol);border-radius:99px;background:linear-gradient(90deg,var(--rose) var(--p,0%),#fff var(--p,0%))}
@@ -856,7 +859,7 @@ setInterval(()=>{if(roll())fill();todo();pts();if(bt!==tw()){bday();look()}},6e4
 // 桌面版：回報頁面正常啟動；有新版時顯示更新按鈕
 if(FILE){$('fb').hidden=false;$('fo2').onclick=()=>window.desktop.folder();const mv=f=>async()=>{$('fm').textContent='';try{const r=await f(JSON.stringify({S,dirty:[...dirty]}));if(!r)return;if(r.reload){location.reload();return}if(!r.denied)showFile(r);$('fm').textContent=r.denied?'這個資料夾不能寫入，存放位置沒有變更。':'存放位置已更新，原本位置的檔案還留著。'}catch{$('fm').textContent='沒有更改成功，請再試一次。'}};if(window.desktop.choose){$('fc').hidden=false;$('fc').onclick=mv(window.desktop.choose);$('fr').onclick=mv(window.desktop.reset)}}
 // 版本號：每次更新網頁都要改，CHANGELOG.md 也要一起改，格式是 年.月.日.當天第幾版；桌面版另外顯示 EXE 的版本
-const VER='2026.12.31.29';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
+const VER='2026.12.31.30';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
 // 桌面版 1.3.2 起可以自己按檢查更新，抓到新版就直接換上
 if(window.desktop?.check){$('uc').hidden=false;$('uc').onclick=async()=>{$('uc').disabled=true;$('um').textContent='檢查中';let r;try{r=await window.desktop.check()}catch{}if(r==='new'){$('um').textContent='找到新版本，正在更新';location.reload();return}$('um').textContent=r==='same'?'已經是最新版本。':r==='bad'?'新版本無法啟動，先使用目前的版本。':'連不上網站，請檢查網路後再試一次。';$('uc').disabled=false}}
 // 桌面版換上新版後，跳出視窗說更新完成；第一次使用不跳

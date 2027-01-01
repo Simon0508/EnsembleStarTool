@@ -100,7 +100,7 @@ ipcMain.handle('update:check', async e => {
 });
 
 // ---- 通知：和網站的推播服務同一套規則 ----
-const OFF = { on: false, mins: 1200, start: true, end: true, daily: false, mine: false, auto: false, solo: false, slast: 0, elast: 0, fav: [], stars: [5, 4, 3], last: 0 };
+const OFF = { on: false, mins: 1200, start: true, end: true, daily: false, mine: false, auto: false, solo: false, slast: 0, elast: 0, olast: 0, fav: [], stars: [5, 4, 3], last: 0 };
 let noti = { ...OFF };
 const clock = () => { const m = Math.floor(Date.now() / 6e4) + 480; return { d: Math.floor(m / 1440), m: m % 1440 } }; // 台灣時間
 const day = s => Date.parse(s + 'T00:00:00Z') / 864e5;
@@ -114,7 +114,6 @@ const pick = list => !noti.mine ? list.map(label) : list.flatMap(r => {
 const lastDay = (r, d) => day(r[1]) === d && /活動|箱活|通告/.test(r[2]) && !/Live Fes|超育成/.test(r[2]);
 const dot = x => '・' + x;
 const events = d => [
-  ...(noti.start ? pick(data.filter(r => day(r[0]) === d + 1)).map(x => dot('明天開始：' + x)) : []),
   ...(noti.end ? pick(data.filter(r => day(r[1]) === d + 1 && day(r[0]) <= d)).map(x => dot('明天結束：' + x)) : []),
 ];
 // 每日清單裡還沒打勾的項目；讀使用者自己的清單，重置時間的算法和頁面的 per() 一樣。還沒有紀錄時用內建的
@@ -142,6 +141,12 @@ async function tick() {
     noti.slast = d; saveJson('noti.json', noti);
     const ev = (await refresh()).filter(r => day(r[0]) === d && /活動|箱活|通告/.test(r[2]));
     if (ev.length) notify(['今天中午 12 點開始的新活動：', ...ev.map(r => dot(r[6] || r[2]))].join('\n'), 'daily', 'SOLO LIVE 留到 12 點後再打');
+  }
+  // 卡池和活動開始的當下（中午 12 點）；那時電腦沒開，當天打開程式時補通知
+  if (noti.on && noti.start && !(noti.olast >= d) && m >= 720) {
+    noti.olast = d; saveJson('noti.json', noti);
+    const ev = pick((await refresh()).filter(r => day(r[0]) === d));
+    if (ev.length) notify(ev.map(dot).join('\n'), 'schedule', '卡池和活動開始了');
   }
   // 活動結束前 1 小時，不看個人設定一律提醒
   if (noti.on && noti.elast < d && m >= 1260 && m < 1320) {
@@ -185,6 +190,7 @@ ipcMain.handle('noti:set', (e, v) => {
   const o = clean(v), { d, m } = clock();
   o.last = noti.on && o.mins === noti.mins ? noti.last : o.mins <= m ? d : d - 1; // 今天的時間已過，就從明天開始
   o.slast = noti.on && noti.solo ? noti.slast : d;
+  o.olast = noti.on && noti.start ? noti.olast || 0 : m >= 720 ? d : d - 1;
   o.elast = noti.elast || 0;
   noti = o; saveJson('noti.json', noti); apply();
   return noti;
@@ -294,7 +300,7 @@ else {
     loadPage();
     const l = readJson(file('location.json'), {}); if (typeof l.dir === 'string' && path.isAbsolute(l.dir)) dir = l.dir;
     const n = readJson(file('noti.json'), null);
-    if (n) noti = { ...clean(n), last: Number(n.last) || 0, slast: Number(n.slast) || 0, elast: Number(n.elast) || 0 };
+    if (n) noti = { ...clean(n), last: Number(n.last) || 0, slast: Number(n.slast) || 0, elast: Number(n.elast) || 0, olast: Number(n.olast) || 0 };
     session.defaultSession.setPermissionRequestHandler((_, p, cb) => cb(p === 'clipboard-sanitized-write'));
     protocol.handle('app', async req => {
       const u = new URL(req.url), p = path.normalize(path.join(WEB, decodeURIComponent(u.pathname)));

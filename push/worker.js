@@ -31,6 +31,8 @@ async function prepare({ DB }) {
     if (!cols.some(x => x.name === c)) await DB.prepare(`ALTER TABLE subs ADD COLUMN ${c} ${def}`).run().catch(e => { if (!/duplicate column/i.test(e.message)) throw e });
   // 清掉以前存的暱稱（2027-01-01）
   await DB.batch([DB.prepare("UPDATE subs SET nick = '' WHERE nick <> ''"), DB.prepare("UPDATE log SET nick = '' WHERE nick <> ''")]);
+  // 一次性：把開始通知都勾起來（2027-01-01），keys 的 id 4 是做過的記號
+  await DB.batch([DB.prepare('UPDATE subs SET st = 1 WHERE NOT EXISTS (SELECT 1 FROM keys WHERE id = 4)'), DB.prepare("INSERT OR IGNORE INTO keys VALUES (4, '', '')")]);
   let k = await DB.prepare('SELECT pub, jwk FROM keys WHERE id = 1').first();
   if (!k) {
     const p = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);

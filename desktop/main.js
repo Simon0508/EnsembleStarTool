@@ -39,7 +39,7 @@ const ICON = (() => {
 
 // ---- 排程：先問網站，沒網路就用上次的，再不行用內附的 ----
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const okRows = d => Array.isArray(d) && d.length > 0 && d.length < 2000 && d.every(r => Array.isArray(r) && r.length <= 8 && DATE.test(r[0]) && DATE.test(r[1]) && r.every(x => typeof x === 'string'));
+const okRows = d => Array.isArray(d) && d.length > 0 && d.length < 2000 && d.every(r => Array.isArray(r) && r.length >= 3 && r.length <= 12 && DATE.test(r[0]) && DATE.test(r[1]) && r.every(x => typeof x === 'string'));
 const bundled = () => readJson(path.join(WEB, 'schedule.json'), []);
 const saved = () => { const s = readJson(file('schedule.json'), null); return okRows(s) ? s : bundled() };
 let data = [];
@@ -104,6 +104,10 @@ const OFF = { on: false, mins: 1200, start: true, end: true, daily: false, mine:
 let noti = { ...OFF };
 const clock = () => { const m = Math.floor(Date.now() / 6e4) + 480; return { d: Math.floor(m / 1440), m: m % 1440 } }; // 台灣時間
 const day = s => Date.parse(s + 'T00:00:00Z') / 864e5;
+// 開始時間（從 0 點算起第幾分鐘）：寫在第 8 欄，例如「官方|10:00|卡圖頁」，沒寫就是中午 12 點
+const sm = r => { const t = /^(?:官方\|)?([01]\d|2[0-3]):([0-5]\d)(?:\||$)/.exec(r[7] || ''); return t ? t[1] * 60 + +t[2] : 720 };
+const since = r => day(r[0]) * 1440 + sm(r);
+const hm = n => n % 60 ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}` : n === 720 ? '中午 12 點' : `${n / 60} 點`;
 const title = r => !r[6] ? r[2] : /卡池|箱活/.test(r[2]) ? r[6] : `${r[2]}「${r[6]}」`;
 const label = r => r[3] ? `${title(r)} ★5 ${r[3]}` : r[2] + (r[6] ? ' ' + r[6] : '');
 const pick = list => !noti.mine ? list.map(label) : list.flatMap(r => {
@@ -135,17 +139,19 @@ function notify(body, hash, title = NAME) {
   n.on('failed', () => tray?.displayBalloon?.({ title, content: body }));
   n.show();
 }
+let fresh = 0;
 async function tick() {
   const { d, m } = clock();
   if (noti.on && noti.solo && noti.slast < d && m < 720) {
     noti.slast = d; saveJson('noti.json', noti);
-    const ev = (await refresh()).filter(r => day(r[0]) === d && /活動|箱活|通告/.test(r[2]));
-    if (ev.length) notify(['今天中午 12 點開始的新活動：', ...ev.map(r => dot(r[6] || r[2]))].join('\n'), 'daily', 'SOLO LIVE 留到 12 點後再打');
+    const ev = (await refresh()).filter(r => day(r[0]) === d && sm(r) > Math.max(m, 179) && /活動|箱活|通告/.test(r[2]));
+    if (ev.length) notify(['今天開始的新活動：', ...ev.map(r => dot(`${hm(sm(r))} ${r[6] || r[2]}`))].join('\n'), 'daily', `SOLO LIVE 留到${hm(Math.min(...ev.map(sm))).replace('中午', '').replace(/^ ?/, ' ')}後再打`);
   }
-  // 卡池和活動開始的當下（中午 12 點）；那時電腦沒開，當天打開程式時補通知
-  if (noti.on && noti.start && !(noti.olast >= d) && m >= 720) {
-    noti.olast = d; saveJson('noti.json', noti);
-    const ev = pick((await refresh()).filter(r => day(r[0]) === d));
+  // 卡池和活動開始的當下；那時電腦沒開，當天打開程式時補通知。olast 是已經通知到哪個時間（台灣時間的總分鐘數）
+  if (noti.on && noti.start) {
+    if (Date.now() - fresh > 36e5) { fresh = Date.now(); await refresh() } // 每小時看一次排程有沒有改
+    const now = d * 1440 + m, ev = pick(data.filter(r => day(r[0]) === d && since(r) <= now && since(r) > (noti.olast || 0)));
+    if (now > (noti.olast || 0)) { noti.olast = now; if (ev.length) saveJson('noti.json', noti) }
     if (ev.length) notify(ev.map(dot).join('\n'), 'schedule', '卡池和活動開始了');
   }
   // 活動結束前 1 小時，不看個人設定一律提醒
@@ -190,7 +196,7 @@ ipcMain.handle('noti:set', (e, v) => {
   const o = clean(v), { d, m } = clock();
   o.last = noti.on && o.mins === noti.mins ? noti.last : o.mins <= m ? d : d - 1; // 今天的時間已過，就從明天開始
   o.slast = noti.on && noti.solo ? noti.slast : d;
-  o.olast = noti.on && noti.start ? noti.olast || 0 : m >= 720 ? d : d - 1;
+  o.olast = noti.on && noti.start ? noti.olast || 0 : d * 1440 + m;
   o.elast = noti.elast || 0;
   noti = o; saveJson('noti.json', noti); apply();
   return noti;

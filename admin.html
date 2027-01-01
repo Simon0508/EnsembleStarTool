@@ -32,7 +32,7 @@ label.f,.f>span{display:grid;gap:4px;font-weight:700;font-size:15px}.two{display
 <dialog id="ed" aria-labelledby="eh"><form method="dialog" id="ef"><div class="dh"><h2 id="eh">新增</h2><button type="button" class="sm" data-x>關閉</button></div><div class="db">
 <div class="f"><span>類型</span><div class="tabs" id="ty" style="margin:0"></div><label class="f" id="tol" hidden>自己填類型<input id="to" maxlength="30"></label><label class="f" id="tul" hidden>哪個團體<select id="tu"></select></label></div>
 <label class="f">名稱<input id="nm" maxlength="80" placeholder="台服公告上的名稱"></label>
-<div class="two"><label class="f">開始日<input id="a" type="date"></label><label class="f">結束日<input id="b" type="date"></label></div><p class="s" id="dn" style="margin-top:-8px"></p>
+<div class="two"><label class="f">開始日<input id="a" type="date"></label><label class="f">結束日<input id="b" type="date"></label></div><p class="s" id="dn" style="margin-top:-8px"></p><label class="f">開始時間（會在這時候通知）<input id="ho" type="time" required></label>
 <div class="pick" id="pk"><h3>卡片（先選星級，再點偶像）</h3><div class="st3" id="ss"></div><div id="pv" class="st"></div><label class="f" style="margin-top:10px">團體<select id="pu"></select></label><div class="ids" id="ids"></div></div>
 <label class="ck"><input type="checkbox" id="of">台服已公告這個日期</label>
 <label class="f">看卡圖的頁面（可不填）<input id="wk" placeholder="灰機 wiki 的簡體標題，或 https:// 網址"></label><p class="s" style="margin-top:-8px"><a id="wl" target="_blank" rel="noopener noreferrer" style="color:#8a5200">打開看看對不對 ↗</a></p>
@@ -101,11 +101,12 @@ const name=(m,r)=>{const v=r.x?r.o:r.v;return m==='sch'?v[6]||v[2]:m==='task'?v.
 
 // ---- 檢查 ----
 const RE=/卡池|活動|箱活|通告|限定|每月/,BAD=/[|`$\\<>{}\n]/,BADC=/[|,@^`$\\<>{}\n]/;
+const w8=s=>{const m=/^(官方(?:\||$))?(?:((?:[01]\d|2[0-3]):[0-5]\d)(?:\||$))?(.*)$/.exec(s||'');return{of:!!m[1],h:m[2]||'',w:m[3]}};
 function checkS(l){const E=[],W=[],seen=new Set();for(const r of l){const[a,b,t,s5,s4,s3,n,w='']=r,who=`「${n||t}」`;
  if(!isDay(a)||!isDay(b))E.push(who+'沒有填日期');else if(b<a)E.push(who+'的結束日比開始日早');else if(dn(b)-dn(a)>60)W.push(who+'超過 60 天，請確認日期');
  if(!t)E.push(who+'沒有選類型');else if(!RE.test(t))E.push(who+`的類型「${t}」認不出來，要含有 卡池、活動、箱活、通告、限定 或 每月`);
  for(const x of[s5,s4,s3].join('、').split('、').filter(Boolean))if(!ID.has(x))E.push(who+`找不到偶像「${x}」`);
- if(s5&&!w.replace(/^官方\|?/,''))W.push(who+'沒有填看卡圖的頁面，網站上不會有「看卡圖」');const k=a+t+n;if(seen.has(k))E.push(who+'重複了');seen.add(k)}return{E,W}}
+ if(s5&&!w8(w).w)W.push(who+'沒有填看卡圖的頁面，網站上不會有「看卡圖」');const k=a+t+n;if(seen.has(k))E.push(who+'重複了');seen.add(k)}return{E,W}}
 function checkT(l){const E=[],W=[],ids=l.map(x=>x.id),types=new Set(live('sch').map(r=>r[2]));for(const x of l){const w=`「${x.t}」`;if(!x.t)E.push('有一項任務沒有名稱');if(BAD.test(x.t))E.push(w+'不能用 | ` $ \\ < > { } 這些符號');
   if(x.wk&&!x.wk.length)E.push(w+'要選星期幾');if(x.wk&&(!!x.s!==!!(x.e||x.own)))E.push(w+'的開始和結束時間要一起填');if(x.s&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(x.s))E.push(w+'的開始時間不對');if(x.e&&!/^(([01]\d|2[0-3]):[0-5]\d|24:00)$/.test(x.e))E.push(w+'的結束時間要像 21:30，半夜是 24:00');else if(x.s&&x.e&&x.e<=x.s)E.push(w+'的結束時間要比開始晚');
   if(x.on&&!x.wk&&!types.has(x.on))W.push(w+`跟著「${x.on}」，但排程裡沒有這種活動，所以不會出現`)}
@@ -120,7 +121,7 @@ const stars=v=>[5,4,3].map((n,i)=>v[3+i]?`<span class="s${n}"><i>★${n}</i>${es
 const FT={sch:()=>{const t=today();return{now:['進行中',v=>dn(v[0])<=t&&dn(v[1])>=t],next:['之後',v=>dn(v[0])>t],all:['全部',()=>1]}},task:()=>({all:['全部',()=>1],d:['每天都有',v=>v.p==='d'&&!lim(v)],l:['限定時間',v=>v.p==='d'&&lim(v)],o:['每週、每月',v=>v.p!=='d']}),card:()=>({all:['全部',()=>1],en:['缺中文卡名',v=>v.c.some(noZh)]})};
 // 上架日跟網站的算法一樣：開始日加 364 天；回憶之路（C250524）已經在商店裡
 const shelf=v=>{if(v.d==='C250524')return'回憶幣商店：已上架';if((v.ev||'').startsWith('繽紛★'))return'連動活動的卡，可能不會進商店';const d=dn(ymd(v.d))+364,g=/^[SC]/.test(v.d);return'回憶幣商店：'+(d<=today()?(g?'推估已上架':'已上架'):(g?'推估 ':'約 ')+iso(d).replace(/-/g,'/')+(g?' 後上架':' 上架'))};
-const body={sch:v=>[`<span class="tg">${esc(v[2])}</span>${/^官方/.test(v[7]||'')?'<span class="tg">已公告</span>':''}`,v[6]||v[2],`<span>${md(v[0])} 至 ${md(v[1])}</span><div class="st">${stars(v)}</div>`],
+const body={sch:v=>[`<span class="tg">${esc(v[2])}</span>${/^官方/.test(v[7]||'')?'<span class="tg">已公告</span>':''}`,v[6]||v[2],`<span>${md(v[0])}${w8(v[7]).h&&' '+w8(v[7]).h} 至 ${md(v[1])}</span><div class="st">${stars(v)}</div>`],
  task:v=>[`<span class="tg">${PN[v.p]}</span>`,v.t,`<span>${esc(whenT(v))}</span>`],
  card:v=>[/^S/.test(v.d)?'<span class="tg">特別通告</span>':/^C/.test(v.d)?'<span class="tg">特殊活動</span>':'',v.ev,`<span><b>${shelf(v)}</b></span><span class="s">活動 ${ymd(v.d).replace(/-/g,'/')} 開始，${v.c.length} 張卡</span><div class="st">${v.c.slice(0,8).map(c=>`<span class="s${c.s}"><i>★${c.s}</i>${esc(WHO[c.w]||'')} ${esc(c.t)}</span>`).join('')}${v.c.length>8?`<span class="s">還有 ${v.c.length-8} 張</span>`:''}</div>`]};
 const words=(m,v)=>m==='sch'?v.join(''):m==='task'?v.t+(v.on||''):v.ev+v.c.map(c=>c.t+WHO[c.w]).join('');
@@ -141,11 +142,11 @@ function form(){$('ty').innerHTML=TY.map((x,i)=>btn('ty',i,x[0],i===ty)).join(''
  const u=$('pu').value,g=u?UN.filter(x=>x[0]===u):UN;$('ids').innerHTML=g.flatMap(x=>x[1]).map(n=>{const k=[5,4,3].find(s=>cards[s].includes(n));return`<button type="button" data-i="${esc(n)}" class="${k?'on'+k:''}" aria-pressed="${!!k}">${esc(n)}${k?` ★${k}`:''}</button>`}).join('');
  const a=$('a').value,b=$('b').value;$('dn').textContent=a&&b?b<a?'結束日比開始日早':`${md(a)} 至 ${md(b)}，共 ${dn(b)-dn(a)+1} 天`:'選開始日後，會依類型自動填結束日';wiki($('wl'),$('wk').value.trim())}
 function edS(r,copy){eid=r&&!copy?r.id:null;const v=r?.v||['','','加成卡池','','','','',''];$('eh').textContent=eid?'修改排程':'新增排程';$('em').hidden=true;ty=TY.findIndex(x=>x[1]&&x[1]===v[2]);if(/箱活$/.test(v[2])){ty=3;$('tu').value=v[2].replace(/ ?箱活$/,'')}else if(ty<0){ty=TY.length-1;$('to').value=v[2]}
- $('a').value=copy?'':v[0];$('b').value=copy?'':v[1];auto=!eid;[5,4,3].forEach((n,i)=>cards[n]=v[3+i].split('、').filter(Boolean));$('nm').value=v[6];const w=v[7]||'';$('of').checked=!copy&&/^官方(\||$)/.test(w);$('wk').value=w.replace(/^官方\|?/,'');star=5;$('pu').value='';form();$('ed').showModal();$('ed').scrollTop=0}
+ $('a').value=copy?'':v[0];$('b').value=copy?'':v[1];auto=!eid;[5,4,3].forEach((n,i)=>cards[n]=v[3+i].split('、').filter(Boolean));$('nm').value=v[6];const w=v[7]||'';$('of').checked=!copy&&w8(w).of;$('ho').value=w8(w).h||'12:00';$('wk').value=w8(w).w;star=5;$('pu').value='';form();$('ed').showModal();$('ed').scrollTop=0}
 const end=()=>{if(auto&&$('a').value)$('b').value=iso(dn($('a').value)+TY[ty][2])};
 $('ty').onclick=e=>{const t=e.target.dataset.ty;if(t==null)return;ty=+t;end();form()};$('ss').onclick=e=>{const s=e.target.dataset.s;if(s){star=+s;form()}};$('ids').onclick=e=>{const n=e.target.dataset.i;if(!n)return;const on=cards[star].includes(n);for(const s of[5,4,3])cards[s]=cards[s].filter(x=>x!==n);if(!on)cards[star].push(n);form()};
 $('a').onchange=()=>{end();form()};$('b').onchange=()=>{auto=false;form()};$('pu').onchange=form;$('wk').oninput=form;
-$('ef').onsubmit=e=>{e.preventDefault();const w=$('wk').value.trim(),w7=$('of').checked?'官方'+(w?'|'+w:''):w,v=[$('a').value,$('b').value,typ(),...[5,4,3].map(n=>cards[n].join('、')),$('nm').value.trim(),w7],old=D.sch.rows.find(r=>r.id===eid);if(!w7&&!(old?.o?.length===8))v.pop();
+$('ef').onsubmit=e=>{e.preventDefault();const w=$('wk').value.trim(),ho=$('ho').value.slice(0,5),w7=[$('of').checked?'官方':'',ho&&ho!=='12:00'?ho:'',w].filter(Boolean).join('|'),v=[$('a').value,$('b').value,typ(),...[5,4,3].map(n=>cards[n].join('、')),$('nm').value.trim(),w7],old=D.sch.rows.find(r=>r.id===eid);if(!w7&&!(old?.o?.length===8))v.pop();
  const{E}=checkS([v]);if(!v[6])E.push('沒有填名稱');if(D.sch.rows.some(r=>r.id!==eid&&!r.x&&r.v[0]===v[0]&&r.v[2]===v[2]&&r.v[6]===v[6]))E.push('已經有一筆一樣的（開始日、類型、名稱都相同）');if(E.length)return show($('em'),[...new Set(E)]);put(v);$('ed').close();draw()};
 
 // ---- 每日任務表單 ----
@@ -168,7 +169,7 @@ function formC(){const old=!!D.card.rows.find(r=>r.id===eid)?.o;$('cpw').hidden=
 const used=()=>new Set(live('card').map(x=>x.d)),key=()=>ckd+$('ca').value.slice(2).replace(/-/g,'');
 function edC(r){eid=r?.id||null;const v=r?structuredClone(r.v):{d:'',ev:'',wk:'',c:[]};cv={...v,n:r?.o?r.o.c.length:0};ckd=/^[SC]/.test(v.d)?v.d[0]:'';$('ch').textContent=eid?'修改活動卡':'新增活動卡';$('cm').hidden=true;$('ce').value=v.ev;$('cw').value=v.wk||'';$('ca').value=v.d?ymd(v.d):'';const cdh=()=>{const a=$('ca').value;$('cdh').textContent=a?shelf({d:key()}):'選開始日後，會自動推估上架日'};$('ca').oninput=cdh;cdh();
  const u=used(),l=live('sch').filter(x=>/箱活|洗牌|巡演|特別通告/.test(x[2])&&!u.has((/通告/.test(x[2])?'S':'')+x[0].slice(2).replace(/-/g,'')));$('cp').innerHTML='<option value="">自己填</option>'+l.map(x=>`<option value="${esc(x[0]+'|'+x[2])}">${esc(x[0].slice(5).replace('-','/')+' '+(x[6]||x[2]))}</option>`).join('');formC();$('cd').showModal();$('cd').scrollTop=0}
-$('cp').onchange=e=>{const x=live('sch').find(r=>r[0]+'|'+r[2]===e.target.value);if(!x)return;ckd=/通告/.test(x[2])?'S':'';$('ce').value=ckd?`特別通告「${x[6]}」`:x[6];$('ca').value=x[0];$('cw').value=(x[7]||'').replace(/^官方\|?/,'');$('ca').oninput();cv.c=[5,4,3].flatMap((s,i)=>x[3+i].split('、').filter(Boolean).map(n=>({s,t:'',w:WHO.indexOf(n)})));formC()};
+$('cp').onchange=e=>{const x=live('sch').find(r=>r[0]+'|'+r[2]===e.target.value);if(!x)return;ckd=/通告/.test(x[2])?'S':'';$('ce').value=ckd?`特別通告「${x[6]}」`:x[6];$('ca').value=x[0];$('cw').value=w8(x[7]).w;$('ca').oninput();cv.c=[5,4,3].flatMap((s,i)=>x[3+i].split('、').filter(Boolean).map(n=>({s,t:'',w:WHO.indexOf(n)})));formC()};
 $('ck').onclick=e=>{if(e.target.dataset.k!=null){keep();ckd=e.target.dataset.k;formC()}};$('cadd').onclick=()=>{keep();cv.c.push({s:3,t:'',w:-1});formC()};
 $('cl').onclick=e=>{const i=e.target.dataset.cx;if(i!=null){keep();cv.c.splice(+i,1);formC()}};$('cl').onchange=e=>{const d=e.target.dataset;if(d.cs!=null)cv.c[+d.cs].s=+e.target.value;if(d.ci!=null)cv.c[+d.ci].w=+e.target.value};
 $('cf').onsubmit=e=>{e.preventDefault();keep();const old=D.card.rows.find(r=>r.id===eid)?.o,v={d:old?old.d:key(),ev:cv.ev,wk:cv.wk,c:cv.c.map(c=>({s:c.s,t:c.t,w:c.w,...(c.p?{p:c.p}:{})}))},{E}=checkC([v]);if(D.card.rows.some(r=>r.id!==eid&&!r.x&&r.v.d===v.d))E.push('已經有同一天開始的同種類活動了');if(E.length)return show($('cm'),[...new Set(E)]);put(v);$('cd').close();draw()};
@@ -180,7 +181,7 @@ $('tabs').onclick=e=>{if(e.target.dataset.t){tab[mode]=e.target.dataset.t;cap=30
 for(const b of document.querySelectorAll('[data-x]'))b.onclick=()=>b.closest('dialog').close();
 
 // ---- 發布 ----
-const FN=['開始日','結束日','類型','★5','★4','★3','名稱','公告和卡圖'],GN={sch:'排程',task:'每日任務',card:'回憶幣'};
+const FN=['開始日','結束日','類型','★5','★4','★3','名稱','公告、時間和卡圖'],GN={sch:'排程',task:'每日任務',card:'回憶幣'};
 const diff=(m,r)=>{const v=r.v,o=r.o,line=(n,a,b)=>(a||'')===(b||'')?'':`<br><span class="s">${n}：${esc(a||'空白')} → </span>${esc(b||'空白')}`;if(m==='sch')return FN.map((n,i)=>line(n,o[i],v[i])).join('');if(m==='task')return line('名稱',o.t,v.t)+line('時間',whenT(o),whenT(v));return line('名稱',o.ev,v.ev)+line('卡圖頁',o.wk,v.wk)+v.c.map((c,i)=>o.c[i]?line(WHO[c.w],o.c[i].t,c.t):`<br><span class="s">多一張：</span>★${c.s} ${esc(WHO[c.w])} ${esc(c.t)}`).join('')};
 const info=(m,v)=>m==='sch'?`${v[2]}，${md(v[0])} 至 ${md(v[1])}`:m==='task'?whenT(v):`${v.c.length} 張卡，${ymd(v.d)} 開始`;
 const verdict=()=>{const E=[],W=[];for(const m in D){const c=chg(m);if(!c.length&&m!=='task')continue;const r=CK[m](final(m)),mine=c.filter(x=>!x.x).map(x=>`「${name(m,x)}」`);if(c.length)E.push(...r.E);W.push(...r.W.filter(x=>m==='task'||mine.some(n=>x.startsWith(n))))}return{E:[...new Set(E)],W:[...new Set(W)]}};

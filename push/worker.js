@@ -87,6 +87,10 @@ async function sendAll(env, v, jobs) {
 
 const day = s => Date.parse(s + 'T00:00:00Z') / 864e5;
 const clock = ms => { const m = Math.floor(ms / 6e4) + 480; return { d: Math.floor(m / 1440), m: m % 1440 } }; // 台灣時間
+// 開始時間（從 0 點算起第幾分鐘）：寫在第 8 欄，例如「官方|10:00|卡圖頁」，沒寫就是中午 12 點
+const sm = r => { const t = /^(?:官方\|)?([01]\d|2[0-3]):([0-5]\d)(?:\||$)/.exec(r[7] || ''); return t ? t[1] * 60 + +t[2] : 720 };
+const since = r => day(r[0]) * 1440 + sm(r);
+const hm = n => n % 60 ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}` : n === 720 ? '中午 12 點' : `${n / 60} 點`;
 // 卡池和團體活動直接顯示名稱；巡演、特別通告等保留種類
 const title = r => !r[6] ? r[2] : /卡池|箱活/.test(r[2]) ? r[6] : `${r[2]}「${r[6]}」`;
 // 只通知推的人：挑出有推的檔期，並寫出是哪位推、幾星
@@ -102,31 +106,31 @@ const DAILY = [{ t: '初夢挑戰', on: '初夢限定' }, { t: '新年抽籤', o
 const running = (t, d) => DATA.some(r => r[2] === t && day(r[0]) <= d && day(r[1]) >= d);
 const dot = x => '・' + x;
 
-// 新活動中午 12 點開始：當天凌晨提醒 SOLO LIVE 先留著。有送出就回傳 true
+// 新活動當天凌晨提醒 SOLO LIVE 先留著。有送出就回傳 true
 async function soloFirst(env, d, m) {
-  const ev = m < LATE ? DATA.filter(r => day(r[0]) === d && /活動|箱活|通告/.test(r[2])) : [];
+  const ev = m < LATE ? DATA.filter(r => day(r[0]) === d && sm(r) >= LATE && /活動|箱活|通告/.test(r[2])) : []; // 半夜就開始的不用留
   if (!ev.length) return false;
   const v = await init(env);
   const { results } = await env.DB.prepare('SELECT * FROM subs WHERE solo = 1 AND slast < ? LIMIT ?').bind(d, BATCH).all();
   if (!results.length) return false;
   await env.DB.prepare(`UPDATE subs SET slast = ? WHERE endpoint IN (${results.map(() => '?').join()})`).bind(d, ...results.map(r => r.endpoint)).run();
-  const body = ['今天中午 12 點開始的新活動：', ...ev.map(r => dot(r[6] || r[2]))].join('\n');
-  const n = await sendAll(env, v, results.map(s => [s, { title: 'SOLO LIVE 留到 12 點後再打', tag: 'es2-solo-' + d, hash: '#daily', body }]));
+  const body = ['今天開始的新活動：', ...ev.map(r => dot(`${hm(sm(r))} ${r[6] || r[2]}`))].join('\n');
+  const n = await sendAll(env, v, results.map(s => [s, { title: `SOLO LIVE 留到${hm(Math.min(...ev.map(sm))).replace('中午', '').replace(/^ ?/, ' ')}後再打`, tag: 'es2-solo-' + d, hash: '#daily', body }]));
   console.log(`solo sent ${n}/${results.length}`);
   return true;
 }
 
-// 卡池和活動開始的當下（中午 12 點）通知，只看我的推也適用。有送出就回傳 true
+// 卡池和活動開始的當下通知，只看我的推也適用。olast 是已經通知到哪個時間（台灣時間的總分鐘數）。有送出就回傳 true
 async function opened(env, d, m) {
-  const st = m >= 720 && m < 720 + LATE ? DATA.filter(r => day(r[0]) === d) : [];
+  const now = d * 1440 + m, st = DATA.filter(r => since(r) <= now && since(r) > now - LATE);
   if (!st.length) return false;
   const v = await init(env);
-  const { results } = await env.DB.prepare('SELECT * FROM subs WHERE st = 1 AND olast < ? LIMIT ?').bind(d, BATCH).all();
+  const { results } = await env.DB.prepare('SELECT * FROM subs WHERE st = 1 AND olast < ? LIMIT ?').bind(Math.max(...st.map(since)), BATCH).all();
   if (!results.length) return false;
-  await env.DB.prepare(`UPDATE subs SET olast = ? WHERE endpoint IN (${results.map(() => '?').join()})`).bind(d, ...results.map(r => r.endpoint)).run();
-  const jobs = results.map(s => [s, pick(st, s).map(dot)]).filter(j => j[1].length);
+  await env.DB.prepare(`UPDATE subs SET olast = ? WHERE endpoint IN (${results.map(() => '?').join()})`).bind(now, ...results.map(r => r.endpoint)).run();
+  const jobs = results.map(s => [s, pick(st.filter(r => since(r) > s.olast), s).map(dot)]).filter(j => j[1].length);
   if (!jobs.length) return false;
-  const n = await sendAll(env, v, jobs.map(([s, l]) => [s, { title: '卡池和活動開始了', tag: 'es2-open-' + d, hash: s.fav ? '#oshi' : '#schedule', body: l.join('\n') }]));
+  const n = await sendAll(env, v, jobs.map(([s, l]) => [s, { title: '卡池和活動開始了', tag: 'es2-open-' + now, hash: s.fav ? '#oshi' : '#schedule', body: l.join('\n') }]));
   console.log(`opened sent ${n}/${jobs.length}`);
   return true;
 }
@@ -197,7 +201,7 @@ export default {
         await init(env);
         const { d, m } = clock(Date.now()), last = b.mins <= m ? d : d - 1; // 今天的時間已過，就從明天開始
         await env.DB.prepare('INSERT INTO subs (endpoint, p256dh, auth, mins, st, en, daily, last, fav, star, solo, slast, olast) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13) ON CONFLICT (endpoint) DO UPDATE SET last = CASE WHEN mins = ?4 THEN last ELSE ?8 END, p256dh = ?2, auth = ?3, mins = ?4, olast = CASE WHEN st = 1 THEN olast ELSE ?13 END, st = ?5, en = ?6, daily = ?7, fav = ?9, star = ?10, slast = CASE WHEN solo = 1 THEN slast ELSE ?12 END, solo = ?11')
-          .bind(b.sub.endpoint, b.sub.keys.p256dh, b.sub.keys.auth, b.mins, b.start ? 1 : 0, b.end ? 1 : 0, b.daily ? 1 : 0, last, mine ? JSON.stringify(b.fav) : '', star, b.solo ? 1 : 0, d, m >= 720 ? d : d - 1).run();
+          .bind(b.sub.endpoint, b.sub.keys.p256dh, b.sub.keys.auth, b.mins, b.start ? 1 : 0, b.end ? 1 : 0, b.daily ? 1 : 0, last, mine ? JSON.stringify(b.fav) : '', star, b.solo ? 1 : 0, d, d * 1440 + m).run();
         return say({ ok: true });
       }
       if (!endpointOk(b?.endpoint)) return say({ error: 'bad endpoint' }, 400);

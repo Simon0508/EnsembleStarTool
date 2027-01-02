@@ -69,7 +69,7 @@ async function encrypt(sub, text) {
 async function push(env, v, sub, msg, ttl = 10800) {
   const r = await fetch(sub.endpoint, {
     method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(10000),
-    headers: { authorization: await auth(v, new URL(sub.endpoint).origin), 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: String(ttl), urgency: ttl < 10800 ? 'high' : 'normal' },
+    headers: { authorization: await auth(v, new URL(sub.endpoint).origin), 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: String(ttl), urgency: 'high' },
     body: await encrypt(sub, JSON.stringify(msg)),
   });
   await r.body?.cancel();
@@ -173,7 +173,8 @@ async function remind(env, now) {
     return [s, daily ? [...ev, ...(ev.length ? ['每日任務：'] : []), ...tasks] : ev, !daily ? '卡池和活動提醒' : ev.length ? '今天的提醒' : '今天的每日任務', daily ? { ev, on } : {}];
   }).filter(j => j[1].length);
   if (!jobs.length) return;
-  const n = await sendAll(env, v, jobs.map(([s, lines, title, more]) => [s, { ...more, title, tag: 'es2-' + d, hash: s.fav ? '#oshi' : s.daily ? '#daily' : '#schedule', body: lines.join('\n') }]));
+  const n = await sendAll(env, v, jobs.map(([s, lines, title, more]) => [s, { ...more, title, tag: 'es2-' + (d * 1440 + m), // 每次都不同，同一天再送才會跳出來，不會默默換掉前一則
+    hash: s.fav ? '#oshi' : s.daily ? '#daily' : '#schedule', body: lines.join('\n') }]));
   console.log(`sent ${n}/${jobs.length}`);
 }
 
@@ -214,7 +215,7 @@ export default {
         const v = await init(env), now = Date.now();
         const s = await env.DB.prepare('UPDATE subs SET tested = ?1 WHERE endpoint = ?2 AND tested < ?3 RETURNING *').bind(now, b.endpoint, now - 30000).first();
         if (!s) return say({ error: 'wait or not subscribed' }, 429);
-        return await sendAll(env, v, [[s, { title: '夢幻祭小幫手', body: '通知設定成功！之後會在你選的時間提醒你。', tag: 'es2-test', hash: '#daily' }]]) ? say({ ok: true }) : say({ error: 'push failed' }, 502);
+        return await sendAll(env, v, [[s, { title: '夢幻祭小幫手', body: '通知設定成功！之後會在你選的時間提醒你。', tag: 'es2-test-' + now, hash: '#daily' }]]) ? say({ ok: true }) : say({ error: 'push failed' }, 502);
       }
       return say({ error: 'not found' }, 404);
     } catch (e) { console.error(e); return say({ error: 'server error' }, 500) }

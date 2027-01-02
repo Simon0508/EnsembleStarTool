@@ -83,7 +83,7 @@ dl{margin:16px 0 0}dl div{display:flex;justify-content:space-between;gap:16px;pa
 
 .nx{background:var(--rose);color:var(--on);border-radius:12px;padding:20px 22px;margin:18px 0}
 </style>
-<section id="v-oshi" hidden><h2>我的推</h2>
+<section id="v-oshi" hidden><div class="tdt"><h2>我的推</h2><button type="button" id="oe" aria-controls="af" hidden>編輯</button></div>
 <form id="af"><label>團體<select id="unit"></select></label><label>偶像<select id="fav"></select></label><fieldset class="st" id="st"><legend>要看幾星的卡</legend><label><input type="checkbox" id="s5" value="5"><i class="s5 sb">★5</i></label><label><input type="checkbox" id="s4" value="4"><i class="s4 sb">★4</i></label><label><input type="checkbox" id="s3" value="3"><i class="s3 sb">★3</i></label></fieldset><button class="main" id="ab">加入</button></form>
 <div id="nx" class="nx" hidden></div><div class="two"><div id="ol"></div></div></section>
 
@@ -407,7 +407,9 @@ const dl=a=>'<dl>'+a.map(([x,y])=>`<div><dt>${x}</dt><dd>${y}</dd></div>`).join(
 const wiki=(t,n)=>t?`<a class="pic" href="${t.startsWith('http')?esc(encodeURI(t)):'https://ensemblestars.huijiwiki.com/wiki/'+encodeURIComponent(t.replace(/ /g,'_'))}" target="_blank" rel="noopener noreferrer" aria-label="在 wiki 看${esc(n)}的卡圖">看卡圖 ↗</a>`:'';
 const pic=r=>wiki(r.w,who(r));
 const sv=n=>n?'★'+n:'自訂';
-function oshi(){const t=tw(),fv=S.list.fav,all=rows(),my=all.map(r=>({r,h:hits(r)})).filter(x=>x.h.length),end=all.length?md(Math.max(...all.map(r=>r.b))):'';
+// 先只在 EXE：已經有推時，加入和星級收進「編輯」；要開放給網頁就拿掉 window.desktop 的條件
+let oed=false;const oform=()=>{const on=!!window.desktop&&S.list.fav.length>0,b=$('oe');b.hidden=!on;b.textContent=oed?'完成':'編輯';b.setAttribute('aria-expanded',oed);$('af').hidden=on&&!oed};
+function oshi(){oform();const t=tw(),fv=S.list.fav,all=rows(),my=all.map(r=>({r,h:hits(r)})).filter(x=>x.h.length),end=all.length?md(Math.max(...all.map(r=>r.b))):'';
  Q('#st input').forEach(e=>e.checked=S.list.stars.includes(+e.value));const live=my.filter(x=>x.r.a<=t).sort((a,b)=>a.r.b-b.r.b),fut=my.find(x=>x.r.a>t),n=live[0]||fut;$('nx').hidden=!n;
  if(n){const nh=h=>h.map(h=>`<span class="hs"><i class="s${h[1]}">${sv(h[1])}</i>${nm(h[0])}</span>`).join(' '),ot=[...live.slice(1),...my.filter(x=>x.r.a>t&&x!==n)].slice(0,3);// 左邊是現在這一檔，右邊列另外 3 檔
  $('nx').innerHTML=ph(`<div><h3>${n.r.a>t?'下一次出場':'正在進行'}</h3><div class="big">${n.r.a>t?n.r.a-t+' 天後':left(n.r,t)}</div><p class="bw"><b>${nh(n.h)}</b><span>${md(n.r.a)} 至 ${md(n.r.b)}</span></p><p>${te(tt(n.r))}</p></div>`+(ot.length?`<div><h3>${ot[0].r.a<=t?'其他出場':'接下來'}</h3><ul>${ot.map(({r,h})=>`<li><span>${r.a<=t?'現在':md(r.a)}</span><span><b>${nh(h)}</b><br><span class="s">${te(tt(r))}</span></span><span class="ql">${left(r,t)}</span></li>`).join('')}</ul></div>`:''))}
@@ -905,8 +907,8 @@ $('al').innerHTML=IDOLS.map(n=>`<option value="${esc(n)}">`).join('');$('as').on
 new ResizeObserver(()=>document.documentElement.style.setProperty('--nh',Q('nav')[0].offsetHeight+'px')).observe(Q('nav')[0]);
 // 篩選列的高度，月份標題要停在它下面
 const zh=()=>{const h=$('zb').offsetHeight;if(h)document.documentElement.style.setProperty('--zh',h+'px')};new ResizeObserver(zh).observe($('zb'));
-$('unit').onchange=()=>{$('fav').value='';picks()};$('fav').onchange=()=>$('ab').disabled=!$('fav').value;
-$('af').onsubmit=e=>{e.preventDefault();const v=$('fav').value,g=UNITS.find(x=>x[0]===$('unit').value);if(!v)return;S.list.fav=[...new Set([...S.list.fav,...(v==='*'?g[1]:[v])])];save('list');draw();notiSync()};
+$('oe').onclick=()=>{oed=!oed;oform()};$('unit').onchange=()=>{$('fav').value='';picks()};$('fav').onchange=()=>$('ab').disabled=!$('fav').value;
+$('af').onsubmit=e=>{e.preventDefault();const v=$('fav').value,g=UNITS.find(x=>x[0]===$('unit').value);if(!v)return;oed=true;S.list.fav=[...new Set([...S.list.fav,...(v==='*'?g[1]:[v])])];save('list');draw();notiSync()};
 $('st').onchange=e=>{const v=Q('#st input:checked').map(x=>+x.value);if(!v.length){e.target.checked=true;return}S.list.stars=v;save('list');draw();notiSync()};
 document.addEventListener('change',e=>{const c=e.target.dataset?.c;if(c){if(e.target.checked)S.todo.done[c]=per(S.todo.items.find(x=>x.id===c));else{delete S.todo.done[c];if(c==='d3'&&C('stn')===3){S.cfg.stn=0;save('cfg')}}save('todo');todo();pts()}});
 $('mc').onclick=async()=>{const t='ES2:'+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(S))));try{await navigator.clipboard.writeText(t);$('mm').textContent='已複製，到新裝置貼上就可以。'}catch{$('mt').value=t;$('mt').select();$('mm').textContent='請手動複製上面這段文字。'}};
@@ -979,7 +981,7 @@ setInterval(()=>{if(roll())fill();todo();pts();if(bt!==tw()){bday();look()}},6e4
 // 桌面版：回報頁面正常啟動；有新版時顯示更新按鈕
 if(FILE){$('fb').hidden=false;$('fo2').onclick=()=>window.desktop.folder();const mv=f=>async()=>{$('fm').textContent='';try{const r=await f(JSON.stringify({S,dirty:[...dirty]}));if(!r)return;if(r.reload){location.reload();return}if(!r.denied)showFile(r);$('fm').textContent=r.denied?'這個資料夾不能寫入，存放位置沒有變更。':'存放位置已更新，原本位置的檔案還留著。'}catch{$('fm').textContent='沒有更改成功，請再試一次。'}};if(window.desktop.choose){$('fc').hidden=false;$('fc').onclick=mv(window.desktop.choose);$('fr').onclick=mv(window.desktop.reset)}}
 // 版本號：每次更新網頁都要改，CHANGELOG.md 也要一起改，格式是 年.月.日.當天第幾版；桌面版另外顯示 EXE 的版本
-const VER='2027.01.01.22';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
+const VER='2027.01.02.1';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
 // 桌面版 1.3.2 起可以自己按檢查更新，抓到新版就直接換上
 if(window.desktop?.check){$('uc').hidden=false;$('uc').onclick=async()=>{$('uc').disabled=true;$('um').textContent='檢查中';let r;try{r=await window.desktop.check()}catch{}if(r==='new'){$('um').textContent='找到新版本，正在更新';location.reload();return}$('um').textContent=r==='same'?'已經是最新版本。':r==='bad'?'新版本無法啟動，先使用目前的版本。':'連不上網站，請檢查網路後再試一次。';$('uc').disabled=false}}
 // 桌面版換上新版後，跳出視窗說更新完成；第一次使用不跳

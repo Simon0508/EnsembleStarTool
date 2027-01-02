@@ -282,7 +282,7 @@ label:has(>.sb){position:relative;gap:0!important;cursor:pointer}label>input:has
 #todo h3,#todo h4{display:flex;justify-content:space-between;align-items:center;margin:0;padding:9px 16px;border:0;border-bottom:2px solid var(--ol);background:color-mix(in srgb,var(--rose) 28%,#fff);font-size:16px;font-weight:900;line-height:1.6}#todo :is(h3,h4) span{font-size:14px;font-variant-numeric:tabular-nums}
 #todo .its{border:0;margin:0;padding:0}#todo .k{padding:0 16px;grid-template-columns:minmax(0,1fr)}#todo .its>.k:first-child,#todo h4+.k{border-top:0!important}#todo .k label{min-height:54px}#todo .its>.s{padding-inline:16px!important}
 #todo .k small{font-size:13px;line-height:1.5;color:var(--soft)}#todo .k .wt{display:table;color:#1d1820;margin:2px 0 4px}.its input:checked+span{text-decoration:none}.its input:checked+span{color:color-mix(in srgb,var(--soft) 78%,#fff)}
-#v-daily:not(.ed) :is(#todo form,#wdp,#todo .k>button){display:none}.ed #todo .k{grid-template-columns:minmax(0,1fr) 44px}.ed #todo form{margin:0;padding:12px 16px 16px;border-top:2px dashed var(--dash)}.ed #todo [data-p=d] form{padding:16px 0 0;border:0}
+#v-daily:not(.ed) :is(#todo form,#wdp,#todo .k>button){display:none}.ed #todo .k{grid-template-columns:40px minmax(0,1fr) 44px;padding-left:4px}#todo .gr{touch-action:none;cursor:grab;width:40px;min-height:44px;padding:0;border:0;color:var(--soft);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.gr::before{content:"";display:block;width:18px;height:12px;margin:auto;border-block:2px solid;background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat}#todo .k.dg{position:relative;z-index:2;background:#fff;border-radius:12px;box-shadow:0 0 0 2px var(--ol),0 8px 18px #0003}.dg .gr{cursor:grabbing}.ed #todo form{margin:0;padding:12px 16px 16px;border-top:2px dashed var(--dash)}.ed #todo [data-p=d] form{padding:16px 0 0;border:0}
 #todo [data-p=d],#todo .its:has(.grp){display:grid;gap:16px;align-content:start}#todo [data-p=d]{gap:0}
 @media(min-width:723px){#todo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr}#todo>[data-p=d]{grid-row:1/3}#todo>[data-p=m]{align-self:start}}
 @media(min-width:1000px){#todo{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}#todo .its:has(.grp){grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:start}}
@@ -536,13 +536,24 @@ $('ted').onclick=e=>{const on=$('v-daily').classList.toggle('ed');e.currentTarge
 let tmf=()=>{};
 const nth=x=>{if(x.id==='d9'){const r=rows().find(r=>r.t===x.on&&r.a===tw());return r?`今天${h12(r.h).replace(/^(?=\d)/,' ')}開始`:''}if(x.id!=='d6')return'';const t=tw(x.h??C('rh')),r=rows().find(r=>r.t===x.on&&r.a<=t&&r.b>=t);return r?`今天是第 ${t-r.a+1} 天，共 ${r.b-r.a+1} 天`:''};
 const when=x=>x.wk?slot(x):nth(x)||((w=>w&&`今天${w.replace(/^(?=\d)/,' ')}有新活動開始，留到 ${w.replace('中午 ','')}過後再打`)(wait(x))||(x.note||(x.h==null&&x.wd==null?'':(x.p==='w'?'星期'+WD[x.wd??C('rw')]+' ':'每天 ')+(x.h??C('rh'))+' 點重置')));
-function todo(){hello();const t=tw(),live=rows().filter(r=>r.a<=t).map(r=>r.t);for(const e of Q('#todo>div')){const p=e.dataset.p,it=S.todo.items.filter(x=>x.p===p&&opn(x,live)).sort((a,b)=>!!b.wk-!!a.wk),ok=x=>S.todo.done[x.id]===per(x),n=it.filter(ok).length;
+function todo(){hello();if(drg)return;const t=tw(),live=rows().filter(r=>r.a<=t).map(r=>r.t);for(const e of Q('#todo>div')){const p=e.dataset.p,it=S.todo.items.filter(x=>x.p===p&&opn(x,live)).sort((a,b)=>S.todo.so?0:!!b.wk-!!a.wk),ok=x=>S.todo.done[x.id]===per(x),n=it.filter(ok).length;
  if(p==='d'){$('tdh').textContent=`今天 ${wd(t)}，`+(it.length&&n===it.length?'全部完成！':`完成 ${n} / ${it.length}`);$('tdb').style.width=(it.length?n/it.length*100:0)+'%'}else e.querySelector('h3').innerHTML=`${{w:'每週',m:'每月'}[p]}<span>${n} / ${it.length}</span>`;
  const key=JSON.stringify(it.map(x=>[x.id,x.t,ok(x),when(x),air(x)]));if(e.dataset.k===key)continue;e.dataset.k=key;const f=document.activeElement?.id;
- const kk=l=>l.map(x=>`<div class="k"><label><input type="checkbox" id="c-${esc(x.id)}" data-c="${esc(x.id)}" ${ok(x)?'checked':''}><span>${te(x.t)}${x.wk?`<i class="wd">${wkn(x)}</i>`:''}${when(x)?`<small${wait(x)||air(x)&&!ok(x)?' class="wt"':''}>${esc(when(x))}</small>`:''}</span></label><button data-r="${esc(x.id)}" aria-label="刪除 ${esc(x.t)}">刪</button></div>`).join('');
+ const kk=l=>l.map(x=>`<div class="k"><button type="button" class="gr" id="g-${esc(x.id)}" data-gr="${esc(x.id)}" aria-label="移動 ${esc(x.t)}，可以按上下鍵"></button><label><input type="checkbox" id="c-${esc(x.id)}" data-c="${esc(x.id)}" ${ok(x)?'checked':''}><span>${te(x.t)}${x.wk?`<i class="wd">${wkn(x)}</i>`:''}${when(x)?`<small${wait(x)||air(x)&&!ok(x)?' class="wt"':''}>${esc(when(x))}</small>`:''}</span></label><button data-r="${esc(x.id)}" aria-label="刪除 ${esc(x.t)}">刪</button></div>`).join('');
  // 每日分成兩組：每天都要的，和只有活動期間或特定星期才有的
  const lim=x=>x.wk||x.on,gs=p==='d'?[['每天都要',it.filter(x=>!lim(x))],['限定時間',it.filter(lim)]].filter(g=>g[1].length):[];
- e.querySelector('.its').innerHTML=(gs.length?gs.map(([h,l])=>`<div class="grp"><h4>${h}<span>${l.filter(ok).length} / ${l.length}</span></h4>${kk(l)}</div>`).join(''):kk(it))||'<p class="s" style="padding:14px 0">還沒有項目</p>';if(f&&f.startsWith('c-'))$(f)?.focus()}}
+ e.querySelector('.its').innerHTML=(gs.length?gs.map(([h,l])=>`<div class="grp"><h4>${h}<span>${l.filter(ok).length} / ${l.length}</span></h4>${kk(l)}</div>`).join(''):kk(it))||'<p class="s" style="padding:14px 0">還沒有項目</p>';if(f&&/^[cg]-/.test(f))$(f)?.focus()}}
+// 自由排序：編輯清單時按住左邊的把手拖曳，或用上下鍵。今天沒出現的項目留在原本的位置
+let drg=null;
+function ord(box){const S0=S.todo;if(!S0.so){S0.items=[...S0.items].sort((a,b)=>!!b.wk-!!a.wk);S0.so=1}
+ const ids=[...box.querySelectorAll('.gr')].map(x=>x.dataset.gr),l=ids.map(i=>S0.items.find(x=>x.id===i));let n=0;S0.items=S0.items.map(x=>ids.includes(x.id)?l[n++]:x);save('todo');todo()}
+$('todo').addEventListener('pointerdown',e=>{const g=e.target.closest('.gr');if(!g||drg||e.button)return;e.preventDefault();g.focus({preventScroll:true});g.setPointerCapture(e.pointerId);const k=g.closest('.k');drg={g,k,y:e.clientY+scrollY,was:[...k.parentNode.querySelectorAll('.gr')].map(x=>x.dataset.gr).join()};k.classList.add('dg')});
+$('todo').addEventListener('pointermove',e=>{if(!drg)return;const{k}=drg;if(e.clientY>innerHeight-50)scrollBy(0,10);else if(e.clientY<130)scrollBy(0,-10);const y=e.clientY+scrollY,sib=d=>{const x=d<0?k.previousElementSibling:k.nextElementSibling;return x?.classList.contains('k')?x:null};
+ // 只移動旁邊的項目，手指按住的那一項不離開畫面，才不會中斷
+ for(let i=0;i<30;i++){const d=Math.sign(y-drg.y),x=d&&sib(d);if(!x||Math.abs(y-drg.y)<x.offsetHeight/2)break;const a=k.offsetTop;if(d<0)k.after(x);else k.before(x);drg.y+=k.offsetTop-a}
+ k.style.transform=`translateY(${Math.max(sib(-1)?-1e4:-8,Math.min(sib(1)?1e4:8,y-drg.y))}px)`});
+for(const n of['pointerup','pointercancel','lostpointercapture'])$('todo').addEventListener(n,()=>{if(!drg)return;const{k,was}=drg;drg=null;k.classList.remove('dg');k.style.transform='';if([...k.parentNode.querySelectorAll('.gr')].map(x=>x.dataset.gr).join()!==was)ord(k.parentNode);else todo()});
+$('todo').addEventListener('keydown',e=>{const g=e.target.closest('.gr'),d={ArrowUp:-1,ArrowDown:1}[e.key];if(!g||!d)return;e.preventDefault();const k=g.closest('.k'),x=d<0?k.previousElementSibling:k.nextElementSibling;if(!x?.classList.contains('k'))return;if(d<0)k.after(x);else k.before(x);ord(k.parentNode)});
 // 排程上這一天開始或結束的活動，團體活動和洗牌活動優先
 const evt=f=>{const l=rows().filter(f);return l.find(r=>/箱活|洗牌/.test(r.t))||l.find(r=>isE(r.t))};
 // 活動結束（結束日 22:00）後自動換成下一場，上一場的 pt 和通行證歸零
@@ -999,7 +1010,7 @@ setInterval(()=>{if(roll())fill();todo();pts();if(bt!==tw()){bday();look()}},6e4
 // 桌面版：回報頁面正常啟動；有新版時顯示更新按鈕
 if(FILE){$('fb').hidden=false;$('fo2').onclick=()=>window.desktop.folder();const mv=f=>async()=>{$('fm').textContent='';try{const r=await f(JSON.stringify({S,dirty:[...dirty]}));if(!r)return;if(r.reload){location.reload();return}if(!r.denied)showFile(r);$('fm').textContent=r.denied?'這個資料夾不能寫入，存放位置沒有變更。':'存放位置已更新，原本位置的檔案還留著。'}catch{$('fm').textContent='沒有更改成功，請再試一次。'}};if(window.desktop.choose){$('fc').hidden=false;$('fc').onclick=mv(window.desktop.choose);$('fr').onclick=mv(window.desktop.reset)}}
 // 版本號：每次更新網頁都要改，CHANGELOG.md 也要一起改，格式是 年.月.日.當天第幾版；桌面版另外顯示 EXE 的版本
-const VER='2027.01.02.14';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
+const VER='2027.01.03.1';{const x=window.desktop&&navigator.userAgent.match(/\/(\d+\.\d+\.\d+) Chrome\//);$('ver').textContent='版本 '+VER+(x?`，EXE ${x[1]}`:'')}
 // 桌面版 1.3.2 起可以自己按檢查更新，抓到新版就直接換上
 if(window.desktop?.check){$('uc').hidden=false;$('uc').onclick=async()=>{$('uc').disabled=true;$('um').textContent='檢查中';let r;try{r=await window.desktop.check()}catch{}if(r==='new'){$('um').textContent='找到新版本，正在更新';location.reload();return}$('um').textContent=r==='same'?'已經是最新版本。':r==='bad'?'新版本無法啟動，先使用目前的版本。':'連不上網站，請檢查網路後再試一次。';$('uc').disabled=false}}
 // 桌面版換上新版後，跳出視窗說更新完成；第一次使用不跳
